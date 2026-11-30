@@ -66,6 +66,36 @@ namespace D225.Audio
 
             master = Mathf.Clamp01(PlayerPrefs.GetFloat(VolumeKey, 1f));
             AudioListener.volume = master;
+
+            // 环境声与追逐声各一条常驻音轨：编辑器里没拖也自动补上，
+            // 因为正式流程的常驻对象是代码创建的，没有机会手拖。
+            if (ambienceSource == null)
+            {
+                ambienceSource = NewLoopSource("Ambience", 0f);
+            }
+
+            if (chaseSource == null)
+            {
+                chaseSource = NewLoopSource("Chase", 0f);
+            }
+        }
+
+        /// <summary>运行时注入音效表（由 <see cref="AudioBootstrap"/> 从 Resources 加载后调用）。</summary>
+        public void SetLibrary(SfxLibrary value)
+        {
+            library = value;
+        }
+
+        private AudioSource NewLoopSource(string name, float volume)
+        {
+            GameObject host = new GameObject(name);
+            host.transform.SetParent(transform, false);
+            AudioSource source = host.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.loop = true;
+            source.spatialBlend = 0f;
+            source.volume = volume;
+            return source;
         }
 
         /// <summary>静态快捷入口：找不到管理器时静默忽略，不会让整个游戏因为少个音效崩掉。</summary>
