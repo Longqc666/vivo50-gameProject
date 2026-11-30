@@ -1,0 +1,128 @@
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using D225.Interact;
+using D225.Quest;
+
+namespace D225.Audio
+{
+    /// <summary>
+    /// 音效导演：负责「什么时候响什么」，音效本身交给 <see cref="AudioManager"/>。
+    ///
+    /// 它只听别人的事件，不自作判断：
+    /// · 背包 <see cref="Inventory.ItemAdded"/> → 拾取音
+    /// · 背包 <see cref="Inventory.ClueAdded"/> → 线索音
+    /// · 任务日志 <see cref="IQuestLog.FlagRaised"/> → 供电恢复、楼梯门解锁
+    /// · 当前场景名 → 切换区域环境声（宿舍 / 走廊 / 门厅）
+    ///
+    /// 键名全部写在这里而不是散落到各处，改音频时只改音效表和这几个字符串。
+    /// 由 <see cref="AudioBootstrap"/> 自动创建，不需要手动摆进场景。
+    /// </summary>
+    [AddComponentMenu("D225/音频/音效导演 (SfxDirector)")]
+    [DisallowMultipleComponent]
+    public sealed class SfxDirector : MonoBehaviour
+    {
+        [Header("数据源（留空则自动查找）")]
+        [SerializeField] private Inventory inventory;
+
+        [Header("一次性音效的键名（必须与音效表里一致）")]
+        [SerializeField] private string pickupKey = "ui.pickup";
+        [SerializeField] private string clueKey = "ui.clue";
+        [SerializeField] private string powerKey = "world.power";
+        [SerializeField] private string doorKey = "world.door";
+
+        [Header("区域环境声（按场景名切换）")]
+        [SerializeField] private string dormAmbience = "amb.dorm";
+        [SerializeField] private string corridorAmbience = "amb.corridor";
+        [SerializeField] private string hallAmbience = "amb.hall";
+
+        private IQuestLog log;
+
+        private void OnEnable()
+        {
+            if (inventory == null)
+            {
+                inventory = FindObjectOfType<Inventory>();
+            }
+
+            if (inventory != null)
+            {
+                inventory.ItemAdded += OnItemAdded;
+                inventory.ClueAdded += OnClueAdded;
+            }
+
+            log = QuestLogLocator.Resolve();
+            if (log != null)
+            {
+                log.FlagRaised += OnFlag;
+            }
+
+            ApplySceneAmbience();
+        }
+
+        private void OnDisable()
+        {
+            // 订阅与取消必须成对，否则切场景后事件会打到已经销毁的对象上
+            if (inventory != null)
+            {
+                inventory.ItemAdded -= OnItemAdded;
+                inventory.ClueAdded -= OnClueAdded;
+            }
+
+            if (log != null)
+            {
+                log.FlagRaised -= OnFlag;
+            }
+        }
+
+        private void OnItemAdded(ItemData item, int count)
+        {
+            AudioManager.Play(pickupKey);
+        }
+
+        private void OnClueAdded(ItemData clue)
+        {
+            AudioManager.Play(clueKey);
+        }
+
+        private void OnFlag(PuzzleFlag flag)
+        {
+            switch (flag)
+            {
+                case PuzzleFlag.PowerRestored:
+                    AudioManager.Play(powerKey);
+                    break;
+
+                case PuzzleFlag.StairDoorUnlocked:
+                    AudioManager.Play(doorKey);
+                    break;
+            }
+        }
+
+        /// <summary>进入区域时换环境声；同一个键不会重复淡入（AudioManager 内部会处理）。</summary>
+        private void ApplySceneAmbience()
+        {
+            string scene = SceneManager.GetActiveScene().name;
+            string key = dormAmbience;
+
+            if (scene.Contains("Corridor"))
+            {
+                key = corridorAmbience;
+            }
+            else if (scene.Contains("Hall"))
+            {
+                key = hallAmbience;
+            }
+
+            AudioManager.SetAmbienceKey(key);
+        }
+
+        /// <summary>给成员2 的鬼怪 AI 用：进入追逐 = true，摆脱 = false（内部淡入淡出，不会叠加两条）。</summary>
+        public static void SetChase(bool active)
+        {
+            if (AudioManager.Instance != null)
+            {
+                AudioManager.Instance.SetChase(active);
+            }
+        }
+    }
+}
