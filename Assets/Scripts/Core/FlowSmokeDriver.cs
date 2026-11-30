@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using D225.Interact;
 using D225.Quest;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -72,6 +73,7 @@ namespace D225.Core
             yield return WaitRegion("A", "进入 A 区");
             Check(manager.State == GameStateId.Explore, "A 区应为 Explore，实际 " + manager.State);
             Check(manager.CurrentCheckpoint != null, "进入 A 区应写入检查点");
+            yield return CaptureScreenshot("smoke-a.png");
 
             // ---- 暂停 / 恢复（T10）
             Check(manager.RequestPause(true), "探索中应能暂停");
@@ -85,6 +87,7 @@ namespace D225.Core
             yield return WalkToX(RegionCatalog.DormDoorX + 0.4f, "走向宿舍门", allowStuck: true);
             yield return WaitRegion("B", "进入 B 区");
             Check(manager.State == GameStateId.Explore, "B 区应为 Explore");
+            yield return CaptureScreenshot("smoke-b2.png");
 
             // ---- B 区未开楼梯门：应被拦（T11 前置）
             yield return WalkToX(RegionCatalog.StairDoorX + 0.4f, "走向楼梯门（未开门）", allowStuck: true);
@@ -119,11 +122,41 @@ namespace D225.Core
             yield return WalkToX(RegionCatalog.StairDoorX + 0.6f, "开门后走向楼梯门", allowStuck: true);
             yield return WaitRegion("C", "进入 C 区");
 
-            // ---- 结算（T11）
-            manager.Quest.SetFlag(PuzzleFlag.EvacuationComplete);
+            // ---- 结算（T11）：真的走进出口安全区，而不是直接写标记
+            yield return CaptureScreenshot("smoke-b.png");
+
+            EvacuationZone zone = FindObjectOfType<EvacuationZone>(true);
+            Check(zone != null, "C 区应有出口安全区（EvacuationZone）");
+
+            if (zone != null)
+            {
+                string feedback = null;
+                zone.Feedback += message => feedback = message;
+                float zoneX = zone.transform.position.x;
+
+                // 出口未开：走进去应只给提示，不结算
+                yield return WalkToX(zoneX, "走向出口安全区（出口未开）", allowStuck: true);
+                yield return new WaitForSecondsRealtime(1f);
+                Check(!zone.HasEvacuated, "出口未开时不应写入 EvacuationComplete");
+                Check(manager.State == GameStateId.Explore,
+                      "出口未开时不应结算，实际 " + manager.State);
+                Check(!string.IsNullOrEmpty(feedback), "出口未开时应有提示文本");
+
+                // 开出口 → 先离开触发区再进入，才会再次 OnTriggerEnter2D
+                manager.Quest.SetFlag(PuzzleFlag.ExitUnlocked);
+                yield return WalkToX(zoneX - 1.6f, "退出触发区", allowStuck: true);
+                yield return new WaitForSecondsRealtime(0.4f);
+                yield return WalkToX(zoneX, "再走进出口安全区（出口已开）", allowStuck: true);
+                yield return WaitUntil(() => zone.HasEvacuated || manager.State == GameStateId.Ending,
+                                      8f, "出口安全区结算");
+                Check(zone.HasEvacuated, "出口已开时走进安全区应写入 EvacuationComplete");
+            }
+
             yield return WaitUntil(() => manager.State == GameStateId.Ending, 10f,
                                   "进入结算状态");
-            Check(manager.State == GameStateId.Ending, "写入 EvacuationComplete 后应为 Ending");
+            Check(manager.State == GameStateId.Ending, "撤离完成后应为 Ending，实际 " + manager.State);
+            Check(manager.Quest.HasFlag(PuzzleFlag.EvacuationComplete), "应有 EvacuationComplete 标记");
+            yield return CaptureScreenshot("smoke-ending.png");
 
             // ---- 返回主菜单
             Check(manager.ReturnToMainMenu(), "结算后应能返回主菜单");
@@ -185,15 +218,25 @@ namespace D225.Core
         }
 
         /// <summary>
-        /// 把角色逐步挪到目标 X。关卡里有墙，角色可能到不了精确坐标（例如楼梯门在 x≈28.1、右墙内表面 28.8），
-        /// 因此 <paramref name="allowStuck"/> 为真时「被墙挡住」只记一条说明，不算失败——
-        /// 真正的断言是「区域有没有切过去」。
+        /// 把角色逐步挪到目标 X（可左可右）。关卡里有墙，角色可能到不了精确坐标
+        /// （例如楼梯门在 x≈28.1、右墙内表面 28.8），因此 <paramref name="allowStuck"/> 为真时
+        /// 「被墙挡住」只记一条说明，不算失败——真正的断言是「区域/触发器有没有反应」。
         /// </summary>
         private IEnumerator WalkToX(float targetX, string what, bool allowStuck = false)
         {
+            string startScene = SceneManager.GetActiveScene().name;
             float elapsed = 0f;
+            float lastX = float.NaN;
+            float stillTime = 0f;
+
             while (elapsed < RegionTimeout)
             {
+                // 走位过程中如果已经切到别的区域，立刻交还给下一步（避免在新场景里继续往右跑）
+                if (!string.Equals(SceneManager.GetActiveScene().name, startScene, System.StringComparison.Ordinal))
+                {
+                    yield break;
+                }
+
                 GameObject player = GameObject.FindWithTag("Player");
                 if (player == null)
                 {
@@ -202,13 +245,21 @@ namespace D225.Core
                 }
 
                 float x = player.transform.position.x;
-                if (x >= targetX)
+                if (Mathf.Abs(x - targetX) <= 0.06f)
                 {
                     yield break;
                 }
 
+                // 撞墙/被卡住：位置基本不动，提前结束（否则要白白等满超时）
+                stillTime = Mathf.Abs(x - lastX) < 0.002f ? stillTime + Time.unscaledDeltaTime : 0f;
+                lastX = x;
+                if (stillTime > 1.2f)
+                {
+                    break;
+                }
+
                 float step = WalkSpeed * Time.unscaledDeltaTime;
-                x = Mathf.Min(targetX, x + step);
+                x = Mathf.MoveTowards(x, targetX, step);
                 SetPosition(player, new Vector2(x, player.transform.position.y));
 
                 elapsed += Time.unscaledDeltaTime;
@@ -223,6 +274,16 @@ namespace D225.Core
             {
                 Check(false, "走位超时：" + what);
             }
+        }
+
+        /// <summary>存一张运行截图到 persistentDataPath，供人工核对 HUD/界面。</summary>
+        private IEnumerator CaptureScreenshot(string fileName)
+        {
+            string path = System.IO.Path.Combine(Application.persistentDataPath, fileName);
+            ScreenCapture.CaptureScreenshot(path);
+            yield return null;
+            yield return null;
+            Log("截图：" + path);
         }
 
         private static void SetPosition(GameObject player, Vector2 position)

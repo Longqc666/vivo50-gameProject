@@ -134,23 +134,27 @@ namespace D225.Flow.EditorTools
             CanvasGroup fade = EnsureFadeOverlay(canvas.transform);
             log.AppendLine("转场黑幕：" + (fade != null ? "已生成" : "失败"));
 
-            // 结算页用成员5 已有的 End 页；找不到才自建
-            Transform endPage = FindDeep(root.transform, "End");
-            if (endPage == null)
+            // 结算页：成员5 的 End 目前是占位（没有可读的结局文案/按钮），先关掉它，用本模块生成的结算页；
+            // 等他把 End 做完，把 endingOverlay 指回 End 即可（脚本不用改）。
+            Transform memberEnd = FindDeep(root.transform, "End");
+            if (memberEnd != null)
             {
-                log.AppendLine("D225_Canvas 里没有 End 页，自建结算页。");
-                GameObject created = BuildEndingPage(canvas.transform, router);
-                endPage = created != null ? created.transform : null;
+                memberEnd.gameObject.SetActive(false);
+                log.AppendLine("已关闭成员5 的 End 占位页（改用本模块结算页）。");
             }
-            else
+
+            GameObject endingPage = BuildEndingPage(canvas.transform, router);
+            log.AppendLine("结算页：" + (endingPage != null ? "已生成" : "失败"));
+
+            if (fade != null)
             {
-                log.AppendLine("结算页沿用成员5 的 End 页：" + endPage.name);
+                fade.transform.SetAsLastSibling(); // 黑幕永远压在最上层
             }
 
             // UiRouter 的私有序列化字段：只写 4 个，不动它的脚本
             var routerSo = new SerializedObject(router);
             SetObject(routerSo, "fadeGroup", fade);
-            SetObject(routerSo, "endingOverlay", endPage != null ? endPage.gameObject : null);
+            SetObject(routerSo, "endingOverlay", endingPage);
             SetBool(routerSo, "manageTimeScale", false);
             SetBool(routerSo, "startInMainMenu", true);
             routerSo.ApplyModifiedPropertiesWithoutUndo();
@@ -296,13 +300,14 @@ namespace D225.Flow.EditorTools
 
         static GameObject BuildEndingPage(Transform canvas, UiRouter router)
         {
-            GameObject existing = canvas.Find("EndingOverlay")?.gameObject;
+            const string pageName = "D225_EndingOverlay";
+            GameObject existing = canvas.Find(pageName)?.gameObject;
             if (existing != null)
             {
                 return existing;
             }
 
-            var page = new GameObject("EndingOverlay", typeof(RectTransform));
+            var page = new GameObject(pageName, typeof(RectTransform));
             page.transform.SetParent(canvas, false);
 
             var pageRect = page.GetComponent<RectTransform>();

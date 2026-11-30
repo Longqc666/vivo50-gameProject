@@ -495,6 +495,8 @@ namespace D225.Core
             }
 
             RebindQuest();
+            // 旧场景的界面会随场景卸载一起销毁；这里丢掉死引用，稍后按新场景重建
+            DestroyView();
 
             if (string.Equals(scene.name, RegionCatalog.BootSceneName, System.StringComparison.Ordinal))
             {
@@ -525,6 +527,11 @@ namespace D225.Core
             currentRegion = region;
             CacheSceneActors();
 
+            // 每个关卡场景都要有自己的界面实例（HUD 绑的是本场景的角色），
+            // 切区过程中也要建好，否则淡入后玩家看不到任务栏/耐力条。
+            EnsureView();
+            view?.ShowGameplay();
+
             if (!busy)
             {
                 // 编辑器里手动加载了某段区域：直接进入探索，并恢复永久进度
@@ -532,7 +539,6 @@ namespace D225.Core
                 machine.ForceSet(GameStateId.Init);
                 machine.TryEnter(GameStateId.Explore, out _);
                 Time.timeScale = 1f;
-                EnsureView();
                 view?.ShowGameplay();
             }
         }
@@ -638,6 +644,13 @@ namespace D225.Core
 
         private void EnsureView()
         {
+            // 接口引用不会像 UnityEngine.Object 那样把「已销毁」判成 null，这里显式清一次
+            if (view is UnityEngine.Object unityView && unityView == null)
+            {
+                view = null;
+                viewInstance = null;
+            }
+
             if (view != null || flowMenuPrefab == null)
             {
                 return;
