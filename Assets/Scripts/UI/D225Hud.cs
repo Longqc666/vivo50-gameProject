@@ -17,11 +17,14 @@ namespace D225.UI
     [AddComponentMenu("D225/界面/局内 HUD (D225Hud)")]
     public sealed class D225Hud : MonoBehaviour
     {
-        [Header("数据源：全部拖拽赋值，禁止在运行时用 Find 查找")]
+        [Header("数据源：优先拖拽；留空时按类型自动查找（正式流程的界面是代码实例化的，没法拖）")]
         [SerializeField] private PlayerInteractor interactor;
         [SerializeField] private PlayerController player;
         [SerializeField] private PuzzleObjectiveTracker tracker;
         [SerializeField] private Inventory inventory;
+
+        [Tooltip("勾选后，上面留空的字段会在启用时按类型自动查找一次。已拖拽的字段不会被覆盖。")]
+        [SerializeField] private bool bindAutomatically = true;
 
         [Header("任务栏")]
         [SerializeField] private TMP_Text objectiveText;
@@ -45,8 +48,34 @@ namespace D225.UI
         // 反馈条剩余显示时间（秒，倒计时）
         private float feedbackLeft;
 
+        /// <summary>
+        /// 留空的数据源按类型补一次。
+        /// 正式流程里界面预制体（D225_FlowMenu）是 GameManager 用代码 Instantiate 出来的，
+        /// 检查器里没有机会拖引用，所以必须有这一层兜底；手拖过的字段不会被覆盖。
+        /// 已经销毁的旧引用在 Unity 里等于 null，所以切场景重建界面后也会自动重新找。
+        /// </summary>
+        private void BindIfNeeded()
+        {
+            if (!bindAutomatically)
+            {
+                return;
+            }
+
+            if (interactor == null) interactor = FindObjectOfType<PlayerInteractor>();
+            if (player == null) player = FindObjectOfType<PlayerController>();
+            if (inventory == null) inventory = FindObjectOfType<Inventory>();
+            if (tracker == null) tracker = FindObjectOfType<PuzzleObjectiveTracker>();
+
+            if (inventory == null)
+            {
+                Debug.LogWarning("[D225Hud] 场景里没有 Player 标签的背包：拾取时不会弹「获得：xxx」。", this);
+            }
+        }
+
         private void OnEnable()
         {
+            BindIfNeeded();
+
             // 任务栏：订阅「目标变了」事件。事件是别人（PuzzleObjectiveTracker）发出来的，
             // 我们只在事件里改文本，绝不在 Update 里每帧重新算。
             if (tracker != null)
