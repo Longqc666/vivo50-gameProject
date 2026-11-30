@@ -32,6 +32,18 @@ namespace D225.Core
         [Tooltip("在 Scene_Boot 里先显示主菜单；关闭则直接进 A 区。")]
         [SerializeField] private bool startInMainMenu = true;
 
+        internal const string SaveKey = "D225.save.v1";
+
+        [Header("存档（检查点落盘）")]
+        [Tooltip("把检查点写进 PlayerPrefs：退出游戏后仍保留，通关（结算）时自动清除。")]
+        [SerializeField] private bool persistCheckpoint = true;
+
+        [Tooltip("再次打开游戏点「开始」时，从存档的检查点继续；关闭则每次都从 A 区入口开始。")]
+        [SerializeField] private bool resumeFromSave = true;
+
+        [Tooltip("读档时把 ItemId 还原成 ItemData 用；由「D225/流程/2」装配器自动填充 Assets/Data/Items 下的全部配置。")]
+        [SerializeField] private ItemData[] itemCatalog = new ItemData[0];
+
         [Header("调试")]
         [SerializeField] private bool verboseLog = true;
 
@@ -149,7 +161,7 @@ namespace D225.Core
 
         // ================================================================== 对外流程 API
 
-        /// <summary>主菜单「开始游戏」：从第一区入口开始新一局。</summary>
+        /// <summary>主菜单「开始游戏」：有新存档就从存档检查点继续，否则从第一区入口开始。</summary>
         public bool BeginGame()
         {
             if (machine.Current == GameStateId.Explore || IsBusy)
@@ -167,7 +179,16 @@ namespace D225.Core
                 return false;
             }
 
-            StartTransition(first, first.EntrySpawnId, replaceCheckpoint: true);
+            RegionInfo target = first;
+            string spawnId = first.EntrySpawnId;
+
+            if (TryApplySave(out RegionInfo savedRegion, out string savedSpawn))
+            {
+                target = savedRegion;
+                spawnId = savedSpawn;
+            }
+
+            StartTransition(target, spawnId, replaceCheckpoint: true);
             return true;
         }
 
@@ -327,8 +348,75 @@ namespace D225.Core
 
             CheckpointData data = checkpoints.Save(region.Id, spawnId, ResolveInventory(), quest, order);
             CheckpointSaved?.Invoke(data);
+            PersistSave(data);
             Log("检查点已保存：" + data);
             return true;
+        }
+
+        /// <summary>清除本地存档（新开局、通关、或调试时用）。</summary>
+        public void ClearSave()
+        {
+            if (!PlayerPrefs.HasKey(SaveKey))
+            {
+                return;
+            }
+
+            PlayerPrefs.DeleteKey(SaveKey);
+            PlayerPrefs.Save();
+            Log("本地存档已清除。");
+        }
+
+        [ContextMenu("清除本地存档")]
+        private void ClearSaveFromContextMenu()
+        {
+            ClearSave();
+        }
+
+        /// <summary>读档：把检查点与任务标记灌回本局；返回是否有可用存档。</summary>
+        private bool TryApplySave(out RegionInfo region, out string spawnId)
+        {
+            region = null;
+            spawnId = null;
+
+            if (!persistCheckpoint)
+            {
+                return false;
+            }
+
+            SaveFile save = SaveFile.FromJson(PlayerPrefs.GetString(SaveKey, string.Empty));
+            if (save == null)
+            {
+                return false;
+            }
+
+            region = RegionCatalog.Get(save.sceneId);
+            if (region == null)
+            {
+                Log("存档指向的区域「" + save.sceneId + "」不在区域表里，忽略该存档。", true);
+                return false;
+            }
+
+            CheckpointData data = save.ToCheckpoint(itemCatalog, out int missing);
+            checkpoints.Restore(data);
+            quest.Restore(data.Flags);
+            spawnId = data.SpawnId;
+
+            Log("从存档继续：" + data.SceneId + "/" + data.SpawnId +
+                "（标记 " + data.Flags.Length + " 个" +
+                (missing > 0 ? "，" + missing + " 个物品不在 ItemData 目录里" : string.Empty) + "）");
+            return true;
+        }
+
+        private void PersistSave(CheckpointData data)
+        {
+            if (!persistCheckpoint || data == null ||
+                string.IsNullOrEmpty(data.SceneId) || string.IsNullOrEmpty(data.SpawnId))
+            {
+                return;
+            }
+
+            PlayerPrefs.SetString(SaveKey, SaveFile.FromCheckpoint(data).ToJson());
+            PlayerPrefs.Save();
         }
 
         // ================================================================== 场景
@@ -604,6 +692,12 @@ namespace D225.Core
                         view.ShowEnding();
                         break;
                 }
+            }
+
+            // 通关即视为一局结束：清掉本地存档，下次点「开始」从 A 区重新来
+            if (next == GameStateId.Ending)
+            {
+                ClearSave();
             }
 
             Log("状态：" + previous + " → " + next);
