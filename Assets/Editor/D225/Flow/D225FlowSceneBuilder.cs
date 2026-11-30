@@ -36,6 +36,7 @@ namespace D225.Flow.EditorTools
     {
         const string UiSourceScene = "Assets/Scenes/D225_UI_Test.unity";
         const string PrefabsDir = "Assets/Prefabs/UI";
+        const string CanvasPrefabPath = PrefabsDir + "/D225_Canvas.prefab";
         const string FlowMenuPrefabPath = PrefabsDir + "/D225_FlowMenu.prefab";
         const string BootScenePath = "Assets/Scenes/Scene_Boot.unity";
         const string BuildDir = "Build/Windows";
@@ -92,8 +93,84 @@ namespace D225.Flow.EditorTools
 
         // ------------------------------------------------------------------ 1. 界面预制体
 
-        /// <summary>从成员5 已验收的 UI 测试场景抽出 Canvas，补转场黑幕与结算页，生成流程界面预制体。</summary>
+        /// <summary>
+        /// 生成流程界面预制体。优先级：
+        /// 1. 若成员5 已提供 <c>D225_Canvas.prefab</c>（UI 预制体化之后），则以它为**嵌套预制体**做流程外壳，
+        ///    这样他后续改界面会自动带过来，不会出现「两份 Canvas 各改各的」；
+        /// 2. 否则退回从 <c>D225_UI_Test</c> 场景抽一份快照（旧流程，兼容用）。
+        /// </summary>
         public static string BuildFlowMenu()
+        {
+            GameObject canvasPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(CanvasPrefabPath);
+            if (canvasPrefab != null)
+            {
+                return BuildFlowMenuFromCanvasPrefab(canvasPrefab);
+            }
+
+            return BuildFlowMenuFromUiScene();
+        }
+
+        static string BuildFlowMenuFromCanvasPrefab(GameObject canvasPrefab)
+        {
+            var log = new System.Text.StringBuilder("【生成 D225_FlowMenu.prefab（嵌套成员5 的 D225_Canvas.prefab）】\n");
+
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            var root = new GameObject("D225_FlowMenu");
+            var canvasInstance = (GameObject)PrefabUtility.InstantiatePrefab(canvasPrefab, root.transform);
+            canvasInstance.transform.localPosition = Vector3.zero;
+
+            UiRouter router = root.GetComponentInChildren<UiRouter>(true);
+            Canvas canvas = root.GetComponentInChildren<Canvas>(true);
+            if (router == null || canvas == null)
+            {
+                log.AppendLine("D225_Canvas.prefab 里没有 UiRouter/Canvas，无法生成流程外壳。");
+                return log.ToString();
+            }
+
+            log.AppendLine("已嵌套 " + CanvasPrefabPath + "（Canvas：" + canvas.name + "）");
+
+            // 转场黑幕放在同一个 Canvas 的最上层
+            CanvasGroup fade = EnsureFadeOverlay(canvas.transform);
+            log.AppendLine("转场黑幕：" + (fade != null ? "已生成" : "失败"));
+
+            // 结算页用成员5 已有的 End 页；找不到才自建
+            Transform endPage = FindDeep(root.transform, "End");
+            if (endPage == null)
+            {
+                log.AppendLine("D225_Canvas 里没有 End 页，自建结算页。");
+                GameObject created = BuildEndingPage(canvas.transform, router);
+                endPage = created != null ? created.transform : null;
+            }
+            else
+            {
+                log.AppendLine("结算页沿用成员5 的 End 页：" + endPage.name);
+            }
+
+            // UiRouter 的私有序列化字段：只写 4 个，不动它的脚本
+            var routerSo = new SerializedObject(router);
+            SetObject(routerSo, "fadeGroup", fade);
+            SetObject(routerSo, "endingOverlay", endPage != null ? endPage.gameObject : null);
+            SetBool(routerSo, "manageTimeScale", false);
+            SetBool(routerSo, "startInMainMenu", true);
+            routerSo.ApplyModifiedPropertiesWithoutUndo();
+
+            var adapter = root.AddComponent<UiRouterFlowAdapter>();
+            var adapterSo = new SerializedObject(adapter);
+            SetObject(adapterSo, "fadeGroup", fade);
+            adapterSo.ApplyModifiedPropertiesWithoutUndo();
+
+            EnsureFolder(PrefabsDir);
+            GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, FlowMenuPrefabPath);
+            log.AppendLine(saved != null
+                ? "已保存 " + FlowMenuPrefabPath
+                : "保存失败：" + FlowMenuPrefabPath);
+
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            return log.ToString();
+        }
+
+        static string BuildFlowMenuFromUiScene()
         {
             var log = new System.Text.StringBuilder();
             log.AppendLine("【生成 D225_FlowMenu.prefab】");
@@ -471,6 +548,25 @@ namespace D225.Flow.EditorTools
             }
 
             property.objectReferenceValue = value;
+        }
+
+        static Transform FindDeep(Transform root, string name)
+        {
+            if (string.Equals(root.name, name, StringComparison.Ordinal))
+            {
+                return root;
+            }
+
+            for (int i = 0; i < root.childCount; i++)
+            {
+                Transform hit = FindDeep(root.GetChild(i), name);
+                if (hit != null)
+                {
+                    return hit;
+                }
+            }
+
+            return null;
         }
 
         static void SetBool(SerializedObject so, string field, bool value)
