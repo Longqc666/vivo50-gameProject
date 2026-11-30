@@ -27,13 +27,13 @@ namespace D225.Core
         public string SpawnId { get; }
 
         /// <summary>背包里的道具（内存引用，MVP 不落盘；正式磁盘存档属于争取项）。</summary>
-        public ItemData[] Items { get; private set; }
+        public ItemData[] Items { get; internal set; }
 
         /// <summary>已记录的线索。</summary>
-        public ItemData[] Clues { get; private set; }
+        public ItemData[] Clues { get; internal set; }
 
         /// <summary>写入时的任务标记快照。</summary>
-        public PuzzleFlag[] Flags { get; private set; }
+        public PuzzleFlag[] Flags { get; internal set; }
 
         /// <summary>第几次保存（自测与日志用，从 1 开始）。</summary>
         public int Revision { get; internal set; }
@@ -73,6 +73,20 @@ namespace D225.Core
             data.Items = items.ToArray();
             data.Clues = clues.ToArray();
             data.Flags = flags.ToArray();
+            return data;
+        }
+
+        /// <summary>只读构造（读档用）：直接给出一份已知内容的检查点。</summary>
+        public static CheckpointData Create(string sceneId, string spawnId, ItemData[] items, ItemData[] clues,
+                                            PuzzleFlag[] flags)
+        {
+            var data = new CheckpointData(sceneId, spawnId)
+            {
+                Items = items ?? Array.Empty<ItemData>(),
+                Clues = clues ?? Array.Empty<ItemData>(),
+                Flags = flags ?? Array.Empty<PuzzleFlag>()
+            };
+
             return data;
         }
 
@@ -182,6 +196,19 @@ namespace D225.Core
             Current = data;
             Saved?.Invoke(data);
             return data;
+        }
+
+        /// <summary>读档：直接把一份外部检查点设为当前进度（不触发 <see cref="Saved"/>）。</summary>
+        internal void Restore(CheckpointData data)
+        {
+            if (data == null || string.IsNullOrEmpty(data.SceneId) || string.IsNullOrEmpty(data.SpawnId))
+            {
+                return;
+            }
+
+            Current = data;
+            data.Revision = ++revision;
+            Advance(data.SceneId, data.SpawnId, 0);
         }
 
         /// <summary>区域进度（自测与日志用）。</summary>

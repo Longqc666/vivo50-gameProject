@@ -28,6 +28,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using D225.Core;
 using D225.Flow;
+using D225.Interact;
 using D225.UI;
 
 namespace D225.Flow.EditorTools
@@ -425,6 +426,7 @@ namespace D225.Flow.EditorTools
             var so = new SerializedObject(manager);
             SetObject(so, "flowMenuPrefab", prefab);
             SetBool(so, "startInMainMenu", true);
+            FillItemCatalog(so);
             so.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.MarkSceneDirty(scene);
@@ -541,6 +543,35 @@ namespace D225.Flow.EditorTools
             }
 
             AssetDatabase.CreateFolder(parent, leaf);
+        }
+
+        static void FillItemCatalog(SerializedObject managerSo)
+        {
+            SerializedProperty catalog = managerSo.FindProperty("itemCatalog");
+            if (catalog == null)
+            {
+                Debug.LogWarning("[D225.流程] GameManager 上没有 itemCatalog 字段，读档将无法还原道具。");
+                return;
+            }
+
+            string[] guids = AssetDatabase.FindAssets("t:ItemData", new[] { "Assets/Data/Items" });
+            var assets = new List<ItemData>();
+            foreach (string guid in guids)
+            {
+                ItemData item = AssetDatabase.LoadAssetAtPath<ItemData>(AssetDatabase.GUIDToAssetPath(guid));
+                if (item != null)
+                {
+                    assets.Add(item);
+                }
+            }
+
+            catalog.arraySize = assets.Count;
+            for (int i = 0; i < assets.Count; i++)
+            {
+                catalog.GetArrayElementAtIndex(i).objectReferenceValue = assets[i];
+            }
+
+            Debug.Log("[D225.流程] 存档用 ItemData 目录：" + assets.Count + " 个");
         }
 
         static void SetObject(SerializedObject so, string field, UnityEngine.Object value)

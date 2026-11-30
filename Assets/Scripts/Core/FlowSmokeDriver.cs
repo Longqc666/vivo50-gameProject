@@ -68,6 +68,9 @@ namespace D225.Core
 
             Check(manager.State == GameStateId.MainMenu, "启动后应在主菜单，实际 " + manager.State);
 
+            // 冒烟要可重复：先清掉上次留下的本地存档，保证从 A 区入口开始
+            manager.ClearSave();
+
             // ---- 开始游戏 → A 区（走真实按钮路径，而不是绕过界面直接 BeginGame）
             Check(FlowStartRequest.TryInvoke(), "主菜单「开始」按钮应已绑定流程（FlowStartRequest 未注册）");
             yield return WaitRegion("A", "进入 A 区");
@@ -87,6 +90,7 @@ namespace D225.Core
             yield return WalkToX(RegionCatalog.DormDoorX + 0.4f, "走向宿舍门", allowStuck: true);
             yield return WaitRegion("B", "进入 B 区");
             Check(manager.State == GameStateId.Explore, "B 区应为 Explore");
+            Check(PlayerPrefs.HasKey(GameManager.SaveKey), "进入 B 区后检查点应已写入 PlayerPrefs");
             yield return CaptureScreenshot("smoke-b2.png");
 
             // ---- B 区未开楼梯门：应被拦（T11 前置）
@@ -156,6 +160,7 @@ namespace D225.Core
                                   "进入结算状态");
             Check(manager.State == GameStateId.Ending, "撤离完成后应为 Ending，实际 " + manager.State);
             Check(manager.Quest.HasFlag(PuzzleFlag.EvacuationComplete), "应有 EvacuationComplete 标记");
+            Check(!PlayerPrefs.HasKey(GameManager.SaveKey), "通关后应清除本地存档");
             yield return CaptureScreenshot("smoke-ending.png");
 
             // ---- 返回主菜单
@@ -163,6 +168,20 @@ namespace D225.Core
             yield return WaitRegion(RegionCatalog.BootSceneName, "回到主菜单场景");
             yield return new WaitForSecondsRealtime(0.8f);
             Check(manager.State == GameStateId.MainMenu, "回到主菜单后状态应为 MainMenu");
+
+            // ---- 存档续玩：写一份 C 区存档 → 再点「开始」→ 应从 C 区那个出生点继续
+            var seeded = new SaveFile { sceneId = "C", spawnId = "CP_C_Hall", savedAt = "smoke" };
+            PlayerPrefs.SetString(GameManager.SaveKey, seeded.ToJson());
+            PlayerPrefs.Save();
+
+            Check(FlowStartRequest.TryInvoke(), "主菜单「开始」按钮第二次应仍可用");
+            yield return WaitRegion("C", "从存档继续进入 C 区");
+            Check(manager.CurrentRegion != null && manager.CurrentRegion.Id == "C",
+                  "有存档时应从存档区域继续，实际 " + (manager.CurrentRegion?.Id ?? "null"));
+            Check(manager.CurrentCheckpoint != null &&
+                  string.Equals(manager.CurrentCheckpoint.SpawnId, "CP_C_Hall", System.StringComparison.Ordinal),
+                  "续玩检查点应为存档里的出生点");
+            manager.ClearSave();
 
             // ---- 结果
             if (failures.Count == 0)
