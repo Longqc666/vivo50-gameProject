@@ -51,7 +51,7 @@ public static class EnemyDemoSetup
         Square("Wall_Right", new Vector2(11.5f, 0.7f), new Vector2(0.6f, 3f), concrete, sprite, material).AddComponent<BoxCollider2D>();
 
         GameObject player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab, scene);
-        player.transform.position = new Vector3(-10.2f, 0.05f, 0f);
+        player.transform.position = new Vector3(-7.3f, 0.05f, 0f);
         foreach (SpriteRenderer renderer in player.GetComponentsInChildren<SpriteRenderer>())
             renderer.sharedMaterial = material;
         PlayerHiding hiding = player.GetComponent<PlayerHiding>();
@@ -61,10 +61,10 @@ public static class EnemyDemoSetup
         EnemyAI ai = ghost.GetComponent<EnemyAI>();
         Transform routeRoot = new GameObject("Patrol Route").transform;
         Transform right = Waypoint("Patrol_Right", 6f, routeRoot);
-        Transform left = Waypoint("Patrol_Left", -5f, routeRoot);
+        Transform left = Waypoint("Patrol_Left", -10.5f, routeRoot);
         Assign(ai, hiding, new[] { right, left });
 
-        GameObject cabinet = Square("Test_Locker", new Vector2(-7f, 0.2f), new Vector2(1.1f, 2f), new Color(0.15f, 0.48f, 0.51f), sprite, material);
+        GameObject cabinet = Square("Test_Locker", new Vector2(-6.5f, 0.2f), new Vector2(1.1f, 2f), new Color(0.15f, 0.48f, 0.51f), sprite, material);
         cabinet.GetComponent<SpriteRenderer>().sortingOrder = -1;
         cabinet.AddComponent<BoxCollider2D>().isTrigger = true;
         cabinet.AddComponent<HidingSpot>().Configure(cabinet.transform, false, PuzzleFlag.None);
@@ -114,11 +114,19 @@ public static class EnemyDemoSetup
 
         GameObject ghost = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
         Undo.RegisterCreatedObjectUndo(ghost, "Place D225 Enemy");
-        // B 从中段起步，C 从中间路点向门厅移动，给入口留出观察空间。
-        int start = route.Length / 2;
+        bool corridor = scene.name == "Scene_B_Corridor";
+        // 路点与玩家出生点同高，避免出生时悬空；C 的出生点避开大厅检查点。
+        int start = corridor ? route.Length / 2 : route.Length - 1;
         Vector3 point = route[start].position;
-        ghost.transform.position = point + Vector3.up * 0.9f;
-        Assign(ghost.GetComponent<EnemyAI>(), players[0], route, Mathf.Min(start + 1, route.Length - 1));
+        ghost.transform.position = point;
+        EnemyAI ai = ghost.GetComponent<EnemyAI>();
+        Assign(ai, players[0], route, start - 1);
+        var config = new SerializedObject(ai);
+        config.FindProperty("initialPatrolStep").intValue = -1;
+        config.FindProperty("facingDirection").intValue = -1;
+        config.FindProperty("patrolPauseDuration").floatValue = corridor ? 0.3f : 0.35f;
+        config.FindProperty("recognitionTime").floatValue = corridor ? 0.45f : 0.35f;
+        config.ApplyModifiedPropertiesWithoutUndo();
         EditorSceneManager.MarkSceneDirty(scene);
         Selection.activeGameObject = ghost;
     }

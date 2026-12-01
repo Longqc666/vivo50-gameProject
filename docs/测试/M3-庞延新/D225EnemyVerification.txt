@@ -1,0 +1,33 @@
+PASS  Demo player spawn is supported by the corridor floor
+PASS  T04 hidden player does not interrupt patrol
+PASS  T04 ghost pauses at a waypoint
+PASS  T04 ghost resumes after configured wait
+PASS  T04 patrol completes both directions
+PASS  T05 clear front can be seen
+PASS  T05 behind is rejected
+PASS  T05 beyond 4.5 units is rejected
+PASS  T05 other height is rejected
+PASS  T05 solid wall blocks sight
+PASS  T05 ordinary trigger does not block sight
+PASS  level VisionBlocker layer exists
+PASS  T05 VisionBlocker trigger cuts sight
+PASS  T05 recognition threshold and player detection callback
+PASS  T05 records last visible location
+PASS  T05 player remains hidden while the ghost searches
+PASS  T05 search remembers the location and times out at configured duration
+PASS  T05 Return resumes patrol
+PASS  T05 walk event radius is 2 (actual 2, moving True, locked False, hidden False, caught False, simulated True, timeScale 1)
+PASS  T05 walk is out of range (actual Patrol)
+PASS  T05 sprint event radius is 5 (actual 5)
+PASS  T05 sprint starts Investigate (actual Investigate)
+PASS  T05 sprint records sound origin (expected (-3.00, 0.05), emitted (-3.00, 0.05), investigated (-3.00, 0.05))
+PASS  T06 actual locker enters hiding
+PASS  T06 hidden target is excluded from vision
+PASS  T06 after searching, ghost continues forward
+PASS  T06 ghost reverses at the patrol endpoint, not the locker
+PASS  T06 retry releases locker and restores player
+PASS  T09 nearby collider across solid wall is not caught
+PASS  T10 pause freezes Chase and prevents catch
+PASS  T06/T09 catch locks player before hiding or movement
+PASS  T09 catch callback fires once
+PASS  T09 demo retry restores ghost and player to spawn

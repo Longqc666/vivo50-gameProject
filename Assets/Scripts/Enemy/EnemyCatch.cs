@@ -1,4 +1,5 @@
 using System;
+using D225.Core;
 using UnityEngine;
 
 [DisallowMultipleComponent]
@@ -31,9 +32,14 @@ public sealed class EnemyCatch : MonoBehaviour
         if (!contact.isValid || contact.distance > contactTolerance || !perception.HasClearLineTo(player.transform))
             return false;
 
-        // 先锁定玩家的交互，再通知失败流程。同一轮只发出一次事件。
+        // 正式流程必须接受抓捕才锁定玩家；没有流程单例时保留独立场景行为。
+        GameManager manager = GameManager.Instance;
+        if (manager != null && !manager.NotifyPlayerCaught("EnemyAI"))
+            return false;
+
         HasCaught = true;
         player.SetCatchLocked(true);
+        // 同一轮只发出一次本地抓捕事件，事件订阅者看到的玩家已锁定。
         PlayerCaught?.Invoke(player);
         return true;
     }
