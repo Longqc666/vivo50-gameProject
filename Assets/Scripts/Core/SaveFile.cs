@@ -16,7 +16,14 @@ namespace D225.Core
     [Serializable]
     public sealed class SaveFile
     {
-        public const int CurrentVersion = 1;
+        /// <summary>
+        /// 2 = 增加玩家坐标（posX/posY/hasPosition）。1 的老存档仍然能读，
+        /// 只是没有坐标，读档会退回 spawnId 指向的检查点。
+        /// </summary>
+        public const int CurrentVersion = 2;
+
+        /// <summary>还能读的最老版本。</summary>
+        public const int OldestReadableVersion = 1;
 
         public int version = CurrentVersion;
         public string sceneId = string.Empty;
@@ -25,6 +32,15 @@ namespace D225.Core
         public string[] clueIds = Array.Empty<string>();
         public int[] flags = Array.Empty<int>();
         public string savedAt = string.Empty;
+
+        /// <summary>
+        /// 存档瞬间玩家站在哪。spawnId 只是「最近通过的检查点锚点」，
+        /// 玩家可能在离锚点很远的地方退出，所以坐标才是「上次的位置」的真相。
+        /// 只有 hasPosition 为 true 时才可用（老存档、或没抓到玩家时是 false）。
+        /// </summary>
+        public bool hasPosition;
+        public float posX;
+        public float posY;
 
         /// <summary>没有任何有效进度。</summary>
         public bool IsEmpty => string.IsNullOrEmpty(sceneId) || string.IsNullOrEmpty(spawnId);
@@ -102,7 +118,12 @@ namespace D225.Core
             try
             {
                 SaveFile save = JsonUtility.FromJson<SaveFile>(json);
-                if (save == null || save.version != CurrentVersion || save.IsEmpty)
+                // 比当前新的版本说明是新版游戏写的，老代码乱读会丢数据，直接当没有存档；
+                // 比 1 更老的版本不存在，也拒掉。
+                if (save == null ||
+                    save.version < OldestReadableVersion ||
+                    save.version > CurrentVersion ||
+                    save.IsEmpty)
                 {
                     return null;
                 }
