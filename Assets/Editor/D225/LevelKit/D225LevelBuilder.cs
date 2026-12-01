@@ -245,6 +245,16 @@ namespace D225.Level.EditorTools
             var camGo = CreateCamera(spec, playerGo != null ? playerGo.transform : null);
             Bump("相机");
 
+            // ---- EventSystem（UI 按钮要它才能接收点击；缺了主菜单就点不动）
+            CreateEventSystem();
+            Bump("EventSystem");
+
+            // ---- 鬼怪接线（成员2 的 EnemyAI 要求场景实例上挂玩家与巡逻点）
+            WireEnemy(root.transform, playerGo);
+
+            // ---- UI 接线（HUD 与教学提示同样要在实例上拖引用）
+            WireUI(root.transform, playerGo);
+
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, spec.ScenePath);
 
@@ -389,32 +399,39 @@ namespace D225.Level.EditorTools
             bc.isTrigger = true;
             bc.size = new Vector2(e.W, e.H);
 
-            var type = FindTypeBySimpleName("SceneDoor");
-            if (type == null)
+            // 主线出口（DoorScene 留空）：切换由成员6 的 GameManager 按坐标判定
+            // （RegionCatalog.ExitX / ExitFlag），这里不挂 SceneDoor，避免 [E] 与自动切场景打架，
+            // 只留一盏状态灯做视觉提示。邻室门（DoorScene 有值）才挂 SceneDoor。
+            if (!string.IsNullOrEmpty(e.DoorScene))
             {
-                Debug.LogError($"[D225] 找不到 SceneDoor 脚本（应为 Assets/Scripts/Level/SceneDoor.cs），" +
-                               $"{e.Scene} / {e.Name} 只生成了空触发区。");
-                return go;
-            }
-
-            var comp = go.AddComponent(type);
-            var so = new SerializedObject(comp);
-            SetStr(so, "doorPlate", e.DoorPlate);
-            SetStr(so, "sceneName", e.DoorScene);
-            SetStr(so, "spawnId", e.DoorSpawn);
-            SetStr(so, "doorId", e.Name);
-            var lp = so.FindProperty("locked");
-            if (lp != null && lp.propertyType == SerializedPropertyType.Boolean) lp.boolValue = e.DoorLocked;
-            so.ApplyModifiedPropertiesWithoutUndo();
-
-            if (!string.IsNullOrEmpty(e.DoorFlag))
-            {
-                var f = type.GetField("requiredFlag",
-                    BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
-                if (f != null && f.FieldType.IsEnum)
+                var type = FindTypeBySimpleName("SceneDoor");
+                if (type == null)
                 {
-                    try { f.SetValue(comp, Enum.Parse(f.FieldType, e.DoorFlag)); }
-                    catch { Debug.LogWarning($"[D225] {e.Name} 的 requiredFlag「{e.DoorFlag}」不是合法枚举值。"); }
+                    Debug.LogError($"[D225] 找不到 SceneDoor 脚本（应为 Assets/Scripts/Level/SceneDoor.cs），" +
+                                   $"{e.Scene} / {e.Name} 只生成了空触发区。");
+                }
+                else
+                {
+                    var comp = go.AddComponent(type);
+                    var so = new SerializedObject(comp);
+                    SetStr(so, "doorPlate", e.DoorPlate);
+                    SetStr(so, "sceneName", e.DoorScene);
+                    SetStr(so, "spawnId", e.DoorSpawn);
+                    SetStr(so, "doorId", e.Name);
+                    var lp = so.FindProperty("locked");
+                    if (lp != null && lp.propertyType == SerializedPropertyType.Boolean) lp.boolValue = e.DoorLocked;
+                    so.ApplyModifiedPropertiesWithoutUndo();
+
+                    if (!string.IsNullOrEmpty(e.DoorFlag))
+                    {
+                        var f = type.GetField("requiredFlag",
+                            BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+                        if (f != null && f.FieldType.IsEnum)
+                        {
+                            try { f.SetValue(comp, Enum.Parse(f.FieldType, e.DoorFlag)); }
+                            catch { Debug.LogWarning($"[D225] {e.Name} 的 requiredFlag「{e.DoorFlag}」不是合法枚举值。"); }
+                        }
+                    }
                 }
             }
 
@@ -466,6 +483,133 @@ namespace D225.Level.EditorTools
         {
             var p = so.FindProperty(prop);
             if (p != null && p.propertyType == SerializedPropertyType.String) p.stringValue = value ?? "";
+        }
+
+        /// <summary>
+        /// 成员2 的 EnemyAI 要求「在场景实例上」手动指定玩家与有序巡逻点，否则 Awake 里会 LogError 并自禁用。
+        /// 这里代为接上：target = 玩家身上的 PlayerHiding；patrolPoints = 场景里的 Patrol_WP_*。
+        /// </summary>
+        static void WireEnemy(Transform root, GameObject playerGo)
+        {
+            if (root == null) return;
+
+            MonoBehaviour ai = null;
+            foreach (var b in root.GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                if (b != null && b.GetType().Name == "EnemyAI") { ai = b; break; }
+            }
+            if (ai == null) return;
+
+            var so = new SerializedObject(ai);
+
+            if (playerGo != null)
+            {
+                MonoBehaviour hiding = null;
+                foreach (var b in playerGo.GetComponents<MonoBehaviour>())
+                {
+                    if (b != null && b.GetType().Name == "PlayerHiding") { hiding = b; break; }
+                }
+                if (hiding != null)
+                {
+                    var prop = so.FindProperty("target");
+                    if (prop != null) prop.objectReferenceValue = hiding;
+                }
+                else
+                {
+                    Debug.LogWarning("[D225] 玩家身上没找到 PlayerHiding，鬼怪感知不会工作。");
+                }
+            }
+
+            var points = root.GetComponentsInChildren<Transform>(true)
+                .Where(t => t != null && t.name.StartsWith("Patrol_WP_", StringComparison.Ordinal))
+                .OrderBy(t => t.name, StringComparer.Ordinal)
+                .ToArray();
+
+            var arr = so.FindProperty("patrolPoints");
+            if (arr != null && points.Length > 0)
+            {
+                arr.arraySize = points.Length;
+                for (int i = 0; i < points.Length; i++)
+                    arr.GetArrayElementAtIndex(i).objectReferenceValue = points[i];
+            }
+            else if (points.Length == 0)
+            {
+                Debug.LogWarning("[D225] 场景里没有 Patrol_WP_* 巡逻点，鬼怪无法巡逻。");
+            }
+
+            so.ApplyModifiedPropertiesWithoutUndo();
+            Debug.Log($"[D225] 鬼怪已接线：玩家 {(playerGo != null ? "已接" : "缺失")}，巡逻点 {points.Length} 个。");
+        }
+
+        /// <summary>按类型名在作用域里找第一个 MonoBehaviour。</summary>
+        static MonoBehaviour FindBehaviour(Transform scope, string typeName)
+        {
+            if (scope == null) return null;
+            foreach (var b in scope.GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                if (b != null && b.GetType().Name == typeName) return b;
+            }
+            return null;
+        }
+
+        static void SetRef(SerializedObject so, string prop, UnityEngine.Object value)
+        {
+            if (value == null) return;
+            var p = so.FindProperty(prop);
+            if (p != null) p.objectReferenceValue = value;
+        }
+
+        /// <summary>
+        /// 成员4 的 D225Hud 与成员1 的 PlayerTutorial 都需要在场景实例上拖引用，
+        /// 否则 HUD 一片空白、教程直接 LogError 自禁用。这里统一接上。
+        /// </summary>
+        static void WireUI(Transform root, GameObject playerGo)
+        {
+            if (root == null) return;
+
+            var player = playerGo != null ? FindBehaviour(playerGo.transform, "PlayerController") : null;
+            var interactor = playerGo != null ? FindBehaviour(playerGo.transform, "PlayerInteractor") : null;
+            var tracker = FindBehaviour(root, "PuzzleObjectiveTracker");
+            var inventory = FindBehaviour(root, "Inventory");
+
+            int hudCount = 0, tutorialCount = 0;
+
+            foreach (var mb in root.GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                if (mb == null) continue;
+                var typeName = mb.GetType().Name;
+
+                if (typeName == "D225Hud")
+                {
+                    var so = new SerializedObject(mb);
+                    SetRef(so, "interactor", interactor);
+                    SetRef(so, "player", player);
+                    SetRef(so, "tracker", tracker);
+                    SetRef(so, "inventory", inventory);
+                    so.ApplyModifiedPropertiesWithoutUndo();
+                    hudCount++;
+                }
+                else if (typeName == "PlayerTutorial")
+                {
+                    var so = new SerializedObject(mb);
+                    SetRef(so, "player", player);
+                    var tmp = mb.GetComponent<TMPro.TMP_Text>();
+                    if (tmp != null) SetRef(so, "hintText", tmp);
+                    so.ApplyModifiedPropertiesWithoutUndo();
+                    tutorialCount++;
+                }
+            }
+
+            Debug.Log($"[D225] UI 已接线：HUD {hudCount} 个（玩家 {(player != null)}、交互 {(interactor != null)}、任务 {(tracker != null)}、背包 {(inventory != null)}），教学提示 {tutorialCount} 个。");
+        }
+
+        /// <summary>UI 事件系统：Canvas 上的按钮靠它接收鼠标点击，缺了主菜单就点不动。</summary>
+        static GameObject CreateEventSystem()
+        {
+            var go = new GameObject("EventSystem");
+            go.AddComponent<UnityEngine.EventSystems.EventSystem>();
+            go.AddComponent<UnityEngine.EventSystems.StandaloneInputModule>();
+            return go;
         }
 
         static GameObject CreateCamera(D225LevelLayoutData.SceneSpec spec, Transform player)

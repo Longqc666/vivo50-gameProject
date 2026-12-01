@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/Scene_Boot.unity
+    guid: 01cd5c59a867066439d569b1f251d543
+  - enabled: 1
     path: Assets/Scenes/Scene_A_Dorm.unity
     guid: 6854dd2475ea08642b2f65cd42942713
   - enabled: 1
@@ -16,11 +19,25 @@ EditorBuildSettings:
     guid: 2c5f8d7b913466340b9f1fd789981a15
   - enabled: 1
     path: Assets/Scenes/Scene_Room_224.unity
-    guid: 3ce648852eb1d3b40838c2ceef1031ed
+    guid: 8418115bba7fcb840aacfaa617168de8
   - enabled: 1
     path: Assets/Scenes/Scene_Room_226.unity
-    guid: 147da82188fcb4f4b8affca14fb6d00b
+    guid: 5aee5dddfe887f2498e0b12ebf2aa871
   - enabled: 1
     path: Assets/Scenes/Scene_Room_222.unity
-    guid: a10a09903dd47e747ba3be8e2b98e1a1
-  m_configObjects: {}
+    guid: 102b8e509f8963f4bb74281fcc211649
+  - enabled: 1
+    path: Assets/Scenes/Scene_Room_Utility.unity
+    guid: 27911e17b867b5c469e55108cac33c85
+  - enabled: 0
+    path: Assets/D225_PlayerTest.unity
+    guid: 30e19926a3953414cb7281c314706d01
+  - enabled: 0
+    path: Assets/Scenes/D225_Sandbox_Puzzle.unity
+    guid: 2145c48a6ae2f334e927b5a454b58b0f
+  - enabled: 0
+    path: Assets/Scenes/D225_CharacterShowcase.unity
+    guid: 5cb8394c7aca4b0438b063880566fae9
+  - enabled: 0
+    path: Assets/Scenes/SampleScene.unity
+    guid: 8c9cfa26abfee488c85f1582747f6a02
