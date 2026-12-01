@@ -195,15 +195,30 @@ MonoBehaviour:
   patrolPoints: []
   facingMarker: {fileID: 8989229463958885143}
   initialPatrolIndex: 0
+  initialPatrolStep: 1
   patrolSpeed: 2.1
   chaseSpeed: 4.1
   recognitionTime: 0.35
-  searchDuration: 3
+  searchDuration: 0.5
+  patrolPauseDuration: 0
   arrivalDistance: 0.15
   currentState: 0
   facingDirection: 1
   investigationPoint: {x: 0, y: 0}
   searchTimer: 0
+--- !u!114 &801705900276718888
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3788844564845668846}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d225e4c01e2d4fcd82a885f612b37a09, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  contactTolerance: 0.12
 --- !u!1 &9124866851803061895
 GameObject:
   m_ObjectHideFlags: 0
@@ -288,16 +303,3 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
---- !u!114 &801705900276718888
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3788844564845668846}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d225e4c01e2d4fcd82a885f612b37a09, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  contactTolerance: 0.12

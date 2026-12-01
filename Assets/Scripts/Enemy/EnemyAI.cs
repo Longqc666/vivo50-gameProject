@@ -1,4 +1,5 @@
 using System;
+using D225.Core;
 using UnityEngine;
 
 [DisallowMultipleComponent]
@@ -12,12 +13,14 @@ public sealed class EnemyAI : MonoBehaviour
     [SerializeField] private Transform[] patrolPoints;
     [SerializeField] private Transform facingMarker;
     [SerializeField, Min(0)] private int initialPatrolIndex;
+    [SerializeField] private int initialPatrolStep = 1;
 
     [Header("行为参数")]
     [SerializeField, Min(0f)] private float patrolSpeed = 2.1f;
     [SerializeField, Min(0f)] private float chaseSpeed = 4.1f;
     [SerializeField, Min(0f)] private float recognitionTime = 0.35f;
     [SerializeField, Min(0f)] private float searchDuration = 3f;
+    [SerializeField, Min(0f)] private float patrolPauseDuration;
     [SerializeField, Min(0.01f)] private float arrivalDistance = 0.15f;
 
     [Header("运行时观察")]
@@ -40,11 +43,20 @@ public sealed class EnemyAI : MonoBehaviour
     private float recognitionTimer;
     private float noProgressTimer;
     private float previousInvestigationDistance;
+    private float patrolWaitRemaining;
     private bool simulationActive = true;
 
     public EnemyState State => currentState;
     public Vector2 InvestigationPoint => investigationPoint;
-    public bool CanAct => isActiveAndEnabled && simulationActive && Time.timeScale > 0f;
+    public bool CanAct
+    {
+        get
+        {
+            GameManager manager = GameManager.Instance;
+            return isActiveAndEnabled && simulationActive && Time.timeScale > 0f
+                && (manager == null || (manager.State == GameStateId.Explore && !manager.IsBusy));
+        }
+    }
     public event Action<EnemyState> StateChanged;
 
     private void Awake()
@@ -152,7 +164,7 @@ public sealed class EnemyAI : MonoBehaviour
             searchTimer += Time.fixedDeltaTime;
             if (searchTimer >= searchDuration)
             {
-                patrolIndex = FindNearestPatrolPoint();
+                patrolIndex = FindResumePatrolPoint();
                 ChangeState(EnemyState.Return);
             }
             return;
@@ -163,29 +175,72 @@ public sealed class EnemyAI : MonoBehaviour
 
     private void FollowPatrol()
     {
+        if (patrolWaitRemaining > 0f)
+        {
+            patrolWaitRemaining = Mathf.Max(0f, patrolWaitRemaining - Time.fixedDeltaTime);
+            StopMoving();
+            return;
+        }
         if (patrolPoints.Length > 1 && HorizontalDistance(patrolPoints[patrolIndex].position) <= arrivalDistance)
         {
             if (patrolIndex == 0) patrolStep = 1;
             else if (patrolIndex == patrolPoints.Length - 1) patrolStep = -1;
             patrolIndex += patrolStep;
+            if (patrolPauseDuration > 0f)
+            {
+                patrolWaitRemaining = patrolPauseDuration;
+                StopMoving();
+                return;
+            }
         }
         MoveTo(patrolPoints[patrolIndex].position, patrolSpeed);
     }
 
-    private int FindNearestPatrolPoint()
+    private int FindResumePatrolPoint()
     {
+        int direction = facingDirection < 0 ? -1 : 1;
         int nearest = patrolIndex;
+        int forward = -1;
         float nearestDistance = float.PositiveInfinity;
+        float forwardDistance = float.PositiveInfinity;
+
+        // 搜索结束后，优先选择当前方向上最近的可达路点。
+        // 只有前方没有可达路点（已到端点或被墙阻挡）才折返。
         for (int index = 0; index < patrolPoints.Length; index++)
         {
             Vector2 point = patrolPoints[index].position;
-            float distance = HorizontalDistance(point);
-            if (distance >= nearestDistance || !perception.HasFreePathTo(point.x, target.transform))
+            float offset = point.x - body.position.x;
+            float distance = Mathf.Abs(offset);
+            if (!perception.HasFreePathTo(point.x, target.transform))
                 continue;
-            nearest = index;
-            nearestDistance = distance;
+
+            if (distance < nearestDistance)
+            {
+                nearest = index;
+                nearestDistance = distance;
+            }
+
+            if (offset * direction > arrivalDistance && distance < forwardDistance)
+            {
+                forward = index;
+                forwardDistance = distance;
+            }
         }
-        return nearest;
+
+        int next = forward >= 0 ? forward : nearest;
+        int resumeDirection = forward >= 0 ? direction : -direction;
+
+        // 路点数组既可能从左到右，也可能从右到左。
+        // 同步巡逻步进方向，避免到达中间路点后又突然掉头。
+        float nextX = patrolPoints[next].position.x;
+        if (next + 1 < patrolPoints.Length
+            && (patrolPoints[next + 1].position.x - nextX) * resumeDirection > 0f)
+            patrolStep = 1;
+        else if (next > 0
+            && (patrolPoints[next - 1].position.x - nextX) * resumeDirection > 0f)
+            patrolStep = -1;
+
+        return next;
     }
 
     private float HorizontalDistance(Vector2 position) => Mathf.Abs(position.x - body.position.x);
@@ -220,10 +275,11 @@ public sealed class EnemyAI : MonoBehaviour
         searchTimer = 0f;
         noProgressTimer = 0f;
         previousInvestigationDistance = 0f;
+        patrolWaitRemaining = 0f;
         lastSeenPosition = spawnPosition;
         investigationPoint = spawnPosition;
         patrolIndex = Mathf.Clamp(initialPatrolIndex, 0, patrolPoints.Length - 1);
-        patrolStep = 1;
+        patrolStep = initialPatrolStep < 0 ? -1 : 1;
         facingDirection = spawnFacing;
         catcher.ResetLatch();
         RefreshMarker();
@@ -235,6 +291,7 @@ public sealed class EnemyAI : MonoBehaviour
     {
         if (currentState == next) return;
         currentState = next;
+        patrolWaitRemaining = 0f;
         RefreshColor();
         if (next == EnemyState.Chase && targetDetection != null)
             targetDetection.NotifyDetected();

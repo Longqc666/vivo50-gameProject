@@ -2,6 +2,7 @@
     "name": "D225.Sandbox",
     "rootNamespace": "D225.Sandbox",
     "references": [
+        "D225.Characters",
         "D225.Interact",
         "D225.Quest"
     ],

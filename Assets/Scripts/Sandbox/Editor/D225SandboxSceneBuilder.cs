@@ -4,6 +4,8 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using D225.Characters;
+using D225.Characters.Editor;
 using D225.Interact;
 using D225.Quest;
 
@@ -22,6 +24,10 @@ namespace D225.Sandbox.Editor
         private const string CorridorBgPath = "Assets/Art/Level/D225_BG_Corridor.png";
         private const string WhiteSpritePath = "Assets/Art/Placeholder/D225_WhiteSquare.png";
         private const string PrefabFolder = "Assets/Prefabs/Items";
+        private const string PlayerFrameSetPath = D225CharacterArtSetup.PlayerFrameSetPath;
+
+        // 主角走/跑的速度分界：SandboxPlayer 走 3.0、跑 4.7，取中间值切换奔跑帧
+        private const float RunAnimationThreshold = 3.9f;
 
         // 世界尺寸：背景 1920x1080 @100PPU，缩放 0.5 后每个区域 9.6 x 5.4，正好等于 16:9、正交 2.7 的视野
         private const float AreaWidth = 9.6f;
@@ -48,6 +54,8 @@ namespace D225.Sandbox.Editor
         {
             EnsureBackgroundImport(DormBgPath);
             EnsureBackgroundImport(CorridorBgPath);
+            // 美术交付的角色帧由角色模块导入并生成帧集；缺少图片时会在下面退回色块占位
+            D225CharacterArtSetup.BuildAll();
 
             Sprite dormSprite = LoadSprite(DormBgPath);
             Sprite corridorSprite = LoadSprite(CorridorBgPath);
@@ -182,13 +190,7 @@ namespace D225.Sandbox.Editor
         {
             GameObject go = new GameObject("Player");
             go.tag = "Player";
-            go.transform.position = new Vector3(2.6f, FloorY + PlayerHeight * 0.5f, 0f);
-            go.transform.localScale = new Vector3(0.5f, PlayerHeight, 1f);
-
-            SpriteRenderer renderer = go.AddComponent<SpriteRenderer>();
-            renderer.sprite = whiteSprite;
-            renderer.color = new Color(0.72f, 0.79f, 0.9f, 0.95f);
-            renderer.sortingOrder = 10;
+            go.transform.position = new Vector3(2.6f, FloorY, 0f);
 
             Rigidbody2D body = go.AddComponent<Rigidbody2D>();
             body.gravityScale = 0f;
@@ -197,13 +199,50 @@ namespace D225.Sandbox.Editor
             body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
 
             BoxCollider2D collider = go.AddComponent<BoxCollider2D>();
-            collider.size = Vector2.one;
+
+            CharacterFrameSet playerFrames = AssetDatabase.LoadAssetAtPath<CharacterFrameSet>(PlayerFrameSetPath);
+            if (playerFrames != null)
+            {
+                // 正式角色帧：pivot 在脚底，根节点直接站在地面线上
+                collider.size = new Vector2(0.55f, D225CharacterArtSetup.PlayerWorldHeight);
+                collider.offset = new Vector2(0f, D225CharacterArtSetup.PlayerWorldHeight * 0.5f);
+                AttachPlayerVisual(go, playerFrames);
+            }
+            else
+            {
+                // 兼容：角色帧还没生成时退回原来的浅蓝方块占位
+                Debug.LogWarning("[D225] 未找到 " + PlayerFrameSetPath + "，主角退回色块占位。");
+                go.transform.position = new Vector3(2.6f, FloorY + PlayerHeight * 0.5f, 0f);
+                go.transform.localScale = new Vector3(0.5f, PlayerHeight, 1f);
+                collider.size = Vector2.one;
+
+                SpriteRenderer renderer = go.AddComponent<SpriteRenderer>();
+                renderer.sprite = whiteSprite;
+                renderer.color = new Color(0.72f, 0.79f, 0.9f, 0.95f);
+                renderer.sortingOrder = 10;
+            }
 
             go.AddComponent<SandboxPlayer>();
             interactor = go.AddComponent<SandboxInteractor>();
             inventory = go.AddComponent<Inventory>();
             inventory.ConfigureStartingItems(new ItemData[0]);
             return go;
+        }
+
+        /// <summary>把角色帧挂成玩家的子节点，并把速度驱动接到占位控制器上。</summary>
+        private static void AttachPlayerVisual(GameObject player, CharacterFrameSet frameSet)
+        {
+            GameObject visual = new GameObject("Visual");
+            visual.transform.SetParent(player.transform, false);
+
+            SpriteRenderer renderer = visual.AddComponent<SpriteRenderer>();
+            renderer.sortingOrder = 10;
+
+            CharacterSpriteAnimator animator = visual.AddComponent<CharacterSpriteAnimator>();
+            animator.SetFrameSet(frameSet, CharacterPose.Idle);
+
+            PlayerCharacterVisual presenter = player.AddComponent<PlayerCharacterVisual>();
+            presenter.Configure(animator, 0.15f, RunAnimationThreshold);
         }
 
         private static GameObject CreateQuestRoot(out PuzzleObjectiveTracker tracker)

@@ -24,6 +24,7 @@
 | [docs/测试/T01-T12-验收汇总.md](docs/测试/T01-T12-验收汇总.md) | T01–T12 当前状态（自动化通过 / 待人工 / 依赖未提交）与问题清单 |
 | [docs/素材清单.md](docs/素材清单.md) | 成员5 的音频素材参数配置与使用登记 |
 | [docs/资源清单.md](docs/资源清单.md) | 素材来源、授权与修改登记（含两张场景图的 AI 核验表） |
+| [docs/角色表现接入说明.md](docs/角色表现接入说明.md) | 角色帧的导入规格、`D225.Characters` 表现模块、场景接入与重建命令 |
 | [docs/测试/场景预览/](docs/测试/场景预览/) | 联调场景与正式流程的运行截图（宿舍 / 走廊 / HUD / 结算页） |
 | [docs/原件/](docs/原件/) | 策划案 docx 原件存档 |
 
@@ -58,7 +59,7 @@
 ## 快速开始
 
 1. 用 Unity Hub 以 **2022.3.62f3c1** 打开仓库根目录（工程根即仓库根）。
-2. 生成成员4 的物品配置与可交互物 Prefab：菜单 `D225/生成交互与谜题资源`（生成器已入库，可重复执行）。
+2. 生成成员4 的物品配置与可交互物 Prefab：菜单 `D225/生成交互与谜题资源`（生成器已入库，可重复执行）；角色帧用菜单 `D225/角色/生成角色帧资源` 导入并生成帧集。
 3. **完整流程**：打开 `Assets/Scenes/Scene_Boot.unity` 按 Play → 主菜单点「开始」→ A 区宿舍 → B 区走廊 → C 区门厅 → 结算。
    构建时启动场景同理（Build Settings 第 0 位是 `Scene_Boot`，其后 A → B → C）。
 4. **单区调试**：直接打开 `Scene_A_Dorm` / `Scene_B_Corridor` / `Scene_C_Hall` 按 Play 即可，流程不接管、行为与以前一致；
@@ -86,17 +87,21 @@ Assets/
   Scripts/Quest/      成员4：PuzzleFlag、IQuestLog、任务目标
   Scripts/UI/         成员5：界面路由、HUD、字幕、灯光
   Scripts/Audio/      成员5：AudioManager、SfxDirector
-  Scripts/Sandbox/    成员4：联调场景的占位角色与 HUD（临时脚手架）
+  Scripts/Characters/ 角色表现：帧动画播放器、主角/鬼怪表现组件与帧集编辑器工具
+  Scripts/Sandbox/    成员4：联调场景的交互入口、镜头与 HUD（Player 已换用角色帧）
   Editor/D225/        成员3 关卡生成器、成员2 AI 验证工具、成员6 流程装配器
   Data/Items/         物品与线索配置（ItemData）
+  Data/Characters/    主角/鬼怪帧集（CharacterFrameSet）
   Prefabs/Items/      可交互物 / 机关 / 任务根 Prefab
   Prefabs/UI/         D225_Canvas（成员5 整包界面）+ D225_FlowMenu（流程外壳，嵌套前者）
   Prefabs/Enemy/      成员2 鬼怪 Prefab
   Art/Level/          A 区宿舍、B 区走廊两张场景背景（AI 生图，已登记）
+  Art/Characters/     主角/鬼怪原始帧与 Anim 归一化帧（AI 生图，已登记）
   Art/Placeholder/    自制色块占位图
   Scenes/             Scene_Boot（流程启动）+ Scene_A/B/C（正式三段关卡）+ 联调/测试场景
   Tests/Interact/     成员4 的 46 条 EditMode 用例
   Tests/Core/         成员6 的 41 条 EditMode 用例
+  Tests/Characters/   7 条角色动画 EditMode 用例
 Packages/             依赖清单（test-framework、ugui）
 ProjectSettings/      工程设置（Unity 2022.3.62f3c1；Build Settings 启动场景 = Scene_Boot）
 docs/                 策划、分工、接口、用例、周会、测试与资源登记
@@ -128,6 +133,14 @@ docs/                 策划、分工、接口、用例、周会、测试与资�
 
 ![联调场景·走廊](docs/测试/场景预览/联调场景-走廊.png)
 
+角色帧对照（主角：站立 / 走路 / 奔跑）：
+
+![角色·主角帧](docs/测试/场景预览/角色-主角帧.png)
+
+角色帧对照（鬼怪：站立 / 巡逻 / 追逐 / 扑击）：
+
+![角色·鬼怪帧](docs/测试/场景预览/角色-鬼怪帧.png)
+
 ## 状态
 
 **可以直接玩的链路**：`Scene_Boot`（主菜单）→ A 区宿舍 → B 区二楼走廊 → C 区楼梯门厅 → 结算 → 返回主菜单。
@@ -142,6 +155,7 @@ Windows 构建可启动，构建后冒烟 29 项断言通过；EditMode 87/87 �
 | 鬼怪 AI（成员2） | 巡逻—调查—追逐—返回四态、视听感知、抓捕判定 | [交付说明](docs/成员2-鬼怪AI交付说明.md)、[验证记录](docs/测试/成员2-鬼怪AI验证记录.md) |
 | UI 与音画（成员5） | `D225_Canvas` 整包界面（菜单/暂停/失败/结局/HUD）、字幕、音效接线、灯光三段预设 | [素材清单](docs/素材清单.md) |
 | 流程与集成（成员6） | 六态状态机、任务状态、场景衔接与出口、检查点（含落盘）、失败重试、构建与回归 | [交付清单](docs/成员6-交付清单.md)、[接口说明](docs/流程与集成接口说明.md) |
+| 美术（AI 生成） | 5 张场景背景、4 张角色 + 17 帧动画、6 张道具图标、5 张 UI 图 | [资源清单](docs/资源清单.md)、[AI素材生成记录](docs/AI素材生成记录.md) |
 
 ### 已知缺口（不算完成）
 
@@ -150,4 +164,4 @@ Windows 构建可启动，构建后冒烟 29 项断言通过；EditMode 87/87 �
 - **HUD 读数与非开发机验收**：HUD 已随流程界面进包并可自动绑定（见 `docs/测试/场景预览/流程-A区HUD.png`），
   但耐力/提示的实际数值与「非开发机跑包」仍需人工验收，见 [T01–T12 汇总](docs/测试/T01-T12-验收汇总.md)。
 - **T04/T05/T06 手工项**：需要在摆好鬼怪后按策划案逐条执行。
-- 角色与关卡美术仍为占位色块（背景图为已登记素材）。
+- 美术：5 张场景背景、4 张角色 + 17 帧动画、6 张道具图标、5 张 UI 图已由 AI 生成并登记（见 [资源清单](docs/资源清单.md)、[AI素材生成记录](docs/AI素材生成记录.md)）；道具图标与 UI 图待成员5 接入界面。
