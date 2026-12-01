@@ -796,12 +796,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'MOVE: A / D or Arrow Keys
-
-    RUN: Hold Left Shift'
+  m_text: "\u79FB\u52A8\uFF1AA / D \u6216\u65B9\u5411\u952E\n\u5954\u8DD1\uFF1A\u79FB\u52A8\u65F6\u6309\u4F4F\u5DE6 Shift"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 4e8f583e6a47eff4fb79768b024896bf, type: 2}
+  m_sharedMaterial: {fileID: 7787269034187749090, guid: 4e8f583e6a47eff4fb79768b024896bf, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
