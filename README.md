@@ -16,6 +16,7 @@
 | [docs/成员4-交付清单.md](docs/成员4-交付清单.md) | 成员4 交付物、代码结构、测试证据与待联调事项 |
 | [docs/测试/成员4-自测记录.md](docs/测试/成员4-自测记录.md) | 46 条 EditMode 用例的环境、结果、失败修复过程与未覆盖项 |
 | [docs/资源清单.md](docs/资源清单.md) | 素材来源、授权与修改登记（含两张场景图的 AI 核验表） |
+| [docs/角色表现接入说明.md](docs/角色表现接入说明.md) | 角色帧的导入规格、`D225.Characters` 表现模块、场景接入与重建命令 |
 | [docs/测试/场景预览/](docs/测试/场景预览/) | 联调场景渲染预览（宿舍 / 走廊 / 拼接处），用于核对背景与交互物位置 |
 | [docs/原件/](docs/原件/) | 策划案 docx 原件存档 |
 
@@ -50,9 +51,9 @@
 ## 快速开始
 
 1. 用 Unity Hub 以 **2022.3.62f3c1** 打开仓库根目录（工程根即仓库根）。
-2. 生成成员4 的物品配置与可交互物 Prefab：菜单 `D225/生成交互与谜题资源`（生成器已入库，可重复执行）。
-3. 打开 `Assets/Scenes/D225_Sandbox_Puzzle.unity` 按 Play：**A / D 移动、Shift 奔跑、E 交互**；可完成拾取、调查、躲藏、保险丝与门禁谜题。
-4. 跑测试：`Window > General > Test Runner > EditMode > Run All`，当前应为 46/46 通过。
+2. 生成成员4 的物品配置与可交互物 Prefab：菜单 `D225/生成交互与谜题资源`（生成器已入库，可重复执行）；角色帧用菜单 `D225/角色/生成角色帧资源` 导入并生成帧集。
+3. 打开 `Assets/Scenes/D225_Sandbox_Puzzle.unity` 按 Play：**A / D 移动、Shift 奔跑、E 交互**；可完成拾取、调查、躲藏、保险丝与门禁谜题。Player 已是正式角色帧（站立/走路/奔跑），不是色块。
+4. 跑测试：`Window > General > Test Runner > EditMode > Run All`，当前应为 53/53 通过。
 5. 接入交互：玩家挂 `Inventory` 并实现 `IHidableActor`，按 [docs/交互接口说明.md](docs/交互接口说明.md) 第 5 节调用 `IInteractable`；任务进度可直接拖 `Assets/Prefabs/Items/D225_QuestController.prefab` 作为场景根。
 
 > 联调场景由菜单 `D225/生成交互联调场景` 生成，背景为 `Assets/Art/Level` 下两张场景图；生成时需关闭其他占用该工程的 Unity 实例。
@@ -63,13 +64,17 @@
 Assets/
   Scripts/Interact/   成员4：交互契约、四态交互物、背包、拾取/线索、躲藏点、谜题机关
   Scripts/Quest/      成员4：PuzzleFlag、IQuestLog、任务目标
-  Scripts/Sandbox/    成员4：联调场景的占位角色、交互入口、镜头与 HUD（正式版由成员1/5 替换）
+  Scripts/Characters/ 角色表现：帧动画播放器、主角/鬼怪表现组件与帧集编辑器工具
+  Scripts/Sandbox/    成员4：联调场景的交互入口、镜头与 HUD（Player 已换用角色帧）
   Data/Items/         物品与线索配置（ItemData）
+  Data/Characters/    主角/鬼怪帧集（CharacterFrameSet）
   Prefabs/Items/      可交互物 / 机关 / 任务根 Prefab
   Art/Level/          A 区宿舍、B 区走廊两张场景背景（AI 生图，已登记）
+  Art/Characters/     主角/鬼怪原始帧与 Anim 归一化帧（AI 生图，已登记）
   Art/Placeholder/    自制色块占位图
-  Scenes/             D225_Sandbox_Puzzle.unity：成员4 的 A/B 区联调场景（正式关卡由成员3 制作）
-  Tests/Interact/     46 条 EditMode 用例与测试支撑
+  Scenes/             D225_Sandbox_Puzzle.unity（A/B 区联调）、D225_CharacterShowcase.unity（角色帧核对）
+  Tests/Interact/     46 条交互与谜题 EditMode 用例与测试支撑
+  Tests/Characters/   7 条角色动画 EditMode 用例
   Scripts/Player 等   其他成员后续提交
 Packages/             依赖清单（test-framework、ugui）
 ProjectSettings/      工程设置（Unity 2022.3.62f3c1）
@@ -93,9 +98,18 @@ docs/                 策划、分工、接口、用例、周会、测试与资�
 
 ![联调场景·走廊](docs/测试/场景预览/联调场景-走廊.png)
 
+角色帧对照（主角：站立 / 走路 / 奔跑）：
+
+![角色·主角帧](docs/测试/场景预览/角色-主角帧.png)
+
+角色帧对照（鬼怪：站立 / 巡逻 / 追逐 / 扑击）：
+
+![角色·鬼怪帧](docs/测试/场景预览/角色-鬼怪帧.png)
+
 ## 状态
 
 - 已就位：策划案 V1.0、分工表、Unity 2022.3.62f3c1 工程骨架。
 - 成员4（交互与解谜）：交互契约、拾取/背包、条件交互、谜题链、躲藏点、12 个 Prefab 与 46 条 EditMode 用例已完成并通过，见 [docs/成员4-交付清单.md](docs/成员4-交付清单.md)。
-- 场景与美术：两张场景图已作为 A/B 区背景接入，并生成可操作联调场景（[交付清单](docs/成员4-交付清单.md) 第 7 节）；角色、镜头与 HUD 为占位，正式版本由成员1/5 替换。
+- 场景与美术：两张场景图已作为 A/B 区背景接入，并生成可操作联调场景（[交付清单](docs/成员4-交付清单.md) 第 7 节）。
+- 角色：AI 生成的主角/鬼怪帧已归一化并接入为帧动画，联调场景 Player 不再是色块；鬼怪表现组件已备好接口，等成员2 的 AI 接上。镜头与 HUD 仍为占位。详见 [docs/角色表现接入说明.md](docs/角色表现接入说明.md)。
 - 其余模块（玩家与镜头、鬼怪 AI、关卡、UI 与音画、流程与集成）仍为设计目标，尚未提交代码；仓库中未标注为已完成的功能均属计划。

@@ -1,0 +1,37 @@
+{
+  "_comment": "复制成 config.json 后修改。只改这里，不用动 artgen.py。",
+
+  "base_url": "https://api.openai.com",
+  "endpoint_path": "/v1/images/generations",
+  "model": "gpt-image-1",
+  "api_key_env": "ARTPROV_API_KEY",
+
+  "auth": {
+    "header": "Authorization",
+    "scheme": "Bearer"
+  },
+
+  "request_timeout_sec": 300,
+  "download_timeout_sec": 120,
+  "retries": 3,
+
+  "size_profiles": {
+    "landscape": "1536x1024",
+    "square": "1024x1024",
+    "portrait": "1024x1536"
+  },
+
+  "transparent_mode": "api",
+
+  "extra_body": {},
+
+  "supports_response_format": false,
+  "response_format": "b64_json",
+
+  "output_root": "repo",
+  "asset_root": "Assets",
+
+  "write_meta": false,
+  "manifest_path": "tools/artgen/manifest.json",
+  "record_doc": "docs/AI素材生成记录.md"
+}

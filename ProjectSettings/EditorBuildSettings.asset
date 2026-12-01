@@ -8,4 +8,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/D225_Sandbox_Puzzle.unity
     guid: 2145c48a6ae2f334e927b5a454b58b0f
+  - enabled: 1
+    path: Assets/Scenes/D225_CharacterShowcase.unity
+    guid: 5cb8394c7aca4b0438b063880566fae9
   m_configObjects: {}

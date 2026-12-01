@@ -2,6 +2,8 @@
     "name": "D225.Sandbox.Editor",
     "rootNamespace": "D225.Sandbox.Editor",
     "references": [
+        "D225.Characters",
+        "D225.Characters.Editor",
         "D225.Sandbox",
         "D225.Interact",
         "D225.Quest"
