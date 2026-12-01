@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3adc323da4e3edb44b71dcf0f9e76485, type: 3}
+  m_Name: D225_SfxLibrary
+  m_EditorClassIdentifier: 
+  entries:
+  - key: amb.corridor
+    clip: {fileID: 8300000, guid: 4999ecf31cc17fa4282a6d7b9a33efcf, type: 3}
+    volume: 0.35
+  - key: amb.dorm
+    clip: {fileID: 8300000, guid: e80a84585abbc0049ad45abf74d70027, type: 3}
+    volume: 0.35
+  - key: amb.hall
+    clip: {fileID: 8300000, guid: 14be6ef055a343a4ebac55543868b68f, type: 3}
+    volume: 0.35
+  - key: chase.heart
+    clip: {fileID: 8300000, guid: bba87757ea1bd3e488a96852a2f3bb58, type: 3}
+    volume: 0.5
+  - key: ui.clue
+    clip: {fileID: 8300000, guid: 3b1eb71d1049a8b4c9ec14b4f38704e6, type: 3}
+    volume: 0.8
+  - key: ui.pickup
+    clip: {fileID: 8300000, guid: 021fc2d0a97c5ce4d92fca81a7870bf8, type: 3}
+    volume: 0.8
+  - key: world.power
+    clip: {fileID: 8300000, guid: a6bf949076f612a4897b73d53fceb411, type: 3}
+    volume: 0.8
