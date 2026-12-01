@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using D225.Core;
+using D225.Characters;
 using D225.Interact;
 using D225.Quest;
 using D225.UI;
@@ -102,6 +103,8 @@ public static class EnemyDemoVerification
         var enemies = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<EnemyAI>(true)).ToArray();
         Check(enemies.Length == 1, sceneName + " contains exactly one configured ghost");
         EnemyAI placed = enemies[0];
+        CharacterSpriteAnimator art = placed.GetComponentInChildren<CharacterSpriteAnimator>(true);
+        Check(HasCompleteEnemyArt(placed, art), sceneName + " references all four real ghost animation clips");
         var serialized = new SerializedObject(placed);
         var player = serialized.FindProperty("target").objectReferenceValue as PlayerHiding;
         Check(player != null && player.gameObject.scene == scene && player.gameObject.CompareTag("Player"), sceneName + " binds the real scene player");
@@ -223,6 +226,9 @@ public static class EnemyDemoVerification
     private static IEnumerable<Func<bool>> CheckPlay()
     {
         EnemyAI ai = UnityEngine.Object.FindObjectOfType<EnemyAI>();
+        CharacterSpriteAnimator ghostArt = ai.GetComponentInChildren<CharacterSpriteAnimator>(true);
+        Check(HasCompleteEnemyArt(ai, ghostArt) && ghostArt.CurrentSprite != null
+            && !ai.GetComponent<SpriteRenderer>().enabled, "M4 real ghost art is visible and placeholder is hidden");
         EnemyPerception sight = ai.GetComponent<EnemyPerception>();
         EnemyCatch catcher = ai.GetComponent<EnemyCatch>();
         EnemyDemoSession demo = UnityEngine.Object.FindObjectOfType<EnemyDemoSession>();
@@ -256,14 +262,20 @@ public static class EnemyDemoVerification
             "Demo player spawn is supported by the corridor floor");
         Check(locker.Interact(context).Succeeded && player.IsHidden, "T04 hidden player does not interrupt patrol");
         dwell.SetValue(ai, 0.6f);
+        yield return WaitFor(() => ghostArt.CurrentPose == CharacterPose.Walk && ghostArt.FaceRight, 2, "M4 art walks toward right waypoint");
+        Check(ghostArt.CurrentSprite != null && ghostArt.IsPlaying, "M4 patrol uses real walk animation");
         yield return WaitFor(() => ai.transform.position.x > 5.5f, 8, "patrol reaches right waypoint");
         yield return WaitFor(() => (float)remaining.GetValue(ai) > 0f, 2, "patrol starts waiting at waypoint");
         Check(ai.State == EnemyAI.EnemyState.Patrol && Mathf.Abs(ghostBody.velocity.x) < 0.01f, "T04 ghost pauses at a waypoint");
+        yield return WaitFor(() => ghostArt.CurrentPose == CharacterPose.Idle, 1, "M4 waypoint wait selects idle");
+        Check(ghostArt.CurrentSprite != null, "M4 stopped ghost displays idle pose");
         float waitStart = Time.fixedTime;
         float waitLeft = (float)remaining.GetValue(ai);
         yield return WaitFor(() => ghostBody.velocity.x < -0.1f, 2, "patrol resumes after waypoint wait");
         Check(Time.fixedTime - waitStart >= waitLeft - 0.04f, "T04 ghost resumes after configured wait");
         dwell.SetValue(ai, 0f);
+        yield return WaitFor(() => ghostArt.CurrentPose == CharacterPose.Walk && !ghostArt.FaceRight, 2, "M4 ghost reverses art when walking left");
+        Check(ghostArt.CurrentSprite != null, "M4 real animation flips with patrol direction");
 
         yield return WaitFor(() => ai.transform.position.x < -10.25f, 12, "patrol turns and reaches left waypoint");
         Check(ai.State == EnemyAI.EnemyState.Patrol, "T04 patrol completes both directions");
@@ -293,6 +305,8 @@ public static class EnemyDemoVerification
         float exposureStart = Time.fixedTime;
         yield return WaitFor(() => ai.State == EnemyAI.EnemyState.Chase, 3, "continuous exposure starts Chase");
         Check(Time.fixedTime - exposureStart >= 0.33f && firstDetectionCount == 1, "T05 recognition threshold and player detection callback");
+        yield return WaitFor(() => ghostArt.CurrentPose == CharacterPose.Chase, 1, "M4 chase selects chase animation");
+        Check(ghostArt.CurrentSprite != null && ghostArt.FaceRight, "M4 real chase sprite follows target direction");
         float playerX = player.transform.position.x;
         SetWall(wall, (ai.transform.position.x + playerX) * 0.5f, false, 0);
         yield return WaitFor(() => ai.State == EnemyAI.EnemyState.Investigate, 3, "occlusion starts last-sighting search");
@@ -326,6 +340,8 @@ public static class EnemyDemoVerification
         yield return WaitFor(() => ai.State == EnemyAI.EnemyState.Return && ghostBody.velocity.x < -0.1f,
             2, "T06 resumes moving in the same direction");
         Check(true, "T06 after searching, ghost continues forward");
+        yield return WaitFor(() => ghostArt.CurrentPose == CharacterPose.Walk && !ghostArt.FaceRight, 1, "M4 returning ghost walks");
+        Check(ghostArt.CurrentSprite != null, "M4 return reuses walk animation");
         yield return WaitFor(() => ai.State == EnemyAI.EnemyState.Patrol && ghostBody.velocity.x > 0.1f,
             6, "T06 turns only at the far patrol endpoint");
         Check(ghostBody.position.x < -10.2f, "T06 ghost reverses at the patrol endpoint, not the locker");
@@ -359,6 +375,8 @@ public static class EnemyDemoVerification
         yield return WaitFor(() => caughtCount == 1, 3, "actual FixedUpdate catches on resume");
         Check(player.IsCatchLocked && controller.IsControlLocked && !locker.Interact(context).Succeeded,
             "T06/T09 catch locks player before hiding or movement");
+        yield return WaitFor(() => ghostArt.CurrentPose == CharacterPose.Lunge, 1, "M4 caught player selects lunge");
+        Check(ghostArt.CurrentSprite != null, "M4 successful catch displays lunge frame");
         float caughtUntil = Time.fixedTime + 0.2f;
         yield return WaitFor(() => Time.fixedTime >= caughtUntil, 3, "later physics steps after catch");
         Check(caughtCount == 1, "T09 catch callback fires once");
@@ -366,6 +384,26 @@ public static class EnemyDemoVerification
         Check(ai.State == EnemyAI.EnemyState.Patrol && !catcher.HasCaught && !player.IsCatchLocked
             && !controller.IsControlLocked && Vector2.Distance(ai.transform.position, point) < 0.02f,
             "T09 demo retry restores ghost and player to spawn");
+        Check(ghostArt.CurrentPose == CharacterPose.Idle && ghostArt.CurrentSprite != null && ghostArt.FaceRight,
+            "M4 retry resets pose and facing");
+    }
+
+    private static bool HasCompleteEnemyArt(EnemyAI ai, CharacterSpriteAnimator animator)
+    {
+        if (animator == null || animator.FrameSet == null
+            || ai.GetComponentInChildren<EnemyCharacterVisual>(true) == null)
+            return false;
+        SpriteRenderer sprite = animator.GetComponent<SpriteRenderer>();
+        if (sprite == null || !sprite.enabled || sprite.sprite == null)
+            return false;
+        foreach (CharacterPose pose in new[] { CharacterPose.Idle, CharacterPose.Walk, CharacterPose.Chase, CharacterPose.Lunge })
+        {
+            CharacterClip clip = animator.FrameSet.Get(pose);
+            if (clip == null) return false;
+            for (int i = 0; i < clip.FrameCount; i++)
+                if (clip.FrameAt(i) == null) return false;
+        }
+        return true;
     }
 
     private static bool IsSupportedByFloor(Rigidbody2D body, Collider2D player, Collider2D floor)
