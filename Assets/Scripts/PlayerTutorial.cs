@@ -15,12 +15,27 @@ public class PlayerTutorial : MonoBehaviour
 
     private void Start()
     {
+        // 这个组件挂在界面预制体（D225_Canvas）上，而玩家在关卡场景里，
+        // 预制体没法拖场景对象的引用，所以进场景时自己找一次。
+        if (player == null)
+        {
+            player = FindObjectOfType<PlayerController>();
+        }
+
+        if (hintText == null)
+        {
+            hintText = GetComponent<TMP_Text>();
+        }
+
+        // 主菜单、读取中等没有玩家的场景：把提示收起来就好，
+        // 不要报错、也不要把整段逻辑永久禁用——等界面在关卡里重建时会重新启动。
+        // 以前这里直接 LogError 并禁用，于是文字变成一段永远显示的静态英文。
         if (player == null || hintText == null)
         {
-            Debug.LogError(
-                "PlayerTutorial：请连接 Player 和 Hint Text。",
-                this
-            );
+            if (hintText != null)
+            {
+                hintText.enabled = false;
+            }
 
             enabled = false;
             return;
@@ -29,7 +44,7 @@ public class PlayerTutorial : MonoBehaviour
         stage = 0;
         progress = 0f;
         hintText.enabled = true;
-        hintText.text = "MOVE: A / D or Arrow Keys";
+        hintText.text = "移动：A / D 或方向键";
     }
 
     private void Update()
@@ -52,7 +67,7 @@ public class PlayerTutorial : MonoBehaviour
                 {
                     stage = 1;
                     progress = 0f;
-                    hintText.text = "RUN: Hold Left Shift while moving";
+                    hintText.text = "奔跑：移动时按住左 Shift";
                 }
                 break;
 
@@ -66,7 +81,7 @@ public class PlayerTutorial : MonoBehaviour
                 {
                     stage = 2;
                     progress = 0f;
-                    hintText.text = "Tutorial complete. Stay alert!";
+                    hintText.text = "教学完成，保持警惕。";
                 }
                 break;
 

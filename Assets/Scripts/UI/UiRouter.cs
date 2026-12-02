@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using D225.Core;
 
 namespace D225.UI
 {
@@ -99,7 +100,20 @@ namespace D225.UI
             SetActive(failOverlay, false);
             SetActive(endingOverlay, false);
             SetActive(backConfirm, false);
-            ApplyPause(false);
+
+            // 这里以前调 ApplyPause(false)，会同时做两件错事：
+            //   1) 把 Time.timeScale 恢复成 1 —— 主菜单背后的人物、敌人立刻又能动；
+            //   2) 抛 PausedChanged(false)，流程适配器据此把状态从 Paused 拉回 Explore，
+            //      紧接着 ReturnToMainMenu 想从 Explore 进 MainMenu 会被状态机拒绝，场景永远不卸载。
+            // 主菜单不是「恢复游戏」，所以只清自己的显示状态，时间和流程状态都不该在这里动。
+            IsPaused = false;
+
+            // 没有流程层时（直接打开 A/B/C 关卡按播放调试），没人会卸载场景，只能界面层自己把游戏按住。
+            // 有 GameManager 时它会在 LoadBootRoutine / TransitionRoutine 里接管时间，这里别抢它的活。
+            if (GameManager.Instance == null)
+            {
+                FreezeGameplay();
+            }
         }
 
         public void StartGame()
@@ -113,6 +127,29 @@ namespace D225.UI
             SetActive(endingOverlay, false);
             SetActive(backConfirm, false);
             ApplyPause(false);
+        }
+
+        /// <summary>
+        /// 主菜单「开始新游戏」：丢掉本地存档，从 A 区入口重新开始。
+        ///
+        /// 为什么要单独一个方法：流程模块的 BeginGame 是「有存档就续玩」，
+        /// 玩家点「开始游戏」却跳回上次的 B 区会被当成 bug，所以新游戏必须先 ClearSave。
+        /// 没有 GameManager 时（编辑器里单独打开 UI 场景调界面）退回旧的 StartGame。
+        ///
+        /// 注意：不要把这个方法接到名为 Start 的按钮上——流程适配器会给 Start 追加
+        /// BeginGame，两个一起调会重复触发。新按钮用名字 BtnNewGame。
+        /// </summary>
+        public void NewGame()
+        {
+            GameManager manager = GameManager.Instance;
+            if (manager != null)
+            {
+                manager.ClearSave();
+                manager.BeginGame();
+                return;
+            }
+
+            StartGame();
         }
 
         public void Pause()
@@ -185,7 +222,46 @@ namespace D225.UI
         {
             SetActive(backConfirm, false);
             ShowMainMenu();
+
+            // 先让流程层去卸载场景（它会从 Paused 正常进 MainMenu），再兜一层
             ReturnToMenuRequested?.Invoke();
+            StartCoroutine(FreezeIfFlowDidNotTakeOver());
+        }
+
+        /// <summary>
+        /// 返回主菜单的兜底：如果流程层没接手（状态机拒绝迁移、Scene_Boot 不在 Build Settings、
+        /// 或者压根没有 GameManager），一帧后自己把游戏冻住。
+        /// 没有这层保护就会出现「主菜单盖在上面，人物在下面继续走」。
+        /// </summary>
+        private IEnumerator FreezeIfFlowDidNotTakeOver()
+        {
+            yield return null;
+
+            GameManager manager = GameManager.Instance;
+            if (manager != null && manager.State == GameStateId.MainMenu)
+            {
+                yield break; // 流程层已经接手，时间交给它管
+            }
+
+            FreezeGameplay();
+        }
+
+        /// <summary>
+        /// 把还在跑的游戏按住：时间缩放归零 + 清掉刚体残余速度。
+        /// 只冻时间不够 —— 下次「继续游戏」时刚体还带着上次的速度，人物会自己滑一段。
+        /// </summary>
+        private void FreezeGameplay()
+        {
+            if (manageTimeScale)
+            {
+                Time.timeScale = 0f;
+            }
+
+            foreach (Rigidbody2D body in FindObjectsOfType<Rigidbody2D>())
+            {
+                body.velocity = Vector2.zero;
+                body.angularVelocity = 0f;
+            }
         }
 
         // ---------- 转场黑幕 ----------
@@ -201,6 +277,19 @@ namespace D225.UI
         }
 
         /// <summary>切场景前先把黑幕拉满，避免加载时露出空白画面。</summary>
+        /// <summary>
+        /// 主菜单「退出游戏」：编辑器里停止播放，打包成 exe 后真正退出。
+        /// 之前这里是空的，导致流程模块只能把按钮当成占位关掉（生成器按名字 End 隐藏它）。
+        /// </summary>
+        public void QuitGame()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+
         public void SetFadeInstant(float alpha)
         {
             if (fadeGroup == null)

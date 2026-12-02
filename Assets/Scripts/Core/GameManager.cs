@@ -61,6 +61,11 @@ namespace D225.Core
         private bool busy;
         private string lastBlockedExitReason;
 
+        // 读档专用：存档里记的玩家坐标。只在「从存档进游戏」那一次生效，
+        // 用完立刻清掉，免得之后的换区/重试把玩家又拽回老位置。
+        private bool hasPendingPosition;
+        private Vector2 pendingPosition;
+
         /// <summary>全局单例；没有流程的关卡场景里为 null。</summary>
         public static GameManager Instance => instance;
 
@@ -205,6 +210,10 @@ namespace D225.Core
                     return false;
                 }
 
+                // 暂停时落一次盘。暂停是玩家「要离开」最明确的信号，
+                // 不写的话存档还停在刚进场景那一刻，读档自然回到门口。
+                SaveCheckpointNow(null);
+
                 return machine.TryEnter(GameStateId.Paused, out _);
             }
 
@@ -234,7 +243,8 @@ namespace D225.Core
                 return false;
             }
 
-            SaveCheckpointNow(null);
+            // 被抓的位置不能写进存档：那是危险点，下次读档一进去就会被同一只鬼再抓一次
+            SaveCheckpointNow(null, recordPosition: false);
 
             if (!machine.TryEnter(GameStateId.Failed, out string reason))
             {
@@ -296,11 +306,21 @@ namespace D225.Core
                 return false;
             }
 
+            GameStateId previousState = machine.Current;
+
             if (machine.Current != GameStateId.Init &&
                 !machine.TryEnter(GameStateId.MainMenu, out string reason))
             {
                 Log("返回主菜单被拒绝：" + reason, true);
                 return false;
+            }
+
+            // 回主菜单前再落一次盘：从探索态直接返回（没经过暂停页）时，
+            // 上面那次暂停存档根本没发生，不补这一步读档还是会回到门口。
+            // 结算/失败态不写，免得把已经结束的进度又存回去。
+            if (previousState == GameStateId.Explore || previousState == GameStateId.Paused)
+            {
+                SaveCheckpointNow(null);
             }
 
             ResetSession();
@@ -321,7 +341,11 @@ namespace D225.Core
         }
 
         /// <summary>存档当前检查点；<paramref name="bestSpawnId"/> 为空时取「已通过的最靠右检查点」。</summary>
-        public bool SaveCheckpointNow(string bestSpawnId)
+        /// <param name="recordPosition">
+        /// 是否连玩家坐标一起存。暂停/回主菜单要存（读档回到上次站的地方）；
+        /// 被抓时不要存——那是危险位置，读档一进去就会被再抓一次。
+        /// </param>
+        public bool SaveCheckpointNow(string bestSpawnId, bool recordPosition = true)
         {
             RegionInfo region = currentRegion;
             if (region == null)
@@ -348,8 +372,8 @@ namespace D225.Core
 
             CheckpointData data = checkpoints.Save(region.Id, spawnId, ResolveInventory(), quest, order);
             CheckpointSaved?.Invoke(data);
-            PersistSave(data);
-            Log("检查点已保存：" + data);
+            PersistSave(data, recordPosition);
+            Log("检查点已保存：" + data + (recordPosition ? "（含坐标）" : "（仅锚点）"));
             return true;
         }
 
@@ -401,13 +425,29 @@ namespace D225.Core
             quest.Restore(data.Flags);
             spawnId = data.SpawnId;
 
+            // 有坐标就优先用坐标（v2 存档）；老存档没有坐标，退回 spawnId 指的检查点
+            if (save.hasPosition && IsFinite(save.posX) && IsFinite(save.posY))
+            {
+                pendingPosition = new Vector2(save.posX, save.posY);
+                hasPendingPosition = true;
+            }
+
             Log("从存档继续：" + data.SceneId + "/" + data.SpawnId +
-                "（标记 " + data.Flags.Length + " 个" +
-                (missing > 0 ? "，" + missing + " 个物品不在 ItemData 目录里" : string.Empty) + "）");
+                (hasPendingPosition
+                    ? "（上次位置 " + pendingPosition.x.ToString("0.00") + ", " +
+                      pendingPosition.y.ToString("0.00") + "）"
+                    : "（旧存档没有坐标，回检查点）") +
+                "，标记 " + data.Flags.Length + " 个" +
+                (missing > 0 ? "，" + missing + " 个物品不在 ItemData 目录里" : string.Empty));
             return true;
         }
 
-        private void PersistSave(CheckpointData data)
+        private static bool IsFinite(float value)
+        {
+            return !float.IsNaN(value) && !float.IsInfinity(value);
+        }
+
+        private void PersistSave(CheckpointData data, bool recordPosition)
         {
             if (!persistCheckpoint || data == null ||
                 string.IsNullOrEmpty(data.SceneId) || string.IsNullOrEmpty(data.SpawnId))
@@ -415,8 +455,46 @@ namespace D225.Core
                 return;
             }
 
-            PlayerPrefs.SetString(SaveKey, SaveFile.FromCheckpoint(data).ToJson());
+            SaveFile save = SaveFile.FromCheckpoint(data);
+
+            // spawnId 只是「最近通过的检查点锚点」，玩家可能已经走出去很远，
+            // 所以每次落盘都额外记下当前坐标，读档才能站回原处。
+            if (recordPosition && player != null)
+            {
+                save.hasPosition = true;
+                save.posX = player.position.x;
+                save.posY = player.position.y;
+            }
+
+            PlayerPrefs.SetString(SaveKey, save.ToJson());
             PlayerPrefs.Save();
+        }
+
+        /// <summary>读档进场景后，用存档里的坐标盖掉锚点坐标（锚点只作兜底）。</summary>
+        private void ApplyPendingPosition()
+        {
+            if (!hasPendingPosition)
+            {
+                return;
+            }
+
+            hasPendingPosition = false;
+
+            if (player == null)
+            {
+                return;
+            }
+
+            Rigidbody2D body = player.GetComponent<Rigidbody2D>();
+            if (body != null)
+            {
+                body.velocity = Vector2.zero;
+                body.position = pendingPosition;
+            }
+
+            player.position = pendingPosition;
+            Log("读档回到上次位置 (" + pendingPosition.x.ToString("0.00") + ", " +
+                pendingPosition.y.ToString("0.00") + ")");
         }
 
         // ================================================================== 场景
@@ -498,6 +576,10 @@ namespace D225.Core
             currentRegion = region;
             CacheSceneActors();
             PlacePlayer(spawnId);
+
+            // 读档时覆盖掉锚点坐标：PlacePlayer 只是兜底，坐标才是「上次的位置」
+            ApplyPendingPosition();
+
             RestoreFromCheckpoint(restoreInventory: true);
 
             if (replaceCheckpoint)
@@ -1006,6 +1088,9 @@ namespace D225.Core
             checkpoints.Clear();
             sceneCheckpoints.Clear();
             lastBlockedExitReason = null;
+
+            // 新一局/重试/回主菜单都不该再带着上次读档的坐标
+            hasPendingPosition = false;
 
             if (quest != null && quest.Clear() > 0)
             {
