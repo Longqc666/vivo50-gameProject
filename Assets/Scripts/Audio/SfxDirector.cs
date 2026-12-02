@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using D225.Interact;
@@ -36,8 +37,63 @@ namespace D225.Audio
         [SerializeField] private string hallAmbience = "amb.hall";
 
         private IQuestLog log;
+        private Coroutine bindRoutine;
 
         private void OnEnable()
+        {
+            // 这个对象由 AudioBootstrap 建在 DontDestroyOnLoad 上，切场景不会重建，
+            // 所以必须自己盯场景加载，否则会一直订阅着上个场景里已被销毁的背包和任务日志。
+            SceneManager.sceneLoaded += HandleSceneLoaded;
+            Bind();
+        }
+
+        private void OnDisable()
+        {
+            SceneManager.sceneLoaded -= HandleSceneLoaded;
+            StopBindRoutine();
+            Unbind();
+        }
+
+        /// <summary>
+        /// 切场景后重新绑定。
+        /// 背包和 QuestLogProvider 都是场景内对象，旧场景一卸载引用就失效；
+        /// 不重绑的话，新场景里的拾取、接电、开门都会静音，
+        /// 环境声也会一直停在上一个区域（原来只在 OnEnable 调了一次）。
+        /// </summary>
+        private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            Unbind();
+            StopBindRoutine();
+            bindRoutine = StartCoroutine(BindAfterRestore());
+        }
+
+        /// <summary>
+        /// 场景加载后先等两帧再绑定。
+        /// 流程层在加载完成后会紧接着 PlacePlayer → RestoreFromCheckpoint，
+        /// 恢复档里的标记是逐个 SetFlag 写进去的，会触发 FlagRaised。
+        /// 这时候要是已经订阅上了，接电、开门的音效就会在切场景时莫名响一遍。
+        /// 晚两帧绑定让这些「恢复型」标记落在订阅之前，自然被跳过；
+        /// 而真实交互不可能发生在这两帧里，不会漏播。
+        /// </summary>
+        private IEnumerator BindAfterRestore()
+        {
+            yield return null;
+            yield return null;
+
+            bindRoutine = null;
+            Bind();
+        }
+
+        private void StopBindRoutine()
+        {
+            if (bindRoutine != null)
+            {
+                StopCoroutine(bindRoutine);
+                bindRoutine = null;
+            }
+        }
+
+        private void Bind()
         {
             if (inventory == null)
             {
@@ -59,7 +115,7 @@ namespace D225.Audio
             ApplySceneAmbience();
         }
 
-        private void OnDisable()
+        private void Unbind()
         {
             // 订阅与取消必须成对，否则切场景后事件会打到已经销毁的对象上
             if (inventory != null)
@@ -72,6 +128,10 @@ namespace D225.Audio
             {
                 log.FlagRaised -= OnFlag;
             }
+
+            // 旧场景的组件已经销毁，引用必须丢掉，下次 Bind 才会重新找
+            inventory = null;
+            log = null;
         }
 
         private void OnItemAdded(ItemData item, int count)
