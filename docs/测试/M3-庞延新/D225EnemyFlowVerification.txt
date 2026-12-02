@@ -1,0 +1,13 @@
+PASS  T09 production flow menu prefab exists
+PASS  T09 GameManager adopts B region
+PASS  T09 real B ghost and player exist
+PASS  T10 real flow can pause
+PASS  T10 pause freezes real ghost and prevents capture
+PASS  T10 real flow can resume
+PASS  T09 one real catch locks player and freezes game
+PASS  T09 official UiRouter is present
+PASS  T09 failure interface is visible
+PASS  T09 checkpoint recorded in B
+PASS  T09 retry creates reset ghost and player
+PASS  T09 player returns to recorded checkpoint
+PASS  T09 retry preserves quest flag and restores game time

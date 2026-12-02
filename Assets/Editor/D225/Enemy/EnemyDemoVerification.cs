@@ -1,0 +1,517 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using D225.Core;
+using D225.Characters;
+using D225.Interact;
+using D225.Quest;
+using D225.UI;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+[InitializeOnLoad]
+public static class EnemyDemoVerification
+{
+    private const string PendingKey = "D225.EnemyVerification.Pending";
+    private const string FlowTestKey = "D225.EnemyVerification.FlowTest";
+    private const string LogPath = "Logs/D225EnemyVerification.txt";
+    private static readonly List<string> Results = new List<string>();
+    private static IEnumerator<Func<bool>> steps;
+    private static Func<bool> ready;
+    private static double deadline;
+    private static string waitingFor;
+    private static bool verifyingFlow;
+
+    static EnemyDemoVerification()
+    {
+        if (SessionState.GetBool(PendingKey, false)) Hook();
+    }
+
+    [MenuItem("D225/Enemy/2. Verify Test Scene")]
+    public static void RunMenu()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode || !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        StartChecks();
+    }
+
+    public static void RunBatch() => StartChecks();
+
+    private static void StartChecks()
+    {
+        SessionState.SetBool(FlowTestKey, false);
+        EnemyDemoSetup.OpenOrCreate();
+        Results.Clear();
+        if (Application.isBatchMode)
+        {
+            VerifyLevelBinding("Scene_B_Corridor", new[] { 2f, 10f, 15.5f, 21f, 27f }, 2, 0.3f, 0.45f);
+            VerifyLevelBinding("Scene_C_Hall", new[] { 4f, 12f, 16.5f }, 2, 0.35f, 0.35f);
+            EnemyDemoSetup.OpenOrCreate();
+            Directory.CreateDirectory("Logs");
+            File.WriteAllLines(LogPath, Results);
+        }
+        SessionState.SetBool(PendingKey, true);
+        Hook();
+        EditorApplication.isPlaying = true;
+    }
+
+    [MenuItem("D225/Enemy/5. Verify Real Catch and Checkpoint")]
+    public static void RunFlowMenu()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode || !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        RunFlowBatch();
+    }
+
+    public static void RunFlowBatch()
+    {
+        EditorSceneManager.OpenScene("Assets/Scenes/Scene_B_Corridor.unity");
+        SessionState.SetBool(FlowTestKey, true);
+        SessionState.SetBool(PendingKey, true);
+        Hook();
+        EditorApplication.isPlaying = true;
+    }
+
+    [MenuItem("D225/Enemy/4. Verify Official Scene Bindings")]
+    public static void VerifyOfficialScenes()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode || !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        SceneSetup[] previous = EditorSceneManager.GetSceneManagerSetup();
+        Results.Clear();
+        try
+        {
+            VerifyLevelBinding("Scene_B_Corridor", new[] { 2f, 10f, 15.5f, 21f, 27f }, 2, 0.3f, 0.45f);
+            VerifyLevelBinding("Scene_C_Hall", new[] { 4f, 12f, 16.5f }, 2, 0.35f, 0.35f);
+        }
+        catch (Exception error)
+        {
+            Results.Add("FAIL  " + error.Message);
+            Debug.LogException(error);
+        }
+        finally
+        {
+            Directory.CreateDirectory("Logs");
+            File.WriteAllLines("Logs/D225EnemyOfficialBindings.txt", Results);
+            EditorSceneManager.RestoreSceneManagerSetup(previous);
+        }
+    }
+
+    private static void VerifyLevelBinding(string sceneName, float[] expectedX, int spawnIndex, float pause, float recognition)
+    {
+        var scene = EditorSceneManager.OpenScene("Assets/Scenes/" + sceneName + ".unity");
+        var enemies = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<EnemyAI>(true)).ToArray();
+        Check(enemies.Length == 1, sceneName + " contains exactly one configured ghost");
+        EnemyAI placed = enemies[0];
+        CharacterSpriteAnimator art = placed.GetComponentInChildren<CharacterSpriteAnimator>(true);
+        Check(HasCompleteEnemyArt(placed, art), sceneName + " references all four real ghost animation clips");
+        var serialized = new SerializedObject(placed);
+        var player = serialized.FindProperty("target").objectReferenceValue as PlayerHiding;
+        Check(player != null && player.gameObject.scene == scene && player.gameObject.CompareTag("Player"), sceneName + " binds the real scene player");
+        SerializedProperty route = serialized.FindProperty("patrolPoints");
+        Check(route.arraySize == expectedX.Length, sceneName + " has all " + expectedX.Length + " patrol points");
+        var points = new Transform[route.arraySize];
+        for (int index = 0; index < route.arraySize; index++)
+            points[index] = route.GetArrayElementAtIndex(index).objectReferenceValue as Transform;
+        Check(points.All(point => point != null && point.gameObject.scene == scene)
+            && points.Select((point, index) => Mathf.Approximately(point.position.x, expectedX[index])).All(match => match),
+            sceneName + " patrol points are ordered by X");
+        Check(Vector3.Distance(placed.transform.position, points[spawnIndex].position) < 0.01f
+            && serialized.FindProperty("initialPatrolIndex").intValue == spawnIndex - 1
+            && serialized.FindProperty("initialPatrolStep").intValue == -1
+            && serialized.FindProperty("facingDirection").intValue == -1, sceneName + " spawn and first patrol direction");
+        float actualPause = serialized.FindProperty("patrolPauseDuration").floatValue;
+        float actualRecognition = serialized.FindProperty("recognitionTime").floatValue;
+        float actualSearch = serialized.FindProperty("searchDuration").floatValue;
+        Check(Mathf.Approximately(actualPause, pause)
+            && Mathf.Approximately(actualRecognition, recognition)
+            && Mathf.Approximately(actualSearch, 0.5f),
+            sceneName + $" uses its difficulty settings (pause {actualPause}/{pause}, recognition {actualRecognition}/{recognition}, search {actualSearch}/0.5)");
+    }
+
+    private static void Hook()
+    {
+        EditorApplication.playModeStateChanged -= OnPlayMode;
+        EditorApplication.playModeStateChanged += OnPlayMode;
+    }
+
+    private static void OnPlayMode(PlayModeStateChange state)
+    {
+        if (state != PlayModeStateChange.EnteredPlayMode) return;
+        if (!SessionState.GetBool(PendingKey, false)) return;
+        Results.Clear();
+        verifyingFlow = SessionState.GetBool(FlowTestKey, false);
+        if (!verifyingFlow && Application.isBatchMode && File.Exists(LogPath)) Results.AddRange(File.ReadAllLines(LogPath));
+        SessionState.SetBool(PendingKey, false);
+        SessionState.SetBool(FlowTestKey, false);
+        Application.runInBackground = true;
+        steps = (verifyingFlow ? CheckFlow() : CheckPlay()).GetEnumerator();
+        ready = null;
+        EditorApplication.update += Advance;
+    }
+
+    private static void Advance()
+    {
+        try
+        {
+            if (!EditorApplication.isPlaying) throw new InvalidOperationException("Play Mode stopped before verification finished.");
+            if (ready != null && !ready())
+            {
+                if (EditorApplication.timeSinceStartup >= deadline) throw new TimeoutException(waitingFor);
+                return;
+            }
+            if (steps.MoveNext()) ready = steps.Current;
+            else Finish(null);
+        }
+        catch (Exception error)
+        {
+            Finish(error);
+        }
+    }
+
+    private static IEnumerable<Func<bool>> CheckFlow()
+    {
+        GameObject menu = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/UI/D225_FlowMenu.prefab");
+        Check(menu != null, "T09 production flow menu prefab exists");
+        // 直接进入 B 区并让真实 GameManager 接管，使用正式失败界面和重载检查点。
+        GameManager manager = new GameObject("Enemy flow verification").AddComponent<GameManager>();
+        var managerSetup = new SerializedObject(manager);
+        managerSetup.FindProperty("flowMenuPrefab").objectReferenceValue = menu;
+        managerSetup.ApplyModifiedPropertiesWithoutUndo();
+        yield return WaitFor(() => manager.State == GameStateId.Explore && !manager.IsBusy, 5, "official corridor enters Explore");
+        Check(manager.CurrentRegion != null && manager.CurrentRegion.Id == "B", "T09 GameManager adopts B region");
+
+        EnemyAI ghost = UnityEngine.Object.FindObjectOfType<EnemyAI>();
+        PlayerHiding player = UnityEngine.Object.FindObjectOfType<PlayerHiding>();
+        Check(ghost != null && player != null, "T09 real B ghost and player exist");
+        EnemyCatch catcher = ghost.GetComponent<EnemyCatch>();
+        int caughtCount = 0;
+        catcher.PlayerCaught += _ => caughtCount++;
+        manager.Quest.SetFlag(PuzzleFlag.FuseAcquired);
+        Check(manager.RequestPause(true), "T10 real flow can pause");
+        Warp(ghost.transform, new Vector2(15.5f, -1.04f));
+        ghost.ResetToSpawn();
+        Warp(player.transform, new Vector2(14f, -1.04f));
+        Vector2 frozenPosition = ghost.transform.position;
+        double pauseUntil = EditorApplication.timeSinceStartup + 0.35;
+        yield return WaitFor(() => EditorApplication.timeSinceStartup >= pauseUntil, 2, "observe paused corridor");
+        Check(!ghost.CanAct && !catcher.HasCaught && !player.IsCatchLocked
+            && Vector2.Distance(ghost.transform.position, frozenPosition) < 0.01f, "T10 pause freezes real ghost and prevents capture");
+        Check(manager.RequestPause(false), "T10 real flow can resume");
+
+        yield return WaitFor(() => manager.State == GameStateId.Failed, 6, "real AI contact enters Failed");
+        Check(catcher.HasCaught && player.IsCatchLocked && caughtCount == 1
+            && Mathf.Approximately(Time.timeScale, 0f), "T09 one real catch locks player and freezes game");
+        UiRouter router = UnityEngine.Object.FindObjectOfType<UiRouter>(true);
+        Check(router != null, "T09 official UiRouter is present");
+        var overlay = new SerializedObject(router).FindProperty("failOverlay").objectReferenceValue as GameObject;
+        Check(overlay != null && overlay.activeInHierarchy, "T09 failure interface is visible");
+        Check(manager.CurrentCheckpoint != null && manager.CurrentCheckpoint.SceneId == "B", "T09 checkpoint recorded in B");
+        string spawnId = manager.CurrentCheckpoint.SpawnId;
+        int oldGhostId = ghost.GetInstanceID();
+        router.RequestRetry();
+        yield return WaitFor(() => manager.State == GameStateId.Explore && !manager.IsBusy
+            && manager.CurrentRegion != null && manager.CurrentRegion.Id == "B", 20, "official retry completes scene reload");
+        ghost = UnityEngine.Object.FindObjectOfType<EnemyAI>();
+        player = UnityEngine.Object.FindObjectOfType<PlayerHiding>();
+        GameObject spawn = GameObject.Find(spawnId);
+        Check(ghost != null && ghost.GetInstanceID() != oldGhostId && !ghost.GetComponent<EnemyCatch>().HasCaught
+            && player != null && !player.IsCatchLocked && !player.IsHidden, "T09 retry creates reset ghost and player");
+        Check(spawn != null && Mathf.Abs(spawn.transform.position.x - player.transform.position.x) < 0.5f,
+            "T09 player returns to recorded checkpoint");
+        Check(manager.Quest.HasFlag(PuzzleFlag.FuseAcquired) && Mathf.Approximately(Time.timeScale, 1f),
+            "T09 retry preserves quest flag and restores game time");
+    }
+
+    private static IEnumerable<Func<bool>> CheckPlay()
+    {
+        EnemyAI ai = UnityEngine.Object.FindObjectOfType<EnemyAI>();
+        CharacterSpriteAnimator ghostArt = ai.GetComponentInChildren<CharacterSpriteAnimator>(true);
+        Check(HasCompleteEnemyArt(ai, ghostArt) && ghostArt.CurrentSprite != null
+            && !ai.GetComponent<SpriteRenderer>().enabled, "M4 real ghost art is visible and placeholder is hidden");
+        EnemyPerception sight = ai.GetComponent<EnemyPerception>();
+        EnemyCatch catcher = ai.GetComponent<EnemyCatch>();
+        EnemyDemoSession demo = UnityEngine.Object.FindObjectOfType<EnemyDemoSession>();
+        PlayerHiding player = UnityEngine.Object.FindObjectOfType<PlayerHiding>();
+        PlayerNoise noise = player.GetComponent<PlayerNoise>();
+        PlayerController controller = player.GetComponent<PlayerController>();
+        PlayerDetection detection = player.GetComponent<PlayerDetection>();
+        Rigidbody2D body = player.GetComponent<Rigidbody2D>();
+        Collider2D playerCollider = player.GetComponent<Collider2D>();
+        HidingSpot locker = UnityEngine.Object.FindObjectOfType<HidingSpot>();
+        GameObject wall = Array.Find(UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects(),
+            root => root.name == "Sight_Blocker");
+        int caughtCount = 0;
+        int firstDetectionCount = 0;
+        catcher.PlayerCaught += _ => caughtCount++;
+        detection.FirstDetected += () => firstDetectionCount++;
+        var context = InteractionContext.For(player.gameObject);
+
+        const BindingFlags privateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
+        FieldInfo dwell = typeof(EnemyAI).GetField("patrolPauseDuration", privateInstance);
+        FieldInfo remaining = typeof(EnemyAI).GetField("patrolWaitRemaining", privateInstance);
+        FieldInfo searchTimerField = typeof(EnemyAI).GetField("searchTimer", privateInstance);
+        float configuredSearchDuration = (float)typeof(EnemyAI).GetField("searchDuration", privateInstance).GetValue(ai);
+        Rigidbody2D ghostBody = ai.GetComponent<Rigidbody2D>();
+        Collider2D floor = GameObject.Find("Ground").GetComponent<Collider2D>();
+        // Contact caches may change across a Physics2D step. Let the player settle,
+        // and also accept a resting body within the engine's small contact separation.
+        yield return WaitFor(() => IsSupportedByFloor(body, playerCollider, floor), 3,
+            "Demo player settles on the corridor floor");
+        Check(IsSupportedByFloor(body, playerCollider, floor),
+            "Demo player spawn is supported by the corridor floor");
+        Check(locker.Interact(context).Succeeded && player.IsHidden, "T04 hidden player does not interrupt patrol");
+        dwell.SetValue(ai, 0.6f);
+        yield return WaitFor(() => ghostArt.CurrentPose == CharacterPose.Walk && ghostArt.FaceRight, 2, "M4 art walks toward right waypoint");
+        Check(ghostArt.CurrentSprite != null && ghostArt.IsPlaying, "M4 patrol uses real walk animation");
+        yield return WaitFor(() => ai.transform.position.x > 5.5f, 8, "patrol reaches right waypoint");
+        yield return WaitFor(() => (float)remaining.GetValue(ai) > 0f, 2, "patrol starts waiting at waypoint");
+        Check(ai.State == EnemyAI.EnemyState.Patrol && Mathf.Abs(ghostBody.velocity.x) < 0.01f, "T04 ghost pauses at a waypoint");
+        yield return WaitFor(() => ghostArt.CurrentPose == CharacterPose.Idle, 1, "M4 waypoint wait selects idle");
+        Check(ghostArt.CurrentSprite != null, "M4 stopped ghost displays idle pose");
+        float waitStart = Time.fixedTime;
+        float waitLeft = (float)remaining.GetValue(ai);
+        yield return WaitFor(() => ghostBody.velocity.x < -0.1f, 2, "patrol resumes after waypoint wait");
+        Check(Time.fixedTime - waitStart >= waitLeft - 0.04f, "T04 ghost resumes after configured wait");
+        dwell.SetValue(ai, 0f);
+        yield return WaitFor(() => ghostArt.CurrentPose == CharacterPose.Walk && !ghostArt.FaceRight, 2, "M4 ghost reverses art when walking left");
+        Check(ghostArt.CurrentSprite != null, "M4 real animation flips with patrol direction");
+
+        yield return WaitFor(() => ai.transform.position.x < -10.25f, 12, "patrol turns and reaches left waypoint");
+        Check(ai.State == EnemyAI.EnemyState.Patrol, "T04 patrol completes both directions");
+
+        demo.Retry();
+        Vector2 point = ai.transform.position;
+        Warp(player.transform, point + Vector2.right * 2.8f);
+        Check(sight.CanSee(player, 1), "T05 clear front can be seen");
+        Warp(player.transform, point - Vector2.right * 2.8f);
+        Check(!sight.CanSee(player, 1), "T05 behind is rejected");
+        Warp(player.transform, point + Vector2.right * 4.6f);
+        Check(!sight.CanSee(player, 1), "T05 beyond 4.5 units is rejected");
+        Warp(player.transform, point + new Vector2(2f, 1.5f));
+        Check(!sight.CanSee(player, 1), "T05 other height is rejected");
+        Warp(player.transform, point + Vector2.right * 2.8f);
+        SetWall(wall, 1.5f, false, 0);
+        Check(!sight.CanSee(player, 1), "T05 solid wall blocks sight");
+        SetWall(wall, 1.5f, true, 0);
+        Check(sight.CanSee(player, 1), "T05 ordinary trigger does not block sight");
+        int curtainLayer = LayerMask.NameToLayer("VisionBlocker");
+        Check(curtainLayer >= 0, "level VisionBlocker layer exists");
+        SetWall(wall, 1.5f, true, curtainLayer);
+        Check(!sight.CanSee(player, 1), "T05 VisionBlocker trigger cuts sight");
+        wall.SetActive(false);
+        Physics2D.SyncTransforms();
+
+        float exposureStart = Time.fixedTime;
+        yield return WaitFor(() => ai.State == EnemyAI.EnemyState.Chase, 3, "continuous exposure starts Chase");
+        Check(Time.fixedTime - exposureStart >= 0.33f && firstDetectionCount == 1, "T05 recognition threshold and player detection callback");
+        yield return WaitFor(() => ghostArt.CurrentPose == CharacterPose.Chase, 1, "M4 chase selects chase animation");
+        Check(ghostArt.CurrentSprite != null && ghostArt.FaceRight, "M4 real chase sprite follows target direction");
+        float playerX = player.transform.position.x;
+        SetWall(wall, (ai.transform.position.x + playerX) * 0.5f, false, 0);
+        yield return WaitFor(() => ai.State == EnemyAI.EnemyState.Investigate, 3, "occlusion starts last-sighting search");
+        Vector2 remembered = ai.InvestigationPoint;
+        Check(Mathf.Abs(remembered.x - playerX) < 0.1f, "T05 records last visible location");
+        // The revised patrol reaches the left end of the corridor, so a player
+        // standing at x=-10 can be detected again during the return. Hide the
+        // player using the actual locker interface to isolate the Return test.
+        Warp(player.transform, new Vector2(locker.transform.position.x, body.position.y));
+        Check(locker.Interact(context).Succeeded && player.IsHidden, "T05 player remains hidden while the ghost searches");
+        yield return WaitFor(() => ai.State == EnemyAI.EnemyState.Return, Math.Max(8, configuredSearchDuration + 5),
+            "blocked last-sighting search still terminates");
+        Check((float)searchTimerField.GetValue(ai) >= configuredSearchDuration
+            && ai.InvestigationPoint == remembered, "T05 search remembers the location and times out at configured duration");
+        wall.SetActive(false);
+        Physics2D.SyncTransforms();
+        yield return WaitFor(() => ai.State == EnemyAI.EnemyState.Patrol, 8, "return reaches patrol waypoint");
+        Check(true, "T05 Return resumes patrol");
+
+        demo.Retry();
+        TestNoise(ai, player, noise, body, controller);
+        demo.Retry();
+        Check(locker.Interact(context).Succeeded && player.IsHidden, "T06 actual locker enters hiding");
+        Check(!sight.CanSee(player, -1), "T06 hidden target is excluded from vision");
+
+        // 模拟已丢失目标的最后位置，验证鬼怪经过柜子后继续向前，
+        // 而不是搜索结束就立即回头。
+        MethodInfo beginInvestigation = typeof(EnemyAI).GetMethod("BeginInvestigation", privateInstance);
+        beginInvestigation.Invoke(ai, new object[] { (Vector2)locker.HidePoint.position });
+        yield return WaitFor(() => ai.State == EnemyAI.EnemyState.Return, Math.Max(12, configuredSearchDuration + 8), "T06 investigation finishes near locker");
+        yield return WaitFor(() => ai.State == EnemyAI.EnemyState.Return && ghostBody.velocity.x < -0.1f,
+            2, "T06 resumes moving in the same direction");
+        Check(true, "T06 after searching, ghost continues forward");
+        yield return WaitFor(() => ghostArt.CurrentPose == CharacterPose.Walk && !ghostArt.FaceRight, 1, "M4 returning ghost walks");
+        Check(ghostArt.CurrentSprite != null, "M4 return reuses walk animation");
+        yield return WaitFor(() => ai.State == EnemyAI.EnemyState.Patrol && ghostBody.velocity.x > 0.1f,
+            6, "T06 turns only at the far patrol endpoint");
+        Check(ghostBody.position.x < -10.2f, "T06 ghost reverses at the patrol endpoint, not the locker");
+        demo.Retry();
+        Check(!locker.IsOccupied && !player.IsHidden && !controller.IsControlLocked, "T06 retry releases locker and restores player");
+
+        point = ai.transform.position;
+        Warp(player.transform, point + Vector2.right * 2.8f);
+        yield return WaitFor(() => ai.State == EnemyAI.EnemyState.Chase, 3, "prepare contact check in Chase");
+        BoxCollider2D wallCollider = wall.GetComponent<BoxCollider2D>();
+        Collider2D ghostCollider = ai.GetComponent<Collider2D>();
+        float edge = ghostCollider.bounds.max.x;
+        float halfPlayer = playerCollider.bounds.extents.x;
+        Warp(player.transform, new Vector2(edge + halfPlayer + 0.05f, ai.transform.position.y));
+        wall.transform.localScale = new Vector3(0.04f, 3f, 1f);
+        SetWall(wall, edge + 0.025f, false, 0);
+        var testCatch = typeof(EnemyCatch).GetMethod("TryCatch", BindingFlags.Instance | BindingFlags.NonPublic);
+        Check(!wallCollider.isTrigger && ghostCollider.Distance(playerCollider).distance <= 0.12f
+            && !(bool)testCatch.Invoke(catcher, new object[] { player, playerCollider }) && caughtCount == 0,
+            "T09 nearby collider across solid wall is not caught");
+        wall.SetActive(false);
+        Physics2D.SyncTransforms();
+
+        Time.timeScale = 0f;
+        Vector2 pausedPosition = ai.transform.position;
+        double pausedUntil = EditorApplication.timeSinceStartup + 0.35;
+        yield return WaitFor(() => EditorApplication.timeSinceStartup > pausedUntil, 3, "paused update");
+        Check(ai.State == EnemyAI.EnemyState.Chase && !catcher.HasCaught && (Vector2)ai.transform.position == pausedPosition,
+            "T10 pause freezes Chase and prevents catch");
+        Time.timeScale = 1f;
+        yield return WaitFor(() => caughtCount == 1, 3, "actual FixedUpdate catches on resume");
+        Check(player.IsCatchLocked && controller.IsControlLocked && !locker.Interact(context).Succeeded,
+            "T06/T09 catch locks player before hiding or movement");
+        yield return WaitFor(() => ghostArt.CurrentPose == CharacterPose.Lunge, 1, "M4 caught player selects lunge");
+        Check(ghostArt.CurrentSprite != null, "M4 successful catch displays lunge frame");
+        float caughtUntil = Time.fixedTime + 0.2f;
+        yield return WaitFor(() => Time.fixedTime >= caughtUntil, 3, "later physics steps after catch");
+        Check(caughtCount == 1, "T09 catch callback fires once");
+        demo.Retry();
+        Check(ai.State == EnemyAI.EnemyState.Patrol && !catcher.HasCaught && !player.IsCatchLocked
+            && !controller.IsControlLocked && Vector2.Distance(ai.transform.position, point) < 0.02f,
+            "T09 demo retry restores ghost and player to spawn");
+        Check(ghostArt.CurrentPose == CharacterPose.Idle && ghostArt.CurrentSprite != null && ghostArt.FaceRight,
+            "M4 retry resets pose and facing");
+    }
+
+    private static bool HasCompleteEnemyArt(EnemyAI ai, CharacterSpriteAnimator animator)
+    {
+        if (animator == null || animator.FrameSet == null
+            || ai.GetComponentInChildren<EnemyCharacterVisual>(true) == null)
+            return false;
+        SpriteRenderer sprite = animator.GetComponent<SpriteRenderer>();
+        if (sprite == null || !sprite.enabled || sprite.sprite == null)
+            return false;
+        foreach (CharacterPose pose in new[] { CharacterPose.Idle, CharacterPose.Walk, CharacterPose.Chase, CharacterPose.Lunge })
+        {
+            CharacterClip clip = animator.FrameSet.Get(pose);
+            if (clip == null) return false;
+            for (int i = 0; i < clip.FrameCount; i++)
+                if (clip.FrameAt(i) == null) return false;
+        }
+        return true;
+    }
+
+    private static bool IsSupportedByFloor(Rigidbody2D body, Collider2D player, Collider2D floor)
+    {
+        if (!body.simulated || !player.enabled || !floor.enabled || player.isTrigger || floor.isTrigger
+            || Physics2D.GetIgnoreLayerCollision(player.gameObject.layer, floor.gameObject.layer))
+            return false;
+
+        ColliderDistance2D gap = player.Distance(floor);
+        return gap.isValid && player.bounds.center.y > floor.bounds.center.y
+            && player.bounds.max.x > floor.bounds.min.x && player.bounds.min.x < floor.bounds.max.x
+            && Mathf.Abs(body.velocity.y) < 0.1f
+            && (player.IsTouching(floor) || Mathf.Abs(gap.distance) <= 0.04f);
+    }
+
+    private static void TestNoise(EnemyAI ai, PlayerHiding player, PlayerNoise noise, Rigidbody2D body, PlayerController controller)
+    {
+        Vector2 source = (Vector2)ai.transform.position + Vector2.left * 3f;
+        Warp(player.transform, source);
+        const BindingFlags privateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
+        MethodInfo updateNoise = typeof(PlayerNoise).GetMethod("Update", privateInstance);
+        FieldInfo running = typeof(PlayerController).GetField("isRunning", privateInstance);
+        float radius = 0f;
+        Vector2 emittedPosition = Vector2.zero;
+        Action<GameObject, Vector2, float> collect = (actor, position, value) =>
+        {
+            if (actor != player.gameObject) return;
+            radius = value;
+            emittedPosition = position;
+        };
+        PlayerNoise.NoiseEmitted += collect;
+        try
+        {
+            // A previous Play Mode frame may have left a footstep cooldown active.
+            // Re-enable the real component to clear its own timer before testing each emission.
+            noise.enabled = false;
+            noise.enabled = true;
+            body.velocity = Vector2.right;
+            running.SetValue(controller, false);
+            // SendMessage("Update") also runs PlayerController.Update and reads the keyboard.
+            // Invoke only PlayerNoise.Update to test the real event with a controlled movement state.
+            updateNoise.Invoke(noise, null);
+            Check(radius == 2f, $"T05 walk event radius is 2 (actual {radius}, moving {controller.IsMoving}, locked {controller.IsControlLocked}, hidden {player.IsHidden}, caught {player.IsCatchLocked}, simulated {body.simulated}, timeScale {Time.timeScale})");
+            Check(ai.State == EnemyAI.EnemyState.Patrol, $"T05 walk is out of range (actual {ai.State})");
+            noise.enabled = false;
+            noise.enabled = true;
+            radius = 0f;
+            body.velocity = Vector2.right;
+            running.SetValue(controller, true);
+            updateNoise.Invoke(noise, null);
+            Check(radius == 5f, $"T05 sprint event radius is 5 (actual {radius})");
+            Check(ai.State == EnemyAI.EnemyState.Investigate, $"T05 sprint starts Investigate (actual {ai.State})");
+            Check(Vector2.Distance(emittedPosition, source) < 0.01f && Vector2.Distance(ai.InvestigationPoint, emittedPosition) < 0.01f,
+                $"T05 sprint records sound origin (expected {source}, emitted {emittedPosition}, investigated {ai.InvestigationPoint})");
+        }
+        finally
+        {
+            PlayerNoise.NoiseEmitted -= collect;
+        }
+    }
+
+    private static void SetWall(GameObject wall, float x, bool trigger, int layer)
+    {
+        wall.transform.position = new Vector3(x, 0.7f, 0f);
+        wall.layer = layer;
+        wall.GetComponent<BoxCollider2D>().isTrigger = trigger;
+        wall.SetActive(true);
+        Physics2D.SyncTransforms();
+    }
+
+    private static void Warp(Transform actor, Vector2 position)
+    {
+        Rigidbody2D body = actor.GetComponent<Rigidbody2D>();
+        body.interpolation = RigidbodyInterpolation2D.None;
+        actor.position = new Vector3(position.x, position.y, actor.position.z);
+        body.position = position;
+        body.velocity = Vector2.zero;
+        Physics2D.SyncTransforms();
+    }
+
+    private static Func<bool> WaitFor(Func<bool> condition, double seconds, string description)
+    {
+        deadline = EditorApplication.timeSinceStartup + seconds;
+        waitingFor = description;
+        return condition;
+    }
+
+    private static void Check(bool passed, string description)
+    {
+        if (!passed) throw new InvalidOperationException(description);
+        Results.Add("PASS  " + description);
+        Debug.Log("[Enemy Verify] PASS  " + description);
+    }
+
+    private static void Finish(Exception error)
+    {
+        Time.timeScale = 1f;
+        EditorApplication.update -= Advance;
+        EditorApplication.playModeStateChanged -= OnPlayMode;
+        steps?.Dispose();
+        if (error != null)
+        {
+            Results.Add("FAIL  " + error.Message);
+            Debug.LogException(error);
+        }
+        Directory.CreateDirectory("Logs");
+        File.WriteAllLines(verifyingFlow ? "Logs/D225EnemyFlowVerification.txt" : LogPath, Results);
+        if (Application.isBatchMode) EditorApplication.Exit(error == null ? 0 : 1);
+        else EditorApplication.isPlaying = false;
+    }
+}

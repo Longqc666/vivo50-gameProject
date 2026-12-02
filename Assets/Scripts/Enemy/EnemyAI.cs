@@ -1,0 +1,393 @@
+using System;
+using D225.Core;
+using D225.Characters;
+using UnityEngine;
+
+[DisallowMultipleComponent]
+[RequireComponent(typeof(Rigidbody2D), typeof(EnemyPerception), typeof(EnemyCatch))]
+public sealed class EnemyAI : MonoBehaviour
+{
+    public enum EnemyState { Patrol, Investigate, Chase, Return }
+
+    [Header("场景引用")]
+    [SerializeField] private PlayerHiding target;
+    [SerializeField] private Transform[] patrolPoints;
+    [SerializeField] private Transform facingMarker;
+    [SerializeField, Min(0)] private int initialPatrolIndex;
+    [SerializeField] private int initialPatrolStep = 1;
+
+    [Header("行为参数")]
+    [SerializeField, Min(0f)] private float patrolSpeed = 2.1f;
+    [SerializeField, Min(0f)] private float chaseSpeed = 4.1f;
+    [SerializeField, Min(0f)] private float recognitionTime = 0.35f;
+    [SerializeField, Min(0f)] private float searchDuration = 3f;
+    [SerializeField, Min(0f)] private float patrolPauseDuration;
+    [SerializeField, Min(0.01f)] private float arrivalDistance = 0.15f;
+
+    [Header("运行时观察")]
+    [SerializeField] private EnemyState currentState;
+    [SerializeField] private int facingDirection = 1;
+    [SerializeField] private Vector2 investigationPoint;
+    [SerializeField] private float searchTimer;
+
+    private Rigidbody2D body;
+    private EnemyPerception perception;
+    private EnemyCatch catcher;
+    private Collider2D targetCollider;
+    private PlayerDetection targetDetection;
+    private SpriteRenderer visual;
+    private EnemyCharacterVisual characterVisual;
+    private Vector2 spawnPosition;
+    private int spawnFacing;
+    private int patrolIndex;
+    private int patrolStep = 1;
+    private Vector2 lastSeenPosition;
+    private float recognitionTimer;
+    private float noProgressTimer;
+    private float previousInvestigationDistance;
+    private float patrolWaitRemaining;
+    private bool simulationActive = true;
+
+    public EnemyState State => currentState;
+    public Vector2 InvestigationPoint => investigationPoint;
+    public bool CanAct
+    {
+        get
+        {
+            GameManager manager = GameManager.Instance;
+            return isActiveAndEnabled && simulationActive && Time.timeScale > 0f
+                && (manager == null || (manager.State == GameStateId.Explore && !manager.IsBusy));
+        }
+    }
+    public event Action<EnemyState> StateChanged;
+
+    private void Awake()
+    {
+        body = GetComponent<Rigidbody2D>();
+        perception = GetComponent<EnemyPerception>();
+        catcher = GetComponent<EnemyCatch>();
+        visual = GetComponent<SpriteRenderer>();
+        InitializeCharacterVisual();
+        spawnPosition = body.position;
+        spawnFacing = facingDirection < 0 ? -1 : 1;
+        if (target == null || patrolPoints == null || patrolPoints.Length == 0 || Array.Exists(patrolPoints, p => p == null))
+        {
+            Debug.LogError("[EnemyAI] Assign a player and ordered patrol points on the scene instance.", this);
+            enabled = false;
+            return;
+        }
+
+        targetCollider = target.GetComponent<Collider2D>();
+        targetDetection = target.GetComponent<PlayerDetection>();
+        ResetToSpawn();
+    }
+
+    private void OnEnable() => PlayerNoise.NoiseEmitted += OnNoiseEmitted;
+
+    private void OnDisable()
+    {
+        PlayerNoise.NoiseEmitted -= OnNoiseEmitted;
+        if (body != null)
+            StopMoving();
+    }
+
+    private void FixedUpdate()
+    {
+        if (!CanAct || catcher.HasCaught || target == null || target.IsCatchLocked)
+        {
+            StopMoving();
+            return;
+        }
+
+        bool canSee = perception.CanSee(target, facingDirection);
+        recognitionTimer = canSee ? recognitionTimer + Time.fixedDeltaTime : 0f;
+        if (canSee && (currentState == EnemyState.Chase || recognitionTimer >= recognitionTime))
+        {
+            lastSeenPosition = target.transform.position;
+            ChangeState(EnemyState.Chase);
+        }
+        else if (currentState == EnemyState.Chase)
+        {
+            BeginInvestigation(lastSeenPosition);
+        }
+
+        switch (currentState)
+        {
+            case EnemyState.Patrol:
+                FollowPatrol();
+                break;
+            case EnemyState.Investigate:
+                Investigate();
+                break;
+            case EnemyState.Chase:
+                if (catcher.TryCatch(target, targetCollider))
+                    StopMoving();
+                else
+                    MoveTo(lastSeenPosition, chaseSpeed);
+                break;
+            case EnemyState.Return:
+                Vector2 routePoint = patrolPoints[patrolIndex].position;
+                if (HorizontalDistance(routePoint) <= arrivalDistance)
+                    ChangeState(EnemyState.Patrol);
+                MoveTo(routePoint, patrolSpeed);
+                break;
+        }
+    }
+
+    private void OnNoiseEmitted(GameObject source, Vector2 position, float radius)
+    {
+        if (target == null || source != target.gameObject || target.IsHidden || target.IsCatchLocked
+            || !CanAct || currentState == EnemyState.Chase || radius <= 0f
+            || (body.position - position).sqrMagnitude > radius * radius)
+            return;
+
+        if (currentState != EnemyState.Investigate || Vector2.Distance(investigationPoint, position) > arrivalDistance)
+            BeginInvestigation(position);
+    }
+
+    private void BeginInvestigation(Vector2 position)
+    {
+        investigationPoint = position;
+        searchTimer = 0f;
+        noProgressTimer = 0f;
+        previousInvestigationDistance = HorizontalDistance(position);
+        ChangeState(EnemyState.Investigate);
+    }
+
+    private void Investigate()
+    {
+        float distance = HorizontalDistance(investigationPoint);
+        noProgressTimer = previousInvestigationDistance - distance > 0.002f ? 0f : noProgressTimer + Time.fixedDeltaTime;
+        previousInvestigationDistance = distance;
+
+        // 固定路点无法绕开实体墙。受阻时在可达侧搜索，避免卡在调查态。
+        if (distance <= arrivalDistance || noProgressTimer >= 0.6f)
+        {
+            StopMoving();
+            searchTimer += Time.fixedDeltaTime;
+            if (searchTimer >= searchDuration)
+            {
+                patrolIndex = FindResumePatrolPoint();
+                ChangeState(EnemyState.Return);
+            }
+            return;
+        }
+
+        MoveTo(investigationPoint, patrolSpeed);
+    }
+
+    private void FollowPatrol()
+    {
+        if (patrolWaitRemaining > 0f)
+        {
+            patrolWaitRemaining = Mathf.Max(0f, patrolWaitRemaining - Time.fixedDeltaTime);
+            StopMoving();
+            return;
+        }
+        if (patrolPoints.Length > 1 && HorizontalDistance(patrolPoints[patrolIndex].position) <= arrivalDistance)
+        {
+            if (patrolIndex == 0) patrolStep = 1;
+            else if (patrolIndex == patrolPoints.Length - 1) patrolStep = -1;
+            patrolIndex += patrolStep;
+            if (patrolPauseDuration > 0f)
+            {
+                patrolWaitRemaining = patrolPauseDuration;
+                StopMoving();
+                return;
+            }
+        }
+        MoveTo(patrolPoints[patrolIndex].position, patrolSpeed);
+    }
+
+    private int FindResumePatrolPoint()
+    {
+        int direction = facingDirection < 0 ? -1 : 1;
+        int nearest = patrolIndex;
+        int forward = -1;
+        float nearestDistance = float.PositiveInfinity;
+        float forwardDistance = float.PositiveInfinity;
+
+        // 搜索结束后，优先选择当前方向上最近的可达路点。
+        // 只有前方没有可达路点（已到端点或被墙阻挡）才折返。
+        for (int index = 0; index < patrolPoints.Length; index++)
+        {
+            Vector2 point = patrolPoints[index].position;
+            float offset = point.x - body.position.x;
+            float distance = Mathf.Abs(offset);
+            if (!perception.HasFreePathTo(point.x, target.transform))
+                continue;
+
+            if (distance < nearestDistance)
+            {
+                nearest = index;
+                nearestDistance = distance;
+            }
+
+            if (offset * direction > arrivalDistance && distance < forwardDistance)
+            {
+                forward = index;
+                forwardDistance = distance;
+            }
+        }
+
+        int next = forward >= 0 ? forward : nearest;
+        int resumeDirection = forward >= 0 ? direction : -direction;
+
+        // 路点数组既可能从左到右，也可能从右到左。
+        // 同步巡逻步进方向，避免到达中间路点后又突然掉头。
+        float nextX = patrolPoints[next].position.x;
+        if (next + 1 < patrolPoints.Length
+            && (patrolPoints[next + 1].position.x - nextX) * resumeDirection > 0f)
+            patrolStep = 1;
+        else if (next > 0
+            && (patrolPoints[next - 1].position.x - nextX) * resumeDirection > 0f)
+            patrolStep = -1;
+
+        return next;
+    }
+
+    private float HorizontalDistance(Vector2 position) => Mathf.Abs(position.x - body.position.x);
+
+    private void MoveTo(Vector2 position, float speed)
+    {
+        float offsetX = position.x - body.position.x;
+        float velocityX = Mathf.Abs(offsetX) <= arrivalDistance ? 0f : Mathf.Clamp(offsetX / Time.fixedDeltaTime, -speed, speed);
+        body.velocity = new Vector2(velocityX, body.velocity.y);
+        if (Mathf.Abs(velocityX) > 0.01f)
+        {
+            facingDirection = velocityX > 0f ? 1 : -1;
+            RefreshMarker();
+        }
+    }
+
+    private void StopMoving() => body.velocity = new Vector2(0f, body.velocity.y);
+
+    public void SetSimulationActive(bool active)
+    {
+        simulationActive = active;
+        if (!active && body != null)
+            StopMoving();
+    }
+
+    public void ResetToSpawn()
+    {
+        body.position = spawnPosition;
+        transform.position = new Vector3(spawnPosition.x, spawnPosition.y, transform.position.z);
+        body.velocity = Vector2.zero;
+        recognitionTimer = 0f;
+        searchTimer = 0f;
+        noProgressTimer = 0f;
+        previousInvestigationDistance = 0f;
+        patrolWaitRemaining = 0f;
+        lastSeenPosition = spawnPosition;
+        investigationPoint = spawnPosition;
+        patrolIndex = Mathf.Clamp(initialPatrolIndex, 0, patrolPoints.Length - 1);
+        patrolStep = initialPatrolStep < 0 ? -1 : 1;
+        facingDirection = spawnFacing;
+        catcher.ResetLatch();
+        RefreshMarker();
+        ChangeState(EnemyState.Patrol);
+        RefreshColor();
+        RefreshCharacterVisual(true);
+    }
+
+    // 美术表现是可选层：只读取既有 AI 状态与移动速度，不改变物理与感知。
+    private void InitializeCharacterVisual()
+    {
+        EnemyCharacterVisual candidate = GetComponentInChildren<EnemyCharacterVisual>(true);
+        CharacterSpriteAnimator animator = candidate != null
+            ? candidate.GetComponentInChildren<CharacterSpriteAnimator>(true) : null;
+        CharacterFrameSet frames = animator != null ? animator.FrameSet : null;
+        bool ready = candidate != null && candidate.isActiveAndEnabled
+            && animator != null && animator.isActiveAndEnabled && frames != null
+            && HasVisualClip(frames, CharacterPose.Idle)
+            && HasVisualClip(frames, CharacterPose.Walk)
+            && HasVisualClip(frames, CharacterPose.Chase)
+            && HasVisualClip(frames, CharacterPose.Lunge);
+
+        characterVisual = ready ? candidate : null;
+        // 帧集缺失时保留原有彩色调试形象，避免鬼怪变成不可见的碰撞体。
+        if (visual != null) visual.enabled = !ready;
+        if (facingMarker != null)
+        {
+            SpriteRenderer marker = facingMarker.GetComponent<SpriteRenderer>();
+            if (marker != null) marker.enabled = !ready;
+        }
+        if (animator != null)
+        {
+            SpriteRenderer artRenderer = animator.GetComponent<SpriteRenderer>();
+            if (artRenderer != null) artRenderer.enabled = ready;
+        }
+    }
+
+    private static bool HasVisualClip(CharacterFrameSet frames, CharacterPose pose)
+    {
+        CharacterClip clip = frames.Get(pose);
+        if (clip == null) return false;
+        for (int i = 0; i < clip.FrameCount; i++)
+            if (clip.FrameAt(i) == null) return false;
+        return true;
+    }
+
+    private void LateUpdate() => RefreshCharacterVisual(false);
+
+    private void RefreshCharacterVisual(bool restart)
+    {
+        if (characterVisual == null || body == null || catcher == null) return;
+        CharacterPose pose;
+        if (catcher.HasCaught)
+            pose = CharacterPose.Lunge; // 失败冻结前显示扑击帧，动画不改变抓捕判定。
+        else
+        {
+            if (!restart && !CanAct) return; // 暂停保留当前帧。
+            pose = currentState == EnemyState.Chase
+                ? CharacterPose.Chase
+                : Mathf.Abs(body.velocity.x) > 0.05f ? CharacterPose.Walk : CharacterPose.Idle;
+        }
+        characterVisual.Face(new Vector2(facingDirection, 0f));
+        characterVisual.SetPose(pose, restart);
+    }
+
+    private void ChangeState(EnemyState next)
+    {
+        if (currentState == next) return;
+        currentState = next;
+        patrolWaitRemaining = 0f;
+        RefreshColor();
+        if (next == EnemyState.Chase && targetDetection != null)
+            targetDetection.NotifyDetected();
+        StateChanged?.Invoke(next);
+    }
+
+    private void RefreshColor()
+    {
+        if (visual == null) return;
+        switch (currentState)
+        {
+            case EnemyState.Chase: visual.color = new Color(0.96f, 0.30f, 0.35f); break;
+            case EnemyState.Investigate: visual.color = new Color(1f, 0.79f, 0.36f); break;
+            case EnemyState.Return: visual.color = new Color(0.33f, 0.84f, 0.92f); break;
+            default: visual.color = new Color(0.67f, 0.42f, 1f); break;
+        }
+    }
+
+    private void RefreshMarker()
+    {
+        if (facingMarker != null)
+            facingMarker.localPosition = new Vector3(facingDirection * 0.65f, 0.22f, -0.1f);
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        if (patrolPoints == null) return;
+        Gizmos.color = Color.cyan;
+        for (int index = 0; index < patrolPoints.Length; index++)
+        {
+            Transform point = patrolPoints[index];
+            if (point == null) continue;
+            Gizmos.DrawWireSphere(point.position, 0.2f);
+            if (index > 0 && patrolPoints[index - 1] != null)
+                Gizmos.DrawLine(patrolPoints[index - 1].position, point.position);
+        }
+    }
+}

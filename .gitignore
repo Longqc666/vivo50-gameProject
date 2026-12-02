@@ -46,3 +46,9 @@ desktop.ini
 .vsconfig
 sysinfo.txt
 crashlytics-build.properties
+
+# artgen API key (local only)
+tools/artgen/.env
+tools/artgen/config.json
+tools/artgen/__pycache__/
+tools/artgen/manifest.json
