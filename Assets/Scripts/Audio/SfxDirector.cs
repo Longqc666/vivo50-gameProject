@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using D225.Interact;
@@ -36,6 +37,7 @@ namespace D225.Audio
         [SerializeField] private string hallAmbience = "amb.hall";
 
         private IQuestLog log;
+        private Coroutine bindRoutine;
 
         private void OnEnable()
         {
@@ -48,6 +50,7 @@ namespace D225.Audio
         private void OnDisable()
         {
             SceneManager.sceneLoaded -= HandleSceneLoaded;
+            StopBindRoutine();
             Unbind();
         }
 
@@ -60,7 +63,34 @@ namespace D225.Audio
         private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             Unbind();
+            StopBindRoutine();
+            bindRoutine = StartCoroutine(BindAfterRestore());
+        }
+
+        /// <summary>
+        /// 场景加载后先等两帧再绑定。
+        /// 流程层在加载完成后会紧接着 PlacePlayer → RestoreFromCheckpoint，
+        /// 恢复档里的标记是逐个 SetFlag 写进去的，会触发 FlagRaised。
+        /// 这时候要是已经订阅上了，接电、开门的音效就会在切场景时莫名响一遍。
+        /// 晚两帧绑定让这些「恢复型」标记落在订阅之前，自然被跳过；
+        /// 而真实交互不可能发生在这两帧里，不会漏播。
+        /// </summary>
+        private IEnumerator BindAfterRestore()
+        {
+            yield return null;
+            yield return null;
+
+            bindRoutine = null;
             Bind();
+        }
+
+        private void StopBindRoutine()
+        {
+            if (bindRoutine != null)
+            {
+                StopCoroutine(bindRoutine);
+                bindRoutine = null;
+            }
         }
 
         private void Bind()
