@@ -53,6 +53,18 @@ namespace D225.UI
 
         private void Start()
         {
+            // 关卡场景里的界面是流程层重建的：HandleSceneLoaded 实例化预制体后会立刻调
+            // ShowGameplay()，但新实例的 Start 要晚一帧才跑。如果 Start 无条件按
+            // startInMainMenu 显示主菜单，换区（B→C）就会先切到 HUD、下一帧又被拉回主菜单、
+            // 再被适配器切回来——中间那一下就是玩家看到的「闪一帧主菜单」。
+            // 所以只要流程层已经在局内，就直接显示局内界面。
+            GameManager manager = GameManager.Instance;
+            if (manager != null && IsGameplayState(manager.State))
+            {
+                ShowGameplayImmediate();
+                return;
+            }
+
             if (startInMainMenu)
             {
                 ShowMainMenu();
@@ -61,6 +73,34 @@ namespace D225.UI
             {
                 StartGame();
             }
+        }
+
+        /// <summary>这些状态说明玩家已经在局内，界面不该先退回主菜单。</summary>
+        private static bool IsGameplayState(GameStateId state)
+        {
+            return state == GameStateId.Explore ||
+                   state == GameStateId.Paused ||
+                   state == GameStateId.Failed ||
+                   state == GameStateId.Ending;
+        }
+
+        /// <summary>
+        /// 直接切到局内页面，但不碰 Time.timeScale。
+        /// 切场景期间它必须是 0，等流程层加载完、把玩家摆到出生点之后才恢复成 1；
+        /// 这里要是顺手设回 1，玩家会在还没定位的时候先动起来。
+        /// </summary>
+        private void ShowGameplayImmediate()
+        {
+            InGame = true;
+            escLocked = false;
+            IsPaused = false;
+
+            SetActive(mainMenu, false);
+            SetActive(hud, true);
+            SetActive(pauseOverlay, false);
+            SetActive(failOverlay, false);
+            SetActive(endingOverlay, false);
+            SetActive(backConfirm, false);
         }
 
         private void Update()
