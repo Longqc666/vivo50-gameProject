@@ -1,0 +1,14 @@
+PASS  Scene_B_Corridor contains exactly one configured ghost
+PASS  Scene_B_Corridor references all four real ghost animation clips
+PASS  Scene_B_Corridor binds the real scene player
+PASS  Scene_B_Corridor has all 5 patrol points
+PASS  Scene_B_Corridor patrol points are ordered by X
+PASS  Scene_B_Corridor spawn and first patrol direction
+PASS  Scene_B_Corridor uses its difficulty settings (pause 0.3/0.3, recognition 0.45/0.45, search 0.5/0.5)
+PASS  Scene_C_Hall contains exactly one configured ghost
+PASS  Scene_C_Hall references all four real ghost animation clips
+PASS  Scene_C_Hall binds the real scene player
+PASS  Scene_C_Hall has all 3 patrol points
+PASS  Scene_C_Hall patrol points are ordered by X
+PASS  Scene_C_Hall spawn and first patrol direction
+PASS  Scene_C_Hall uses its difficulty settings (pause 0.35/0.35, recognition 0.35/0.35, search 0.5/0.5)

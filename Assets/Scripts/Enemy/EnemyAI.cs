@@ -1,5 +1,6 @@
 using System;
 using D225.Core;
+using D225.Characters;
 using UnityEngine;
 
 [DisallowMultipleComponent]
@@ -35,6 +36,7 @@ public sealed class EnemyAI : MonoBehaviour
     private Collider2D targetCollider;
     private PlayerDetection targetDetection;
     private SpriteRenderer visual;
+    private EnemyCharacterVisual characterVisual;
     private Vector2 spawnPosition;
     private int spawnFacing;
     private int patrolIndex;
@@ -65,6 +67,7 @@ public sealed class EnemyAI : MonoBehaviour
         perception = GetComponent<EnemyPerception>();
         catcher = GetComponent<EnemyCatch>();
         visual = GetComponent<SpriteRenderer>();
+        InitializeCharacterVisual();
         spawnPosition = body.position;
         spawnFacing = facingDirection < 0 ? -1 : 1;
         if (target == null || patrolPoints == null || patrolPoints.Length == 0 || Array.Exists(patrolPoints, p => p == null))
@@ -285,6 +288,64 @@ public sealed class EnemyAI : MonoBehaviour
         RefreshMarker();
         ChangeState(EnemyState.Patrol);
         RefreshColor();
+        RefreshCharacterVisual(true);
+    }
+
+    // 美术表现是可选层：只读取既有 AI 状态与移动速度，不改变物理与感知。
+    private void InitializeCharacterVisual()
+    {
+        EnemyCharacterVisual candidate = GetComponentInChildren<EnemyCharacterVisual>(true);
+        CharacterSpriteAnimator animator = candidate != null
+            ? candidate.GetComponentInChildren<CharacterSpriteAnimator>(true) : null;
+        CharacterFrameSet frames = animator != null ? animator.FrameSet : null;
+        bool ready = candidate != null && candidate.isActiveAndEnabled
+            && animator != null && animator.isActiveAndEnabled && frames != null
+            && HasVisualClip(frames, CharacterPose.Idle)
+            && HasVisualClip(frames, CharacterPose.Walk)
+            && HasVisualClip(frames, CharacterPose.Chase)
+            && HasVisualClip(frames, CharacterPose.Lunge);
+
+        characterVisual = ready ? candidate : null;
+        // 帧集缺失时保留原有彩色调试形象，避免鬼怪变成不可见的碰撞体。
+        if (visual != null) visual.enabled = !ready;
+        if (facingMarker != null)
+        {
+            SpriteRenderer marker = facingMarker.GetComponent<SpriteRenderer>();
+            if (marker != null) marker.enabled = !ready;
+        }
+        if (animator != null)
+        {
+            SpriteRenderer artRenderer = animator.GetComponent<SpriteRenderer>();
+            if (artRenderer != null) artRenderer.enabled = ready;
+        }
+    }
+
+    private static bool HasVisualClip(CharacterFrameSet frames, CharacterPose pose)
+    {
+        CharacterClip clip = frames.Get(pose);
+        if (clip == null) return false;
+        for (int i = 0; i < clip.FrameCount; i++)
+            if (clip.FrameAt(i) == null) return false;
+        return true;
+    }
+
+    private void LateUpdate() => RefreshCharacterVisual(false);
+
+    private void RefreshCharacterVisual(bool restart)
+    {
+        if (characterVisual == null || body == null || catcher == null) return;
+        CharacterPose pose;
+        if (catcher.HasCaught)
+            pose = CharacterPose.Lunge; // 失败冻结前显示扑击帧，动画不改变抓捕判定。
+        else
+        {
+            if (!restart && !CanAct) return; // 暂停保留当前帧。
+            pose = currentState == EnemyState.Chase
+                ? CharacterPose.Chase
+                : Mathf.Abs(body.velocity.x) > 0.05f ? CharacterPose.Walk : CharacterPose.Idle;
+        }
+        characterVisual.Face(new Vector2(facingDirection, 0f));
+        characterVisual.SetPose(pose, restart);
     }
 
     private void ChangeState(EnemyState next)
