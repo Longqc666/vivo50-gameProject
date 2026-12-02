@@ -32,8 +32,8 @@
       "size": [1920, 1080],
       "transparent": false,
       "output": "Assets/Art/Level/D225_BG_Stairs_AI.png",
-      "prompt": "Flat orthographic side elevation of a stairwell in an old university dormitory at night, camera looking straight at one flat wall parallel to the picture plane. In the middle of the wall there is one large rectangular opening standing on the floor like a wide doorway cut into the wall, its bottom edge flush with the floor line. Through the opening a stairwell interior is seen in cross-section: a straight flight of pale polished stone steps with faint grey veining rises from the left side of the opening up to a landing at the upper left, a slim dark metal handrail runs along the open side of that flight, and the right half inside the opening is an empty flat landing floor with a clean pale wall, a dark skirting board along its base, a small ceiling spotlight casting a soft pool of light on that wall, and one plain grey stone lying on the floor. The interior of the opening is slightly brighter and cleaner than the grimy wall around it. Outside the opening the wall is cracked and grimy with a grey-green lower band, a dim emergency light on the upper left, a small grimy window on the upper right, cobwebs in the upper corner. No people. Everything outside the opening stays flat and frontal with no perspective. A horizontal walkable floor strip along the bottom edge",
-      "negative": "no downward stairs, no two opposing flights, no spiral staircase, no deep perspective hallway, no camera looking up a staircase from below, no outside view of the building",
+      "prompt": "Flat orthographic side elevation of a stairwell on an upper floor of an old university dormitory at night, camera looking straight at one flat wall parallel to the picture plane. A continuous tiled corridor floor runs along the whole bottom sixth of the frame from the left edge to the right edge, drawn level and wide enough for a person to walk along. Standing on that floor, in the middle of the wall, there is one large rectangular opening like a doorway cut into the wall, its bottom edge resting on the floor line, and through that opening a stairwell going DOWN is visible: a short flat landing inside the opening at the same level as the corridor floor, then a straight flight of pale polished stone steps descending toward the right into darkness, the treads seen slightly from above as they step down, a slim dark metal handrail following the descent, the lower part of the stairwell swallowed by deep black shadow. The inside near the opening is lit, the inside further down grows darker. Outside the opening the wall is cracked and grimy with a grey-green lower band, a dim emergency light on the upper left, a small grimy window on the upper right, cobwebs in the upper corner. No people, no text. Everything outside the opening stays flat and frontal, only the floor strip has slight depth. The floor surface line sits at about 84 percent of the image height, measured from the top",
+      "negative": "no stairs going up, no upward staircase, no stairs rising to a landing, no deep perspective hallway, no camera looking up a staircase, no outside view of the building, no wall reaching the bottom edge, no floor filling the whole frame",
       "notes": "楼梯间背景（C 区过渡）"
     },
     {
@@ -47,6 +47,19 @@
       "output": "Assets/Art/Level/D225_BG_Lobby_AI.png",
       "prompt": "Wide shot of the ground-floor entrance lobby of an old university dormitory at night. Glass double doors at the far right showing rain and a faint street lamp outside, a wooden reception counter on the left, a wall clock, blank notice board, cold blue fluorescent light mixed with a dim green exit sign glow above the doors, wet tiles, no people, flat side-scrolling composition, exit area readable at the right side",
       "notes": "一楼门厅/出口背景（终点区）"
+    },
+    {
+      "id": "bg_ground_hall",
+      "category": "scene",
+      "enabled": true,
+      "profile": "landscape",
+      "fit": "cover",
+      "size": [1920, 1080],
+      "transparent": false,
+      "output": "Assets/Art/Level/D225_BG_GroundHall_AI.png",
+      "prompt": "Flat orthographic side elevation of a ground floor stair landing in an old university dormitory at night, camera looking straight at one flat wall parallel to the picture plane. A continuous tiled floor runs along the whole bottom sixth of the frame from the left edge to the right edge, drawn level and wide enough for a person to walk along. In the left third of the wall there is one large open rectangular stair opening, and inside it a short flight of pale stone steps comes down from the upper floor toward this floor, with a dark metal handrail along it and a landing at its base. In the middle of the wall there is a grey-green painted lower band, a blank grimy notice board and a steel fire-hose cabinet. In the right third there is a wide open passage with a concrete frame leading on toward the main lobby, with a dim green exit sign glowing above it and darkness beyond. One fluorescent tube light on the ceiling above the passage. No people, no text. Everything stays flat and frontal, only the floor strip has slight depth. The floor surface line sits at about 84 percent of the image height, measured from the top",
+      "negative": "no front door in this scene, no glass entrance doors, no deep perspective hallway, no wall reaching the bottom edge, no floor filling the frame, no stairs going up in the middle of the frame",
+      "notes": "一楼楼梯厅：楼梯下来后通往门厅的过渡空间（衔接楼梯间与门厅）"
     },
     {
       "id": "bg_dorm",
@@ -69,8 +82,9 @@
       "size": [1920, 1080],
       "transparent": false,
       "output": "Assets/Art/Level/D225_BG_Utility_AI.png",
-      "prompt": "Wide shot of a narrow electrical utility room in an old dormitory basement at night. A large rusty fuse box mounted on the wall with thick conduit pipes, dangling loose wires, a single bare bulb hanging from the ceiling, concrete walls stained with damp, a mop and bucket in the corner, no people, flat side-scrolling composition, fuse box visible in the middle of the frame",
-      "notes": "设备间/配电室背景，保险丝盒所在"
+      "prompt": "Flat orthographic side elevation of a narrow electrical utility room in an old dormitory basement at night, camera looking straight at one flat wall parallel to the picture plane. A continuous stained concrete floor runs along the whole bottom sixth of the frame from the left edge to the right edge, drawn side-on and level, wide enough for a person to walk along, with a metal drain grate, a dark puddle and a mop bucket with a mop standing on it. Mounted on the flat wall above the floor at about eye height is a large rusty fuse box with a row of breaker switches, fed by thick conduit pipes and junction boxes running across the wall, some loose wires hanging down, a single bare bulb on a cord above and in front of the fuse box. On the left a grey metal door with a wired-glass window, on the right a small barred window, damp streaks and peeling paint on the concrete. No people. Everything stays flat and frontal, only the floor strip has slight depth. The floor surface line sits at about 84 percent of the image height, measured from the top",
+      "negative": "no deep perspective, no wall reaching the bottom edge, no floor filling the frame, no camera looking down a corridor, no bright warm light",
+      "notes": "设备间/配电室背景，保险丝盒所在；地面线对齐走廊（画面 84% 高度）"
     },
 
     {
