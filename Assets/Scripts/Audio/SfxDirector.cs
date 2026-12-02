@@ -39,6 +39,32 @@ namespace D225.Audio
 
         private void OnEnable()
         {
+            // 这个对象由 AudioBootstrap 建在 DontDestroyOnLoad 上，切场景不会重建，
+            // 所以必须自己盯场景加载，否则会一直订阅着上个场景里已被销毁的背包和任务日志。
+            SceneManager.sceneLoaded += HandleSceneLoaded;
+            Bind();
+        }
+
+        private void OnDisable()
+        {
+            SceneManager.sceneLoaded -= HandleSceneLoaded;
+            Unbind();
+        }
+
+        /// <summary>
+        /// 切场景后重新绑定。
+        /// 背包和 QuestLogProvider 都是场景内对象，旧场景一卸载引用就失效；
+        /// 不重绑的话，新场景里的拾取、接电、开门都会静音，
+        /// 环境声也会一直停在上一个区域（原来只在 OnEnable 调了一次）。
+        /// </summary>
+        private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            Unbind();
+            Bind();
+        }
+
+        private void Bind()
+        {
             if (inventory == null)
             {
                 inventory = FindObjectOfType<Inventory>();
@@ -59,7 +85,7 @@ namespace D225.Audio
             ApplySceneAmbience();
         }
 
-        private void OnDisable()
+        private void Unbind()
         {
             // 订阅与取消必须成对，否则切场景后事件会打到已经销毁的对象上
             if (inventory != null)
@@ -72,6 +98,10 @@ namespace D225.Audio
             {
                 log.FlagRaised -= OnFlag;
             }
+
+            // 旧场景的组件已经销毁，引用必须丢掉，下次 Bind 才会重新找
+            inventory = null;
+            log = null;
         }
 
         private void OnItemAdded(ItemData item, int count)
