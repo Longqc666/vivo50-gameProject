@@ -201,6 +201,38 @@ namespace D225.Level.EditorTools
             if (LayerMask.NameToLayer(VisionLayerName) < 0)
                 missing.Add($"  · Layer「{VisionLayerName}」（生成时会自动创建）");
 
+            // 门的落点是否都存在。SceneDoor 离开时只记一个 spawnId，
+            // 目标场景里没有同 id 的 Spawn 就不会挪玩家，表现是「从这扇门回去掉到场景入口」。
+            // 设备间的 Door_ToCorridor 就漏了 227 这个落点，靠这条检查才能提前发现。
+            var spawnsByScene = new Dictionary<string, HashSet<string>>();
+            var keyByScenePath = new Dictionary<string, string>();
+            foreach (var scene in D225LevelLayoutData.Scenes) keyByScenePath[scene.ScenePath] = scene.Key;
+
+            foreach (var e in D225LevelLayoutData.Entries)
+            {
+                if (e.ObjectKind != D225LevelLayoutData.Kind.Spawn) continue;
+                string id = string.IsNullOrEmpty(e.ExtraValue) ? e.Name : e.ExtraValue;
+                if (!spawnsByScene.TryGetValue(e.Scene, out var set))
+                {
+                    set = new HashSet<string>();
+                    spawnsByScene[e.Scene] = set;
+                }
+                set.Add(id);
+            }
+
+            foreach (var e in D225LevelLayoutData.Entries)
+            {
+                if (e.ObjectKind != D225LevelLayoutData.Kind.Door) continue;
+                if (string.IsNullOrEmpty(e.DoorScene) || string.IsNullOrEmpty(e.DoorSpawn)) continue;
+
+                string targetPath = ScenesDir + "/" + e.DoorScene + ".unity";
+                if (!keyByScenePath.TryGetValue(targetPath, out string targetKey)) continue;
+                if (spawnsByScene.TryGetValue(targetKey, out var ids) && ids.Contains(e.DoorSpawn)) continue;
+
+                missing.Add($"  · 门 {e.Name}（{e.Scene} 区）的落点「{e.DoorSpawn}」在 {targetKey} 区不存在，" +
+                            "从这扇门回来会站到场景入口");
+            }
+
             var sb = new System.Text.StringBuilder();
             sb.AppendLine("【D225 关卡资源检查】");
             if (missing.Count == 0) sb.AppendLine("全部就绪，可以生成场景。");
