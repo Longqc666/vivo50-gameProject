@@ -628,6 +628,14 @@ namespace D225.Level.EditorTools
         /// <summary>UI 事件系统：Canvas 上的按钮靠它接收鼠标点击，缺了主菜单就点不动。</summary>
         static GameObject CreateEventSystem()
         {
+            // 关卡里的 UI_Canvas 预制体自带一个 EventSystem。再建一个会出现两个抢输入，
+            // 表现是「按钮点了没反应」——Unity 只让先唤醒的那个处理输入。
+            // 这里包含预制体实例内部的组件一起查，有就不重复建。
+            if (UnityEngine.Object.FindObjectsOfType<UnityEngine.EventSystems.EventSystem>(true).Length > 0)
+            {
+                return null;
+            }
+
             var go = new GameObject("EventSystem");
             go.AddComponent<UnityEngine.EventSystems.EventSystem>();
             go.AddComponent<UnityEngine.EventSystems.StandaloneInputModule>();
