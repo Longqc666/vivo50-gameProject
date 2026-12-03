@@ -579,14 +579,29 @@ namespace D225.Level.EditorTools
             var tracker = FindBehaviour(root, "PuzzleObjectiveTracker");
             var inventory = FindBehaviour(root, "Inventory");
 
-            int hudCount = 0, tutorialCount = 0;
+            int hudCount = 0, tutorialCount = 0, routerCount = 0;
 
             foreach (var mb in root.GetComponentsInChildren<MonoBehaviour>(true))
             {
                 if (mb == null) continue;
                 var typeName = mb.GetType().Name;
 
-                if (typeName == "D225Hud")
+                if (typeName == "UiRouter")
+                {
+                    // 场景里这份界面只给「单独打开关卡按播放」用。
+                    // 走 Scene_Boot 时流程层会自己实例化 D225_FlowMenu（内部同样是这份 Canvas），
+                    // 两份并存会出现「开始菜单盖在 HUD 上、按钮被多个 EventSystem 抢掉点不动」，
+                    // 所以标记成 standaloneOnly，让它在流程层在场时自动退场。
+                    var so = new SerializedObject(mb);
+                    var flag = so.FindProperty("standaloneOnly");
+                    if (flag != null && !flag.boolValue)
+                    {
+                        flag.boolValue = true;
+                        so.ApplyModifiedPropertiesWithoutUndo();
+                    }
+                    routerCount++;
+                }
+                else if (typeName == "D225Hud")
                 {
                     var so = new SerializedObject(mb);
                     SetRef(so, "interactor", interactor);
@@ -607,7 +622,7 @@ namespace D225.Level.EditorTools
                 }
             }
 
-            Debug.Log($"[D225] UI 已接线：HUD {hudCount} 个（玩家 {(player != null)}、交互 {(interactor != null)}、任务 {(tracker != null)}、背包 {(inventory != null)}），教学提示 {tutorialCount} 个。");
+            Debug.Log($"[D225] UI 已接线：HUD {hudCount} 个（玩家 {(player != null)}、交互 {(interactor != null)}、任务 {(tracker != null)}、背包 {(inventory != null)}），教学提示 {tutorialCount} 个，界面路由 {routerCount} 个（已标记为仅独立调试）。");
         }
 
         /// <summary>UI 事件系统：Canvas 上的按钮靠它接收鼠标点击，缺了主菜单就点不动。</summary>
