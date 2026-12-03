@@ -34,6 +34,18 @@ namespace D225.Level.EditorTools
         const string PlayerPrefabPath = "Assets/Prefabs/Player.prefab";
         const string WhiteSquarePath = "Assets/Art/Placeholder/D225_WhiteSquare.png";
         const string UICanvasPath = "Assets/Prefabs/UI/D225_Canvas.prefab";
+
+        /// <summary>正式关卡与房间场景（补 UI 用，顺序与生成顺序一致）。</summary>
+        static readonly string[] LevelSceneNames =
+        {
+            "Scene_A_Dorm",
+            "Scene_B_Corridor",
+            "Scene_C_Hall",
+            "Scene_Room_222",
+            "Scene_Room_224",
+            "Scene_Room_226",
+            "Scene_Room_Utility"
+        };
         const string VisionLayerName = "VisionBlocker";
 
         // 与 D225LevelLayoutData 保持一致（此处只做兜底，数值以数据文件为准）
@@ -75,6 +87,73 @@ namespace D225.Level.EditorTools
             var report = WriteBuildSettings();
             Debug.Log(report);
             EditorUtility.DisplayDialog("Build Settings", report, "好");
+        }
+
+        [MenuItem("D225/关卡/4. 给缺界面的场景补 UI", priority = 13)]
+        public static void AddMissingUIMenu()
+        {
+            if (EditorApplication.isPlaying)
+            {
+                EditorUtility.DisplayDialog("先退出播放模式", "播放模式下改场景不会保存。", "好");
+                return;
+            }
+
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            {
+                return;
+            }
+
+            string original = SceneManager.GetActiveScene().path;
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine("【补齐缺失界面】");
+
+            int fixedCount = 0;
+            foreach (string name in LevelSceneNames)
+            {
+                string path = ScenesDir + "/" + name + ".unity";
+                if (!File.Exists(path))
+                {
+                    continue;
+                }
+
+                Scene scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+                Transform sceneRoot = scene.GetRootGameObjects()
+                    .FirstOrDefault(g => g.name == name)?.transform;
+
+                if (sceneRoot == null)
+                {
+                    continue;
+                }
+
+                if (!EnsureUICanvas(sceneRoot))
+                {
+                    continue;
+                }
+
+                // 新加的界面同样要接线（HUD 绑定玩家/背包/任务）并标记为仅独立调试
+                WireUI(sceneRoot, GameObject.FindWithTag("Player"));
+
+                // Canvas 预制体自带 EventSystem，场景原来那个还在：只留一个，否则抢输入
+                var systems = UnityEngine.Object.FindObjectsOfType<UnityEngine.EventSystems.EventSystem>(true);
+                for (int i = 1; i < systems.Length; i++)
+                {
+                    systems[i].enabled = false;
+                }
+
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+                sb.AppendLine("  + " + name);
+                fixedCount++;
+            }
+
+            if (!string.IsNullOrEmpty(original) && File.Exists(original))
+            {
+                EditorSceneManager.OpenScene(original, OpenSceneMode.Single);
+            }
+
+            sb.AppendLine(fixedCount == 0 ? "所有关卡场景都已有界面。" : $"补了 {fixedCount} 个场景。");
+            Debug.Log(sb.ToString());
+            EditorUtility.DisplayDialog("完成", sb.ToString(), "好");
         }
 
         [MenuItem("D225/关卡/9. 清理辅助色块（Gizmo_*）", priority = 20)]
