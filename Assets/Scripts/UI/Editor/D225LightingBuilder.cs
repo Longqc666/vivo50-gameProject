@@ -36,7 +36,13 @@ namespace D225.UI.EditorTools
         {
             "Assets/Scenes/Scene_A_Dorm.unity",
             "Assets/Scenes/Scene_B_Corridor.unity",
-            "Assets/Scenes/Scene_C_Hall.unity"
+            "Assets/Scenes/Scene_C_Hall.unity",
+            // 三间邻室 + 设备间：由关卡生成器一并产出，光源要和主关卡一致，
+            // 否则进了 224 这类小房间会突然变亮，跟外面断层
+            "Assets/Scenes/Scene_Room_222.unity",
+            "Assets/Scenes/Scene_Room_224.unity",
+            "Assets/Scenes/Scene_Room_226.unity",
+            "Assets/Scenes/Scene_Room_Utility.unity"
         };
 
         // ---------------------------------------------------------------- 当前场景
@@ -72,7 +78,7 @@ namespace D225.UI.EditorTools
 
         // ---------------------------------------------------------------- 批量
 
-        [MenuItem("D225/灯光/2. 给 A B C 三个关卡都加", false, 101)]
+        [MenuItem("D225/灯光/2. 给全部关卡场景都加", false, 101)]
         public static void BuildInAllLevels()
         {
             if (EditorApplication.isPlaying)
@@ -82,10 +88,10 @@ namespace D225.UI.EditorTools
             }
 
             if (!EditorUtility.DisplayDialog(
-                    "会改动三个关卡场景",
+                    "会改动全部关卡场景",
                     "将依次打开并保存：\n" + string.Join("\n", LevelScenes) +
-                    "\n\n这三个场景是关卡搭建的资产，改动会进 git。" +
-                    "如果成员3 也在改这几个场景，建议先用「1. 给当前场景加全局光」逐个确认。\n\n继续吗？",
+                    "\n\n这些场景是关卡搭建的资产，改动会进 git。" +
+                    "如果成员3 也在改这些场景，建议先用「1. 给当前场景加全局光」逐个确认。\n\n继续吗？",
                     "继续", "取消"))
             {
                 return;
@@ -243,8 +249,14 @@ namespace D225.UI.EditorTools
 
         // ---------------------------------------------------------------- 核心
 
-        /// <summary>给当前打开的场景加光。返回 true 表示这次是新建的。</summary>
-        private static bool ApplyToScene()
+        /// <summary>
+        /// 给当前打开的场景加光。返回 true 表示这次是新建的。
+        ///
+        /// 公开给关卡生成器（D225LevelBuilder）调用：关卡场景是脚本「重建」出来的，
+        /// 手动在场景里加的灯每次重建都会被覆盖掉，所以建灯这步必须挂在生成流程里。
+        /// 本方法不弹窗、不保存场景，由调用方统一 MarkSceneDirty / SaveScene。
+        /// </summary>
+        public static bool ApplyToScene()
         {
             GameObject root = FindRoot(LightingRootName);
             bool createdRoot = false;

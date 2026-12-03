@@ -109,6 +109,7 @@ namespace D225.Level.EditorTools
             new Entry("B", "Doors", Kind.Door, "Door_220", 23.63f, -0.5f, 0.99f, 2.68f, 1f, 1f, "", -45, "Default", "220 号门：锁着，后段走廊只剩这一扇门还立着门牌", "", "", "", "", "220", true, ""),
             new Entry("B", "Doors", Kind.Door, "Door_ToHall", 27.085f, -0.5f, 0.5f, 2.68f, 1f, 1f, "", -45, "Default", "B→C 的过门：楼梯门解开（StairDoorUnlocked）后才能按 E 进 C 区，落点 C 区楼梯口。位置放在楼梯门（x=28.1, 27.65..28.55）右侧，避免两个交互物叠在一起抢 [E]", "", "", "", "", "楼梯门", false, "StairDoorUnlocked"),
             new Entry("B", "Spawns", Kind.Spawn, "Spawn_225", 0.882f, -1.04f, 0.4f, 1.6f, 1f, 1f, "", 0, "Default", "从 225 宿舍回到走廊的落点：225 号门口", "Spawn", "225", "", "225", "", false, ""),
+            new Entry("B", "Spawns", Kind.Spawn, "Spawn_227", 4.43f, -1.04f, 0.4f, 1.6f, 1f, 1f, "", 0, "Default", "从设备间 227 号门回到走廊的落点：227 号门口（缺了它从设备间出来会掉到场景入口）", "Spawn", "227", "", "227", "", false, ""),
             new Entry("B", "Spawns", Kind.Spawn, "Spawn_224", 7.885f, -1.04f, 0.4f, 1.6f, 1f, 1f, "", 0, "Default", "从 224 宿舍回到走廊的落点", "Spawn", "224", "", "224", "", false, ""),
             new Entry("B", "Spawns", Kind.Spawn, "Spawn_226", 10.482f, -1.04f, 0.4f, 1.6f, 1f, 1f, "", 0, "Default", "从 226 宿舍回到走廊的落点", "Spawn", "226", "", "226", "", false, ""),
             new Entry("B", "Spawns", Kind.Spawn, "Spawn_222", 14.03f, -1.04f, 0.4f, 1.6f, 1f, 1f, "", 0, "Default", "从 222 宿舍回到走廊的落点", "Spawn", "222", "", "222", "", false, ""),

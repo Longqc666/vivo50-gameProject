@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using D225.Core;
 
 namespace D225.UI
@@ -36,6 +37,16 @@ namespace D225.UI
         [Tooltip("启动时是否先显示主菜单")]
         [SerializeField] private bool startInMainMenu = true;
 
+        [Tooltip("仅用于关卡场景里自带的那份调试界面：流程层（Scene_Boot 的 GameManager）在场时自动退场。\n" +
+                 "关卡场景由 D225LevelBuilder 生成，会摆一份 UI_Canvas 方便单独按播放测试；" +
+                 "但流程层又会实例化 D225_FlowMenu（内部同样是这份 Canvas），两份并存就会出现" +
+                 "「开始菜单盖在 HUD 上、按钮被多个 EventSystem 抢掉点不动」。\n" +
+                 "流程生成的界面保持不勾选。")]
+        [SerializeField] private bool standaloneOnly;
+
+        /// <summary>流程层实例化界面时给根节点起的名字（见 GameManager.EnsureView）。</summary>
+        private const string FlowViewRootName = "[D225 FlowUI]";
+
         /// <summary>暂停状态变化（音效、输入门禁可以订阅）。</summary>
         public event Action<bool> PausedChanged;
 
@@ -51,8 +62,25 @@ namespace D225.UI
         // 失败/结局界面亮着时，Esc 不应该把玩家「救」回游戏
         private bool escLocked;
 
+        private void Awake()
+        {
+            // 生成器已显式标记过的，直接在这里退场，连一帧都不显示
+            if (standaloneOnly && GameManager.Instance != null)
+            {
+                gameObject.SetActive(false);
+                Destroy(gameObject);
+            }
+        }
+
         private void Start()
         {
+            // 旧场景里没有 standaloneOnly 标记时，靠层级兜底判断是不是重复界面
+            if (IsDuplicateSceneView())
+            {
+                gameObject.SetActive(false);
+                Destroy(gameObject);
+                return;
+            }
             // 关卡场景里的界面是流程层重建的：HandleSceneLoaded 实例化预制体后会立刻调
             // ShowGameplay()，但新实例的 Start 要晚一帧才跑。如果 Start 无条件按
             // startInMainMenu 显示主菜单，换区（B→C）就会先切到 HUD、下一帧又被拉回主菜单、
@@ -73,6 +101,42 @@ namespace D225.UI
             {
                 StartGame();
             }
+        }
+
+        /// <summary>
+        /// 判断这份界面是不是「关卡场景自带、需要让位给流程层」的那一份。
+        ///
+        /// 关卡场景由 D225LevelBuilder 生成，里面摆了一份 UI_Canvas，方便单独打开关卡按播放调试；
+        /// 而流程层（Scene_Boot 里的 GameManager）会实例化 D225_FlowMenu，里面嵌套的正是同一个 Canvas。
+        /// 两份并存的症状：场景那份按 startInMainMenu 弹出开始菜单盖在 HUD 上，
+        /// 各自的 EventSystem 再加上关卡生成器建的一共三个抢输入，结果哪一份的按钮都点不动。
+        ///
+        /// 流程创建的那份挂在 "[D225 FlowUI]" 下（GameManager.EnsureView 改的名），场景自带的不是。
+        /// 没有流程层时（单独打开关卡调试）一律保留。
+        /// </summary>
+        private bool IsDuplicateSceneView()
+        {
+            if (GameManager.Instance == null)
+            {
+                return false;
+            }
+
+            // 流程只接管区域表里的 A/B/C。邻室（222/224/226）与设备间不在表里，
+            // GameManager.HandleSceneLoaded 遇到它们会直接 return，不会实例化 D225_FlowMenu ——
+            // 这种情况下场景自带的这份就是房间里唯一的界面，必须保留，
+            // 否则走进房间会突然没有 HUD（血量、任务栏全消失）。
+            if (RegionCatalog.GetBySceneName(SceneManager.GetActiveScene().name) == null)
+            {
+                return false;
+            }
+
+            if (standaloneOnly)
+            {
+                return true;
+            }
+
+            return transform.root == null ||
+                   !string.Equals(transform.root.name, FlowViewRootName, StringComparison.Ordinal);
         }
 
         /// <summary>这些状态说明玩家已经在局内，界面不该先退回主菜单。</summary>
