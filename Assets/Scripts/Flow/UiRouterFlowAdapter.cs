@@ -3,6 +3,7 @@ using System.Collections;
 using D225.Core;
 using D225.UI;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace D225.Flow
@@ -32,6 +33,9 @@ namespace D225.Flow
 
         private void Awake()
         {
+            // 界面是代码实例化的，场景里不一定有 EventSystem；缺了它鼠标点击永远不会派发到按钮
+            EnsureEventSystem();
+
             router = GetComponentInChildren<UiRouter>(true);
 
             if (fadeGroup == null)
@@ -92,7 +96,25 @@ namespace D225.Flow
                 return;
             }
 
+            Debug.Log("[D225.流程] 主菜单「开始」被点击，进入 " + manager.State + " → 开始新局/续玩。", this);
             manager.BeginGame();
+        }
+
+        /// <summary>没有 EventSystem 时补一个：否则 uGUI 的按钮/滑条完全收不到鼠标事件（表现为「点了没反应」）。</summary>
+        private static void EnsureEventSystem()
+        {
+            if (EventSystem.current != null)
+            {
+                return;
+            }
+
+            if (FindObjectOfType<EventSystem>() != null)
+            {
+                return;
+            }
+
+            var go = new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+            Debug.LogWarning("[D225.流程] 界面场景里没有 EventSystem，已自动补一个（否则按钮点不动）。", go);
         }
 
         /// <summary>给冒烟用：注册「真实点一次开始按钮」的回调。</summary>

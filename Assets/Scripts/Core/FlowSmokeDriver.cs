@@ -67,6 +67,8 @@ namespace D225.Core
             yield return new WaitForSecondsRealtime(0.6f);
 
             Check(manager.State == GameStateId.MainMenu, "启动后应在主菜单，实际 " + manager.State);
+            Check(FindObjectOfType<UnityEngine.EventSystems.EventSystem>() != null,
+                  "界面场景必须有 EventSystem：缺了它按钮点了没反应（曾经踩过）");
 
             // 冒烟要可重复：先清掉上次留下的本地存档，保证从 A 区入口开始
             manager.ClearSave();

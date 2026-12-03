@@ -121,6 +121,8 @@ namespace D225.Flow.EditorTools
             var canvasInstance = (GameObject)PrefabUtility.InstantiatePrefab(canvasPrefab, root.transform);
             canvasInstance.transform.localPosition = Vector3.zero;
 
+            EnsureEventSystem(root, log);
+
             UiRouter router = root.GetComponentInChildren<UiRouter>(true);
             Canvas canvas = root.GetComponentInChildren<Canvas>(true);
             if (router == null || canvas == null)
@@ -543,6 +545,19 @@ namespace D225.Flow.EditorTools
             }
 
             AssetDatabase.CreateFolder(parent, leaf);
+        }
+
+        static void EnsureEventSystem(GameObject root, System.Text.StringBuilder log)
+        {
+            if (root.GetComponentInChildren<EventSystem>(true) != null)
+            {
+                log.AppendLine("EventSystem：界面里已有");
+                return;
+            }
+
+            var go = new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+            go.transform.SetParent(root.transform, false);
+            log.AppendLine("EventSystem：已补上（uGUI 按钮点击必需）");
         }
 
         static void FillItemCatalog(SerializedObject managerSo)
