@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using D225.Core;
 
 namespace D225.UI
@@ -116,6 +117,15 @@ namespace D225.UI
         private bool IsDuplicateSceneView()
         {
             if (GameManager.Instance == null)
+            {
+                return false;
+            }
+
+            // 流程只接管区域表里的 A/B/C。邻室（222/224/226）与设备间不在表里，
+            // GameManager.HandleSceneLoaded 遇到它们会直接 return，不会实例化 D225_FlowMenu ——
+            // 这种情况下场景自带的这份就是房间里唯一的界面，必须保留，
+            // 否则走进房间会突然没有 HUD（血量、任务栏全消失）。
+            if (RegionCatalog.GetBySceneName(SceneManager.GetActiveScene().name) == null)
             {
                 return false;
             }

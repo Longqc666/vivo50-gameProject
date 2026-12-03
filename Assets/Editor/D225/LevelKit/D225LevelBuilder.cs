@@ -33,6 +33,7 @@ namespace D225.Level.EditorTools
         const string ScenesDir = "Assets/Scenes";
         const string PlayerPrefabPath = "Assets/Prefabs/Player.prefab";
         const string WhiteSquarePath = "Assets/Art/Placeholder/D225_WhiteSquare.png";
+        const string UICanvasPath = "Assets/Prefabs/UI/D225_Canvas.prefab";
         const string VisionLayerName = "VisionBlocker";
 
         // 与 D225LevelLayoutData 保持一致（此处只做兜底，数值以数据文件为准）
@@ -110,6 +111,8 @@ namespace D225.Level.EditorTools
             }
             if (AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefabPath) == null)
                 missing.Add($"  · {PlayerPrefabPath}（玩家，成员1 提供）");
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(UICanvasPath) == null)
+                missing.Add($"  · {UICanvasPath}（界面 HUD，成员5 提供；缺失时房间场景没有界面）");
             if (FindTypeBySimpleName("CameraFollow") == null)
                 missing.Add("  · 脚本 CameraFollow（成员1 提供，用于相机跟随；缺失时相机将固定居中）");
             if (FindTypeBySimpleName("SceneDoor") == null)
@@ -244,6 +247,11 @@ namespace D225.Level.EditorTools
             // ---- 相机（成员1 的 CameraFollow 若存在则挂上并设边界）
             var camGo = CreateCamera(spec, playerGo != null ? playerGo.transform : null);
             Bump("相机");
+
+            // ---- UI 兜底：data 里漏配 UI_Canvas 的场景（设备间就是）这里补一份。
+            // 房间不在流程的区域表里，GameManager 不会替它们建界面，
+            // 场景自带的那份就是房间里唯一的 HUD，缺了会「进房间后血量和任务栏全没了」。
+            if (EnsureUICanvas(root.transform)) Bump("UI（兜底补）");
 
             // ---- EventSystem（UI 按钮要它才能接收点击；缺了主菜单就点不动）
             CreateEventSystem();
@@ -623,6 +631,35 @@ namespace D225.Level.EditorTools
             }
 
             Debug.Log($"[D225] UI 已接线：HUD {hudCount} 个（玩家 {(player != null)}、交互 {(interactor != null)}、任务 {(tracker != null)}、背包 {(inventory != null)}），教学提示 {tutorialCount} 个，界面路由 {routerCount} 个（已标记为仅独立调试）。");
+        }
+
+        /// <summary>
+        /// 确保场景里有界面。layout data 给 A/B/C 和三间邻室都配了 UI_Canvas 条目，
+        /// 设备间（RUTIL）漏了；这里按「场景里有没有 UiRouter」判断，缺就补一份。
+        /// 返回 true 表示这次是新建的。
+        /// </summary>
+        static bool EnsureUICanvas(Transform root)
+        {
+            foreach (var mb in root.GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                if (mb != null && mb.GetType().Name == "UiRouter")
+                {
+                    return false;
+                }
+            }
+
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(UICanvasPath);
+            if (prefab == null)
+            {
+                Debug.LogWarning($"[D225] 缺少 {UICanvasPath}，该场景不会有 HUD。");
+                return false;
+            }
+
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            go.name = "UI_Canvas";
+            go.transform.SetParent(GetGroup(root, "UI"), false);
+            go.transform.localPosition = Vector3.zero;
+            return true;
         }
 
         /// <summary>UI 事件系统：Canvas 上的按钮靠它接收鼠标点击，缺了主菜单就点不动。</summary>
