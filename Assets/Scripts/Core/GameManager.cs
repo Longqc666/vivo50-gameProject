@@ -722,8 +722,9 @@ namespace D225.Core
 
             if (!busy)
             {
-                // 编辑器里手动加载了某段区域：直接进入探索，并恢复永久进度
-                RestoreFromCheckpoint(restoreInventory: false);
+                // 这里刻意不再调 RestoreFromCheckpoint：它会用检查点快照覆盖任务进度，
+                // 从关卡内的场景门（SceneDoor）切过来时会把门里刚拿到的进度（例如刚捡的保险丝）
+                // 盖回旧状态。进度已由上面的 ApplyCarriedFlags() 按跨场景携带的标记恢复。
                 machine.ForceSet(GameStateId.Init);
                 machine.TryEnter(GameStateId.Explore, out _);
                 Time.timeScale = 1f;
