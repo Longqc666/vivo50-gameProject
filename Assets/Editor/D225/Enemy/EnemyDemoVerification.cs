@@ -192,6 +192,12 @@ public static class EnemyDemoVerification
         VerifyPatrolRoute(rear, 14.85f, 26.1f);
         PlayerHiding player = UnityEngine.Object.FindObjectOfType<PlayerHiding>();
         Check(ghost != null && player != null, "T09 real B ghost and player exist");
+        var frontBody = ghost.GetComponent<Rigidbody2D>();
+        var rearBody = rear.GetComponent<Rigidbody2D>();
+        yield return WaitFor(() => frontBody.velocity.x >= 2.9f && rearBody.velocity.x >= 3.2f,
+            2, "both B ghosts move at their faster patrol speeds");
+        ghost.ResetToSpawn();
+        Warp(ghost.transform, new Vector2(4.65f, -1.04f));
         Warp(player.transform, new Vector2(8.25f, -1.04f));
         yield return WaitFor(() => ghost.State == EnemyAI.EnemyState.Chase, 4, "B front ghost sees the player and starts chasing");
         Check(!Physics2D.GetIgnoreCollision(ghost.GetComponent<Collider2D>(), player.GetComponent<Collider2D>()),
@@ -200,8 +206,8 @@ public static class EnemyDemoVerification
         Warp(player.transform, new Vector2(9.35f, -1.04f));
         float curtainCheckAt = Time.time + 0.15f;
         yield return WaitFor(() => Time.time >= curtainCheckAt, 2, "move beyond the curtain");
-        Check(ghost.State == EnemyAI.EnemyState.Chase && !player.IsCatchLocked,
-            "B front ghost continues an existing chase through the curtain");
+        Check(ghost.State == EnemyAI.EnemyState.Chase && frontBody.velocity.x >= 4.9f && !player.IsCatchLocked,
+            "B front ghost keeps its faster chase speed through the curtain");
 
         var frontLocker = UnityEngine.Object.FindObjectsOfType<HidingSpot>()
             .Single(spot => spot.name == "Hiding_Locker_Front");

@@ -67,15 +67,15 @@ public sealed class EnemySceneLayout : MonoBehaviour
                 break;
             case "Scene_B_Corridor":
                 var front = Place(player, "Enemy_CorridorFront", 5.2f, 1, 1, EnemyAI.Senses.Sight,
-                    2.35f, 4.8f, 4.2f, new Vector2(1.7f, 13.85f), true, new[] { 3.1f, 13.05f },
+                    3.05f, 5.05f, 4.2f, new Vector2(1.7f, 13.85f), true, new[] { 3.1f, 13.05f },
                     new Vector2(0.87f, 1.07f), new Color(0.88f, 0.94f, 1f));
-                front.ConfigureCorridorPatrol(2.6f, chaseUntilHidden: true);
+                front.ConfigureCorridorPatrol(1.2f, chaseUntilHidden: true);
                 front.GetComponent<EnemyCatch>().SetContactTolerance(0.22f);
 
                 var rear = Place(player, "Enemy_CorridorRear", 20.8f, 1, 1, EnemyAI.Senses.SightAndHearing,
-                    2.85f, 4.45f, 4f, new Vector2(13.9f, 27.05f), true, new[] { 14.85f, 26.1f },
+                    3.35f, 4.65f, 4f, new Vector2(13.9f, 27.05f), true, new[] { 14.85f, 26.1f },
                     new Vector2(1.13f, 0.96f), new Color(0.81f, 0.89f, 0.74f));
-                rear.ConfigureCorridorPatrol(3f, noiseThreshold: 3f);
+                rear.ConfigureCorridorPatrol(2.05f, noiseThreshold: 3f);
                 rear.GetComponent<EnemyCatch>().SetContactTolerance(0.2f);
                 break;
             case "Scene_C_Hall":
