@@ -50,7 +50,44 @@ namespace D225.Core
 
         private void Start()
         {
+            // B 区摆了活鬼怪后，脚本走位会被真抓捕打断（抓到时状态直接进 Failed），
+            // 冒烟只验流程/状态机，因此期间冻结鬼怪；流程侧的抓捕结算仍由 NotifyPlayerCaught 覆盖。
+            SceneManager.sceneLoaded += OnSceneLoadedForSmoke;
+            FreezeEnemies();
             StartCoroutine(Run());
+        }
+
+        private void OnDestroy()
+        {
+            SceneManager.sceneLoaded -= OnSceneLoadedForSmoke;
+        }
+
+        private void OnSceneLoadedForSmoke(Scene scene, LoadSceneMode mode)
+        {
+            FreezeEnemies();
+        }
+
+        private void FreezeEnemies()
+        {
+            // EnemyAI / EnemyCatch 在 Assembly-CSharp（Scripts/Enemy），D225.Core 不能直接引用，
+            // 这里按类型名关掉，避免为冒烟给敌人模块加反向依赖。
+            int frozen = 0;
+            foreach (MonoBehaviour behaviour in FindObjectsOfType<MonoBehaviour>(true))
+            {
+                string typeName = behaviour.GetType().Name;
+                if (typeName != "EnemyAI" && typeName != "EnemyCatch")
+                {
+                    continue;
+                }
+
+                behaviour.enabled = false;
+                frozen++;
+            }
+
+            if (frozen > 0)
+            {
+                Log("冒烟期间冻结鬼怪组件 " + frozen + " 个（真实抓捕见人工试玩）");
+            }
         }
 
         private IEnumerator Run()
@@ -86,8 +123,14 @@ namespace D225.Core
             Check(manager.RequestPause(false), "暂停后应能恢复");
             Check(Mathf.Approximately(Time.timeScale, 1f), "恢复后 timeScale 应为 1");
 
-            // ---- A 区走到门口 → B 区
-            yield return WalkToX(RegionCatalog.DormDoorX + 0.4f, "走向宿舍门", allowStuck: true);
+            // ---- A 区：没拿手电推不开宿舍门，拿到手电后走到门口 → B 区
+            // 出口在左侧（ExitLeft），门线是 DormDoorX，要走到 ≤ 门线才判定离开
+            yield return WalkToX(RegionCatalog.DormDoorX - 0.3f, "走向宿舍门（还没拿手电）", allowStuck: true);
+            yield return new WaitForSecondsRealtime(0.8f);
+            Check(manager.CurrentRegion != null && manager.CurrentRegion.Id == "A",
+                  "没拿手电不应离开 A 区，实际在 " + (manager.CurrentRegion?.Id ?? "null"));
+
+            manager.Quest.SetFlag(PuzzleFlag.FlashlightAcquired); // 模拟玩家已拾取手电
             yield return WaitRegion("B", "进入 B 区");
             Check(manager.State == GameStateId.Explore, "B 区应为 Explore");
             Check(PlayerPrefs.HasKey(GameManager.SaveKey), "进入 B 区后检查点应已写入 PlayerPrefs");

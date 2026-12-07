@@ -139,12 +139,15 @@ namespace D225.Interact
                                 bc.size.y * transform.lossyScale.y, 0f);
             Gizmos.DrawWireCube(c, s);
 
+#if UNITY_EDITOR
+            // UnityEditor.Handles 只在编辑器程序集里存在，打包时必须排除，否则 Player 构建编译失败
             var label = string.IsNullOrEmpty(doorPlate) ? name : doorPlate;
             var target = string.IsNullOrEmpty(sceneName) ? "（未连接）" : sceneName;
             var spawn = string.IsNullOrEmpty(spawnId) ? "-" : spawnId;
             Gizmos.color = Color.white;
             UnityEditor.Handles.Label(transform.position + Vector3.up * (bc.size.y * 0.5f + 0.25f),
                 label + (locked ? " · 锁" : "") + " → " + target + " / " + spawn);
+#endif
         }
     }
 }
