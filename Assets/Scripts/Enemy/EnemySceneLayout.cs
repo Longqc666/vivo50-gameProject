@@ -61,18 +61,22 @@ public sealed class EnemySceneLayout : MonoBehaviour
         {
             case "Scene_A_Dorm":
                 encounter = Place(player, "Enemy_Dorm", 7.6f, 0, -1, EnemyAI.Senses.Sight,
-                    0.9f, 4.35f, 2.8f, new Vector2(1.05f, 8.65f), false, new[] { 5f, 7.6f },
+                    0.75f, 4.35f, 2.8f, new Vector2(1.05f, 8.65f), true, new[] { 7.1f, 8.35f },
                     new Vector2(0.74f, 0.7f), new Color(0.78f, 0.88f, 1f));
+                encounter.SetPlayerDetectionEnabled(false);
                 break;
             case "Scene_B_Corridor":
-                Place(player, "Enemy_CorridorFront", 5.2f, 1, 1, EnemyAI.Senses.Sight,
-                    2.35f, 3.8f, 2.8f, new Vector2(2.15f, 13.5f), true, new[] { 3.1f, 13.05f },
-                    new Vector2(0.87f, 1.07f), new Color(0.88f, 0.94f, 1f))
-                    .ConfigureCorridorPatrol(2.6f);
-                Place(player, "Enemy_CorridorRear", 20.8f, 1, 1, EnemyAI.Senses.SightAndHearing,
-                    2.85f, 4.45f, 2.7f, new Vector2(14.2f, 26.75f), true, new[] { 14.85f, 26.1f },
-                    new Vector2(1.13f, 0.96f), new Color(0.81f, 0.89f, 0.74f))
-                    .ConfigureCorridorPatrol(3f, noiseThreshold: 3f);
+                var front = Place(player, "Enemy_CorridorFront", 5.2f, 1, 1, EnemyAI.Senses.Sight,
+                    2.35f, 4.8f, 4.2f, new Vector2(1.7f, 13.85f), true, new[] { 3.1f, 13.05f },
+                    new Vector2(0.87f, 1.07f), new Color(0.88f, 0.94f, 1f));
+                front.ConfigureCorridorPatrol(2.6f, chaseUntilHidden: true);
+                front.GetComponent<EnemyCatch>().SetContactTolerance(0.22f);
+
+                var rear = Place(player, "Enemy_CorridorRear", 20.8f, 1, 1, EnemyAI.Senses.SightAndHearing,
+                    2.85f, 4.45f, 4f, new Vector2(13.9f, 27.05f), true, new[] { 14.85f, 26.1f },
+                    new Vector2(1.13f, 0.96f), new Color(0.81f, 0.89f, 0.74f));
+                rear.ConfigureCorridorPatrol(3f, noiseThreshold: 3f);
+                rear.GetComponent<EnemyCatch>().SetContactTolerance(0.2f);
                 break;
             case "Scene_C_Hall":
                 encounter = Place(player, "Enemy_Hall", 12.75f, 1, 1, EnemyAI.Senses.SightAndHearing,
@@ -164,7 +168,7 @@ public sealed class EnemySceneLayout : MonoBehaviour
             if (quest.HasFlag(PuzzleFlag.Room222AmbushStarted)) encounter.gameObject.SetActive(false);
         }
         if (gameObject.scene.name == "Scene_A_Dorm" && quest.HasFlag(PuzzleFlag.FlashlightAcquired))
-            encounter.SetSimulationActive(true);
+            encounter.SetPlayerDetectionEnabled(true);
     }
 
     private void OnDestroy()

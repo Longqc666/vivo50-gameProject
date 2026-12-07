@@ -50,6 +50,8 @@ public sealed class EnemyAI : MonoBehaviour
     private float patrolWaitRemaining;
     private bool simulationActive = true;
     private bool triggeredPursuit;
+    private bool playerDetectionEnabled = true;
+    private bool pursueUntilHidden;
     private Senses senses;
     private bool canPassPlayer;
     private float minimumNoiseRadius;
@@ -58,8 +60,11 @@ public sealed class EnemyAI : MonoBehaviour
 
     public EnemyState State => currentState;
     public Vector2 InvestigationPoint => investigationPoint;
-    internal bool CanCatch => currentState == EnemyState.Chase
-        || (senses == Senses.Hearing && currentState == EnemyState.Investigate);
+    internal bool CanCatch => playerDetectionEnabled && (pursueUntilHidden || currentState == EnemyState.Chase
+        || (senses == Senses.Hearing && currentState == EnemyState.Investigate));
+
+    private bool PursuesBeyondTerritory => pursueUntilHidden
+        && (currentState == EnemyState.Chase || currentState == EnemyState.Investigate);
     public bool CanAct
     {
         get
@@ -115,20 +120,24 @@ public sealed class EnemyAI : MonoBehaviour
             && !Physics2D.GetIgnoreCollision(bodyCollider, targetCollider))
             Physics2D.IgnoreCollision(bodyCollider, targetCollider);
 
-        bool canSee = senses != Senses.Hearing && ContainsX(target.transform.position.x)
-            && (triggeredPursuit
-                ? !target.IsHidden && perception.HasClearLineTo(target.transform)
-                : perception.CanSee(target, facingDirection));
-        if (!canSee) triggeredPursuit = false;
-        recognitionTimer = canSee ? recognitionTimer + Time.fixedDeltaTime : 0f;
-        if (canSee && (currentState == EnemyState.Chase || recognitionTimer >= recognitionTime))
+        Vector2 targetPosition = target.transform.position;
+        bool canTrack = CanTrackTarget(targetPosition.x);
+        if (!canTrack) triggeredPursuit = false;
+        recognitionTimer = canTrack ? recognitionTimer + Time.fixedDeltaTime : 0f;
+        if (canTrack && (currentState == EnemyState.Chase || recognitionTimer >= recognitionTime))
         {
-            lastSeenPosition = target.transform.position;
+            lastSeenPosition = targetPosition;
             ChangeState(EnemyState.Chase);
         }
         else if (currentState == EnemyState.Chase && senses != Senses.Hearing)
         {
             BeginInvestigation(lastSeenPosition);
+        }
+
+        if (catcher.TryCatch(target, targetCollider))
+        {
+            StopMoving();
+            return;
         }
 
         switch (currentState)
@@ -137,15 +146,10 @@ public sealed class EnemyAI : MonoBehaviour
                 FollowPatrol();
                 break;
             case EnemyState.Investigate:
-                if (CanCatch && catcher.TryCatch(target, targetCollider))
-                    StopMoving();
-                else
-                    Investigate();
+                Investigate();
                 break;
             case EnemyState.Chase:
-                if (catcher.TryCatch(target, targetCollider))
-                    StopMoving();
-                else if (senses == Senses.Hearing && (HorizontalDistance(lastSeenPosition) <= arrivalDistance
+                if (senses == Senses.Hearing && (HorizontalDistance(lastSeenPosition) <= arrivalDistance
                     || !perception.HasFreePathTo(lastSeenPosition.x, target.transform)))
                     BeginInvestigation(lastSeenPosition);
                 else
@@ -160,9 +164,20 @@ public sealed class EnemyAI : MonoBehaviour
         }
     }
 
+    private bool CanTrackTarget(float targetX)
+    {
+        if (!playerDetectionEnabled || senses == Senses.Hearing || target.IsHidden)
+            return false;
+        if (pursueUntilHidden && currentState == EnemyState.Chase)
+            return perception.HasFreePathTo(targetX, target.transform);
+        return ContainsX(targetX) && (triggeredPursuit
+            ? perception.HasClearLineTo(target.transform)
+            : perception.CanSee(target, facingDirection));
+    }
+
     private void OnNoiseEmitted(GameObject source, Vector2 position, float radius)
     {
-        if (senses == Senses.Sight || target == null || source != target.gameObject
+        if (!playerDetectionEnabled || senses == Senses.Sight || target == null || source != target.gameObject
             || target.IsHidden || target.IsCatchLocked || !CanAct || catcher.HasCaught
             || radius <= 0f || radius < minimumNoiseRadius || !ContainsX(position.x))
             return;
@@ -289,7 +304,8 @@ public sealed class EnemyAI : MonoBehaviour
 
     private void MoveTo(Vector2 position, float speed)
     {
-        float offsetX = Mathf.Clamp(position.x, territory.x, territory.y) - body.position.x;
+        float destinationX = PursuesBeyondTerritory ? position.x : Mathf.Clamp(position.x, territory.x, territory.y);
+        float offsetX = destinationX - body.position.x;
         float velocityX = Mathf.Abs(offsetX) <= arrivalDistance ? 0f : Mathf.Clamp(offsetX / Time.fixedDeltaTime, -speed, speed);
         body.velocity = new Vector2(velocityX, body.velocity.y);
         if (Mathf.Abs(velocityX) > 0.01f)
@@ -301,7 +317,10 @@ public sealed class EnemyAI : MonoBehaviour
 
     private void StopMoving() => body.velocity = new Vector2(0f, body.velocity.y);
 
-    internal bool ContainsX(float x) => x >= territory.x && x <= territory.y;
+    private bool ContainsX(float x) => x >= territory.x && x <= territory.y;
+
+    internal bool HasCapturePath(Transform player) => (PursuesBeyondTerritory || ContainsX(player.position.x))
+        && (pursueUntilHidden ? perception.HasFreePathTo(player.position.x, player) : perception.HasClearLineTo(player));
 
     // 场景装配在激活实例之前调用，确保 Awake 读到各自的路线与感知配置。
     internal void ConfigureEncounter(PlayerHiding player, Transform[] route, int firstPoint,
@@ -320,19 +339,22 @@ public sealed class EnemyAI : MonoBehaviour
         patrolPauseDuration = 0.25f;
     }
 
-    internal void ConfigureCorridorPatrol(float turnaroundPause, float noiseThreshold = 0f)
+    internal void ConfigureCorridorPatrol(float turnaroundPause, float noiseThreshold = 0f, bool chaseUntilHidden = false)
     {
         patrolPauseDuration = turnaroundPause;
         recognitionTime = 0.7f;
         minimumNoiseRadius = noiseThreshold;
-        canPassPlayer = true;
+        pursueUntilHidden = chaseUntilHidden;
+        canPassPlayer = !chaseUntilHidden;
     }
 
     internal void SetHearingSensitivity(float multiplier) => hearingSensitivity = multiplier;
 
+    internal void SetPlayerDetectionEnabled(bool enabled) => playerDetectionEnabled = enabled;
+
     internal void ActivateAndPursue()
     {
-        SetSimulationActive(true);
+        SetPlayerDetectionEnabled(true);
         if (!CanAct || target == null || target.IsHidden || target.IsCatchLocked
             || !ContainsX(target.transform.position.x) || !perception.HasClearLineTo(target.transform))
             return;

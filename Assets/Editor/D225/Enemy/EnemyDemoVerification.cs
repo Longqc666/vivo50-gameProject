@@ -99,7 +99,7 @@ public static class EnemyDemoVerification
     private static void VerifyLevelBindings()
     {
         VerifyLevelLayout("Scene_A_Dorm", 1, 0.375f);
-        VerifyLevelLayout("Scene_B_Corridor", 2, 2.7f, 9.35f, 15.65f, 20.25f, 24.3f);
+        VerifyLevelLayout("Scene_B_Corridor", 2, 2.7f, 9.35f, 15.65f, 22.1f);
         VerifyLevelLayout("Scene_C_Hall", 1, 8f, 13.75f);
         VerifyLevelLayout("Scene_Room_222", 1, 4.2f);
         VerifyLevelLayout("Scene_Room_224", 0);
@@ -192,8 +192,26 @@ public static class EnemyDemoVerification
         VerifyPatrolRoute(rear, 14.85f, 26.1f);
         PlayerHiding player = UnityEngine.Object.FindObjectOfType<PlayerHiding>();
         Check(ghost != null && player != null, "T09 real B ghost and player exist");
-        foreach (var step in VerifyPatrolPass(ghost, player, 9.35f, 13.05f, 13.65f)) yield return step;
-        foreach (var step in VerifyPatrolPass(rear, player, 20.25f, 26.1f, 26.9f)) yield return step;
+        Warp(player.transform, new Vector2(8.25f, -1.04f));
+        yield return WaitFor(() => ghost.State == EnemyAI.EnemyState.Chase, 4, "B front ghost sees the player and starts chasing");
+        Check(!Physics2D.GetIgnoreCollision(ghost.GetComponent<Collider2D>(), player.GetComponent<Collider2D>()),
+            "B front ghost keeps physical contact with the player");
+
+        Warp(player.transform, new Vector2(9.35f, -1.04f));
+        float curtainCheckAt = Time.time + 0.15f;
+        yield return WaitFor(() => Time.time >= curtainCheckAt, 2, "move beyond the curtain");
+        Check(ghost.State == EnemyAI.EnemyState.Chase && !player.IsCatchLocked,
+            "B front ghost continues an existing chase through the curtain");
+
+        var frontLocker = UnityEngine.Object.FindObjectsOfType<HidingSpot>()
+            .Single(spot => spot.name == "Hiding_Locker_Front");
+        var frontInteraction = InteractionContext.For(player.gameObject);
+        Check(frontLocker.Interact(frontInteraction).Succeeded && player.IsHidden, "B player can hide from the front ghost");
+        yield return WaitFor(() => ghost.State == EnemyAI.EnemyState.Investigate, 2,
+            "hiding breaks the front ghost's pursuit");
+        Check(frontLocker.Interact(frontInteraction).Succeeded && !player.IsHidden, "B player can leave the front locker");
+
+        foreach (var step in VerifyPatrolPass(rear, player, 22.1f, 26.1f, 27.2f)) yield return step;
         Warp(player.transform, new Vector2(2.6f, -1.04f));
 
         EnemyCatch catcher = ghost.GetComponent<EnemyCatch>();
@@ -202,7 +220,7 @@ public static class EnemyDemoVerification
         manager.Quest.SetFlag(PuzzleFlag.FuseAcquired);
         Check(manager.RequestPause(true), "T10 real flow can pause");
         ghost.ResetToSpawn();
-        Warp(player.transform, new Vector2(13.25f, -1.04f));
+        Warp(player.transform, new Vector2(4.9f, -1.04f));
         Vector2 frozenPosition = ghost.transform.position;
         double pauseUntil = EditorApplication.timeSinceStartup + 0.35;
         yield return WaitFor(() => EditorApplication.timeSinceStartup >= pauseUntil, 2, "observe paused corridor");
@@ -210,9 +228,10 @@ public static class EnemyDemoVerification
             && Vector2.Distance(ghost.transform.position, frozenPosition) < 0.01f, "T10 pause freezes real ghost and prevents capture");
         Check(manager.RequestPause(false), "T10 real flow can resume");
 
-        yield return WaitFor(() => manager.State == GameStateId.Failed, 6, "real AI contact enters Failed");
-        Check(catcher.HasCaught && player.IsCatchLocked && caughtCount == 1
-            && Mathf.Approximately(Time.timeScale, 0f), "T09 one real catch locks player and freezes game");
+        yield return WaitFor(() => manager.State == GameStateId.Failed, 6, "front ghost contact enters Failed");
+        Check(ghost.State == EnemyAI.EnemyState.Patrol && catcher.HasCaught && player.IsCatchLocked
+            && caughtCount == 1 && Mathf.Approximately(Time.timeScale, 0f),
+            "T09 contact from behind during patrol catches once, locks the player and freezes the game");
         UiRouter router = UnityEngine.Object.FindObjectOfType<UiRouter>(true);
         Check(router != null, "T09 official UiRouter is present");
         var overlay = new SerializedObject(router).FindProperty("failOverlay").objectReferenceValue as GameObject;
@@ -236,7 +255,10 @@ public static class EnemyDemoVerification
         Check(manager.Quest.HasFlag(PuzzleFlag.FuseAcquired) && Mathf.Approximately(Time.timeScale, 1f),
             "T09 retry preserves quest flag and restores game time");
 
-        SceneManager.LoadScene("Scene_Room_Utility");
+        var utilityDoor = GameObject.Find("Door_227").GetComponent<SceneDoor>();
+        Warp(player.transform, new Vector2(utilityDoor.transform.position.x, -1.04f));
+        Check(utilityDoor.Interact(InteractionContext.For(player.gameObject)).Succeeded,
+            "B player can leave the corridor through the real 227 door");
         yield return WaitFor(() => SceneManager.GetActiveScene().name == "Scene_Room_Utility", 10, "enter utility room");
         float subscribedAt = Time.time + 0.2f;
         yield return WaitFor(() => Time.time >= subscribedAt, 3, "room encounter subscribes after entry restore");
@@ -329,12 +351,18 @@ public static class EnemyDemoVerification
         player = UnityEngine.Object.FindObjectOfType<PlayerHiding>();
         Check(Mathf.Abs(player.transform.position.x - 2.2f) < 0.2f, "new game discards the previous door spawn");
         var dormGhost = UnityEngine.Object.FindObjectOfType<EnemyAI>();
-        Check(!dormGhost.CanAct, "the dorm ghost waits for the flashlight in the new run");
+        VerifyPatrolRoute(dormGhost, 7.1f, 8.35f);
+        var dormGhostBody = dormGhost.GetComponent<Rigidbody2D>();
+        Warp(player.transform, new Vector2(5.25f, -1.04f));
+        float prePickupCheckAt = Time.time + 0.65f;
+        yield return WaitFor(() => Time.time >= prePickupCheckAt
+            && Mathf.Abs(dormGhostBody.velocity.x) > 0.1f, 3, "dorm ghost moves before the flashlight pickup");
+        Check(dormGhost.State == EnemyAI.EnemyState.Patrol && !player.IsCatchLocked
+            && Mathf.Abs(dormGhostBody.velocity.x) < 1f, "dorm ghost stays in a slow patrol before pickup");
         var flashlight = GameObject.Find("Item_Flashlight").GetComponent<PickupItem>();
         Warp(player.transform, new Vector2(3.7f, -1.04f));
         Check(flashlight.Interact(InteractionContext.For(player.gameObject)).Succeeded
             && dormGhost.State == EnemyAI.EnemyState.Chase, "picking up the flashlight immediately starts the dorm chase");
-        var dormGhostBody = dormGhost.GetComponent<Rigidbody2D>();
         yield return WaitFor(() => dormGhostBody.velocity.x < -4f, 3, "dorm ghost rushes towards the player");
 
         D225.Level.D225SceneRouter.SnapshotQuestProgress(manager.Quest);
