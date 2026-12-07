@@ -99,7 +99,7 @@ public static class EnemyDemoVerification
     private static void VerifyLevelBindings()
     {
         VerifyLevelLayout("Scene_A_Dorm", 1, 0.375f);
-        VerifyLevelLayout("Scene_B_Corridor", 2, 3.2f, 5.6f, 16.1f, 19.95f, 25.05f);
+        VerifyLevelLayout("Scene_B_Corridor", 2, 2.7f, 9.35f, 15.65f, 20.25f, 24.3f);
         VerifyLevelLayout("Scene_C_Hall", 1, 8f, 13.75f);
         VerifyLevelLayout("Scene_Room_222", 1, 4.2f);
         VerifyLevelLayout("Scene_Room_224", 0);
@@ -179,6 +179,7 @@ public static class EnemyDemoVerification
         GameManager manager = new GameObject("Enemy flow verification").AddComponent<GameManager>();
         var managerSetup = new SerializedObject(manager);
         managerSetup.FindProperty("flowMenuPrefab").objectReferenceValue = menu;
+        managerSetup.FindProperty("persistCheckpoint").boolValue = false;
         managerSetup.ApplyModifiedPropertiesWithoutUndo();
         yield return WaitFor(() => manager.State == GameStateId.Explore && !manager.IsBusy, 5, "official corridor enters Explore");
         Check(manager.CurrentRegion != null && manager.CurrentRegion.Id == "B", "T09 GameManager adopts B region");
@@ -187,12 +188,12 @@ public static class EnemyDemoVerification
         Check(corridorGhosts.Length == 2, "B spawns both corridor ghosts");
         EnemyAI ghost = corridorGhosts.Single(enemy => enemy.name == "Enemy_CorridorFront");
         EnemyAI rear = corridorGhosts.Single(enemy => enemy.name == "Enemy_CorridorRear");
-        VerifyPatrolRoute(ghost, 6.25f, 9.35f);
-        VerifyPatrolRoute(rear, 17.25f, 23.7f);
+        VerifyPatrolRoute(ghost, 3.1f, 13.05f);
+        VerifyPatrolRoute(rear, 14.85f, 26.1f);
         PlayerHiding player = UnityEngine.Object.FindObjectOfType<PlayerHiding>();
         Check(ghost != null && player != null, "T09 real B ghost and player exist");
-        foreach (var step in VerifyPatrolPass(ghost, player, 5.6f, 9.35f, 10.3f)) yield return step;
-        foreach (var step in VerifyPatrolPass(rear, player, 16.1f, 23.7f, 24.6f)) yield return step;
+        foreach (var step in VerifyPatrolPass(ghost, player, 9.35f, 13.05f, 13.65f)) yield return step;
+        foreach (var step in VerifyPatrolPass(rear, player, 20.25f, 26.1f, 26.9f)) yield return step;
         Warp(player.transform, new Vector2(2.6f, -1.04f));
 
         EnemyCatch catcher = ghost.GetComponent<EnemyCatch>();
@@ -201,7 +202,7 @@ public static class EnemyDemoVerification
         manager.Quest.SetFlag(PuzzleFlag.FuseAcquired);
         Check(manager.RequestPause(true), "T10 real flow can pause");
         ghost.ResetToSpawn();
-        Warp(player.transform, new Vector2(9.55f, -1.04f));
+        Warp(player.transform, new Vector2(13.25f, -1.04f));
         Vector2 frozenPosition = ghost.transform.position;
         double pauseUntil = EditorApplication.timeSinceStartup + 0.35;
         yield return WaitFor(() => EditorApplication.timeSinceStartup >= pauseUntil, 2, "observe paused corridor");
@@ -300,18 +301,68 @@ public static class EnemyDemoVerification
         yield return WaitFor(() => SceneManager.GetActiveScene().name == "Scene_B_Corridor"
             && manager.State == GameStateId.Explore && !manager.IsBusy, 20, "side-room retry returns to B");
         Check(manager.Quest.HasFlag(PuzzleFlag.PowerRestored), "side-room retry preserves restored power");
+
+        var stairDoor = GameObject.Find("Puzzle_StairDoor");
+        Check(stairDoor != null, "B stair door exists");
+        manager.Quest.SetFlag(PuzzleFlag.StairDoorUnlocked);
+        player = UnityEngine.Object.FindObjectOfType<PlayerHiding>();
+        Warp(player.transform, new Vector2(27.95f, -1.04f));
+        yield return WaitFor(() => manager.CurrentRegion?.Id == "C"
+            && manager.State == GameStateId.Explore && !manager.IsBusy, 20, "enter C through the real region transition");
+        var hallGhost = UnityEngine.Object.FindObjectOfType<EnemyAI>();
+        VerifyPatrolRoute(hallGhost, 5.75f, 16.4f);
+        Check(manager.Quest.HasFlag(PuzzleFlag.PowerRestored), "the same run carries power into C");
+
+        // 模拟上次走房门后没有被消费的快照与出生点，再从实际主菜单开新局。
+        D225.Level.D225SceneRouter.SnapshotQuestProgress(manager.Quest);
+        D225.Level.D225SceneRouter.Depart("FromCorridor", "Door_225");
+        Check(manager.ReturnToMainMenu(), "return to the main menu");
+        yield return WaitFor(() => manager.State == GameStateId.MainMenu && !manager.IsBusy,
+            15, "new-game menu is ready");
+        var newGameButton = UnityEngine.Object.FindObjectsOfType<UnityEngine.UI.Button>(true)
+            .Single(button => button.name == "BtnNewgame" && button.gameObject.activeInHierarchy);
+        newGameButton.onClick.Invoke();
+        yield return WaitFor(() => manager.CurrentRegion?.Id == "A"
+            && manager.State == GameStateId.Explore && !manager.IsBusy, 20, "new-game button starts A");
+        Check(!manager.Quest.HasFlag(PuzzleFlag.PowerRestored) && !manager.Quest.HasFlag(PuzzleFlag.FuseAcquired)
+            && !manager.Quest.HasFlag(PuzzleFlag.StairDoorUnlocked), "new game discards the previous run's room progress");
+        player = UnityEngine.Object.FindObjectOfType<PlayerHiding>();
+        Check(Mathf.Abs(player.transform.position.x - 2.2f) < 0.2f, "new game discards the previous door spawn");
+        var dormGhost = UnityEngine.Object.FindObjectOfType<EnemyAI>();
+        Check(!dormGhost.CanAct, "the dorm ghost waits for the flashlight in the new run");
+        var flashlight = GameObject.Find("Item_Flashlight").GetComponent<PickupItem>();
+        Warp(player.transform, new Vector2(3.7f, -1.04f));
+        Check(flashlight.Interact(InteractionContext.For(player.gameObject)).Succeeded
+            && dormGhost.State == EnemyAI.EnemyState.Chase, "picking up the flashlight immediately starts the dorm chase");
+        var dormGhostBody = dormGhost.GetComponent<Rigidbody2D>();
+        yield return WaitFor(() => dormGhostBody.velocity.x < -4f, 3, "dorm ghost rushes towards the player");
+
+        D225.Level.D225SceneRouter.SnapshotQuestProgress(manager.Quest);
+        SceneManager.LoadScene("Scene_Room_Utility");
+        yield return WaitFor(() => SceneManager.GetActiveScene().name == "Scene_Room_Utility", 10, "enter 227 in the new run");
+        Check(!manager.Quest.HasFlag(PuzzleFlag.PowerRestored)
+            && !UnityEngine.Object.FindObjectOfType<FuseBoxPuzzle>().IsSolved,
+            "the new run's fuse box is unpowered and ready for a new fuse");
     }
 
     private static IEnumerable<Func<bool>> VerifyPatrolPass(EnemyAI enemy, PlayerHiding player,
         float startX, float turnaroundX, float endX)
     {
         Warp(player.transform, new Vector2(startX, -1.04f));
+        var locker = UnityEngine.Object.FindObjectsOfType<HidingSpot>()
+            .Single(spot => Mathf.Approximately(spot.transform.position.x, startX));
+        var interaction = InteractionContext.For(player.gameObject);
+        Check(locker.Interact(interaction).Succeeded && player.IsHidden,
+            enemy.name + " has a usable locker before the crossing");
         var enemyBody = enemy.GetComponent<Rigidbody2D>();
         yield return WaitFor(() => Mathf.Abs(enemyBody.position.x - turnaroundX) <= 0.15f
             && Mathf.Abs(enemyBody.velocity.x) < 0.05f && enemy.State == EnemyAI.EnemyState.Patrol,
-            15, enemy.name + " pauses while facing away from the player");
-        Check(Physics2D.GetIgnoreCollision(enemy.GetComponent<Collider2D>(), player.GetComponent<Collider2D>()),
-            enemy.name + " does not physically block the player during patrol");
+            20, enemy.name + " pauses while facing away from the player");
+        Check(locker.Interact(interaction).Succeeded && !player.IsHidden,
+            enemy.name + " lets the player leave the locker to start the crossing");
+        yield return WaitFor(() => Physics2D.GetIgnoreCollision(
+            enemy.GetComponent<Collider2D>(), player.GetComponent<Collider2D>()),
+            2, enemy.name + " restores pass-through collision handling after hiding");
 
         float started = Time.time;
         yield return WaitFor(() =>

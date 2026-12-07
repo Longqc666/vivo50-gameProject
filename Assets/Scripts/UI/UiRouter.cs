@@ -244,23 +244,13 @@ namespace D225.UI
             ApplyPause(false);
         }
 
-        /// <summary>
-        /// 主菜单「开始新游戏」：丢掉本地存档，从 A 区入口重新开始。
-        ///
-        /// 为什么要单独一个方法：流程模块的 BeginGame 是「有存档就续玩」，
-        /// 玩家点「开始游戏」却跳回上次的 B 区会被当成 bug，所以新游戏必须先 ClearSave。
-        /// 没有 GameManager 时（编辑器里单独打开 UI 场景调界面）退回旧的 StartGame。
-        ///
-        /// 注意：不要把这个方法接到名为 Start 的按钮上——流程适配器会给 Start 追加
-        /// BeginGame，两个一起调会重复触发。新按钮用名字 BtnNewGame。
-        /// </summary>
+        /// <summary>主菜单「开始新游戏」：由流程总控清除上一局并从 A 区开始。</summary>
         public void NewGame()
         {
             GameManager manager = GameManager.Instance;
             if (manager != null)
             {
-                manager.ClearSave();
-                manager.BeginGame();
+                manager.BeginNewGame();
                 return;
             }
 

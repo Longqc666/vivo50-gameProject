@@ -49,6 +49,7 @@ public sealed class EnemyAI : MonoBehaviour
     private float previousInvestigationDistance;
     private float patrolWaitRemaining;
     private bool simulationActive = true;
+    private bool triggeredPursuit;
     private Senses senses;
     private bool canPassPlayer;
     private float minimumNoiseRadius;
@@ -115,7 +116,10 @@ public sealed class EnemyAI : MonoBehaviour
             Physics2D.IgnoreCollision(bodyCollider, targetCollider);
 
         bool canSee = senses != Senses.Hearing && ContainsX(target.transform.position.x)
-            && perception.CanSee(target, facingDirection);
+            && (triggeredPursuit
+                ? !target.IsHidden && perception.HasClearLineTo(target.transform)
+                : perception.CanSee(target, facingDirection));
+        if (!canSee) triggeredPursuit = false;
         recognitionTimer = canSee ? recognitionTimer + Time.fixedDeltaTime : 0f;
         if (canSee && (currentState == EnemyState.Chase || recognitionTimer >= recognitionTime))
         {
@@ -326,6 +330,19 @@ public sealed class EnemyAI : MonoBehaviour
 
     internal void SetHearingSensitivity(float multiplier) => hearingSensitivity = multiplier;
 
+    internal void ActivateAndPursue()
+    {
+        SetSimulationActive(true);
+        if (!CanAct || target == null || target.IsHidden || target.IsCatchLocked
+            || !ContainsX(target.transform.position.x) || !perception.HasClearLineTo(target.transform))
+            return;
+
+        // 事件已经暴露了玩家，立即追赶；进入柜子或切断视线后恢复普通感知。
+        triggeredPursuit = true;
+        lastSeenPosition = target.transform.position;
+        ChangeState(EnemyState.Chase);
+    }
+
     internal void InvestigateCue(float x)
     {
         if (ContainsX(x)) BeginInvestigation(new Vector2(x, body.position.y));
@@ -343,6 +360,7 @@ public sealed class EnemyAI : MonoBehaviour
         body.position = spawnPosition;
         transform.position = new Vector3(spawnPosition.x, spawnPosition.y, transform.position.z);
         body.velocity = Vector2.zero;
+        triggeredPursuit = false;
         recognitionTimer = 0f;
         searchTimer = 0f;
         noProgressTimer = 0f;

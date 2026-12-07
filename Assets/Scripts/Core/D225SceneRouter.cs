@@ -16,9 +16,7 @@ namespace D225.Level
         /// <summary>玩家刚才离开的那扇门（留给成员6 做过场与返回定位）。</summary>
         public static string LastDoorId = string.Empty;
 
-        // 跨场景任务进度快照。每个场景各有一个 QuestLogProvider（任务进度是场景内的），
-        // 所以从这里离开时把已立起的标记抄一份，进新场景时再灌回去，避免来回走一趟进度就清空。
-        // 成员6 的 GameManager 接管持久化后，这两个方法可以删掉。
+        // 场景门携带一次跳转的任务进度，下一场景的出生点负责接收。
         private static readonly HashSet<PuzzleFlag> CarriedFlags = new HashSet<PuzzleFlag>();
 
         public static void Depart(string spawnId, string doorId)
@@ -42,7 +40,7 @@ namespace D225.Level
             }
         }
 
-        /// <summary>进入场景后调用：把快照里的标记灌回当前场景的任务日志（幂等）。</summary>
+        /// <summary>将本次房门跳转的快照交给目标场景，同一个快照只消费一次。</summary>
         public static void RestoreQuestProgress(IQuestLog log)
         {
             if (log == null || CarriedFlags.Count == 0)
@@ -50,10 +48,19 @@ namespace D225.Level
                 return;
             }
 
-            foreach (PuzzleFlag flag in CarriedFlags)
+            var flags = new List<PuzzleFlag>(CarriedFlags);
+            CarriedFlags.Clear();
+            foreach (PuzzleFlag flag in flags)
             {
                 log.SetFlag(flag);
             }
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        internal static void ResetSession()
+        {
+            Clear();
+            CarriedFlags.Clear();
         }
 
         public static void Clear()

@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using D225.Interact;
+using D225.Level;
 using D225.Quest;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -172,16 +173,19 @@ namespace D225.Core
 
         // ================================================================== 对外流程 API
 
-        /// <summary>主菜单「开始游戏」：有新存档就从存档检查点继续，否则从第一区入口开始。</summary>
-        public bool BeginGame()
+        /// <summary>从存档继续，或在没有可用存档时从第一区开始。</summary>
+        public bool BeginGame() => BeginGame(newGame: false);
+
+        /// <summary>明确重开一局，清除旧存档并从第一区开始。</summary>
+        public bool BeginNewGame() => BeginGame(newGame: true);
+
+        private bool BeginGame(bool newGame)
         {
             if (machine.Current == GameStateId.Explore || IsBusy)
             {
                 Log("BeginGame 被忽略：已经在游戏中或正在加载。", true);
                 return false;
             }
-
-            ResetSession();
 
             RegionInfo first = RegionCatalog.Get(RegionCatalog.FirstRegionId);
             if (first == null)
@@ -190,10 +194,16 @@ namespace D225.Core
                 return false;
             }
 
+            ResetSession();
+            if (newGame && persistCheckpoint)
+            {
+                ClearSave();
+            }
+
             RegionInfo target = first;
             string spawnId = first.EntrySpawnId;
 
-            if (TryApplySave(out RegionInfo savedRegion, out string savedSpawn))
+            if (!newGame && resumeFromSave && TryApplySave(out RegionInfo savedRegion, out string savedSpawn))
             {
                 target = savedRegion;
                 spawnId = savedSpawn;
@@ -631,9 +641,6 @@ namespace D225.Core
         {
             busy = true;
             Time.timeScale = 0f;
-
-            // 回主菜单等于重开一局：跨场景抄下的标记不能再带到下一局
-            carriedFlags.Clear();
 
             if (view != null)
             {
@@ -1165,10 +1172,12 @@ namespace D225.Core
         private void ResetSession()
         {
             checkpoints.Clear();
+            carriedFlags.Clear();
+            D225SceneRouter.ResetSession();
             sceneCheckpoints.Clear();
             lastBlockedExitReason = null;
 
-            // 新一局/重试/回主菜单都不该再带着上次读档的坐标
+            // 回主菜单或开始下一局时清除上次读档的位置。
             hasPendingPosition = false;
 
             if (quest != null && quest.Clear() > 0)

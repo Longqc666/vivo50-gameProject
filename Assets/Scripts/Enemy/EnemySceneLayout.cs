@@ -61,23 +61,24 @@ public sealed class EnemySceneLayout : MonoBehaviour
         {
             case "Scene_A_Dorm":
                 encounter = Place(player, "Enemy_Dorm", 7.6f, 0, -1, EnemyAI.Senses.Sight,
-                    0.9f, 1.7f, 2.8f, new Vector2(4.8f, 8.2f), false, new[] { 5f, 7.6f },
+                    0.9f, 4.35f, 2.8f, new Vector2(1.05f, 8.65f), false, new[] { 5f, 7.6f },
                     new Vector2(0.74f, 0.7f), new Color(0.78f, 0.88f, 1f));
                 break;
             case "Scene_B_Corridor":
-                Place(player, "Enemy_CorridorFront", 8.15f, 1, 1, EnemyAI.Senses.Sight,
-                    2.35f, 3.8f, 2.8f, new Vector2(5.9f, 9.95f), true, new[] { 6.25f, 9.35f },
+                Place(player, "Enemy_CorridorFront", 5.2f, 1, 1, EnemyAI.Senses.Sight,
+                    2.35f, 3.8f, 2.8f, new Vector2(2.15f, 13.5f), true, new[] { 3.1f, 13.05f },
                     new Vector2(0.87f, 1.07f), new Color(0.88f, 0.94f, 1f))
                     .ConfigureCorridorPatrol(2.6f);
                 Place(player, "Enemy_CorridorRear", 20.8f, 1, 1, EnemyAI.Senses.SightAndHearing,
-                    2.15f, 3.7f, 2.7f, new Vector2(16.7f, 24.35f), true, new[] { 17.25f, 23.7f },
+                    2.85f, 4.45f, 2.7f, new Vector2(14.2f, 26.75f), true, new[] { 14.85f, 26.1f },
                     new Vector2(1.13f, 0.96f), new Color(0.81f, 0.89f, 0.74f))
                     .ConfigureCorridorPatrol(3f, noiseThreshold: 3f);
                 break;
             case "Scene_C_Hall":
-                encounter = Place(player, "Enemy_Hall", 14.5f, 2, 1, EnemyAI.Senses.SightAndHearing,
-                    2f, 4.3f, 4.5f, new Vector2(9.5f, 16.7f), true, new[] { 10.5f, 13f, 16f },
+                encounter = Place(player, "Enemy_Hall", 12.75f, 1, 1, EnemyAI.Senses.SightAndHearing,
+                    2f, 4.3f, 4.5f, new Vector2(5.1f, 17f), true, new[] { 5.75f, 16.4f },
                     new Vector2(1.08f, 1.18f), new Color(0.89f, 0.78f, 0.83f));
+                encounter.ConfigureCorridorPatrol(2.2f);
                 break;
             case "Scene_Room_Utility":
                 encounter = Place(player, "Enemy_CorridorFront", UtilityDoorX, 0, 1, EnemyAI.Senses.Sight,
@@ -177,7 +178,7 @@ public sealed class EnemySceneLayout : MonoBehaviour
         switch (gameObject.scene.name)
         {
             case "Scene_A_Dorm" when flag == PuzzleFlag.FlashlightAcquired:
-                encounter.SetSimulationActive(true);
+                encounter.ActivateAndPursue();
                 break;
             case "Scene_Room_Utility" when flag == PuzzleFlag.PowerRestored && !encounterStarted:
                 encounterStarted = true;
