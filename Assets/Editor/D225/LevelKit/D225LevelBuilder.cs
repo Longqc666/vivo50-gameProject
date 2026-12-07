@@ -35,6 +35,9 @@ namespace D225.Level.EditorTools
         const string WhiteSquarePath = "Assets/Art/Placeholder/D225_WhiteSquare.png";
         const string UICanvasPath = "Assets/Prefabs/UI/D225_Canvas.prefab";
 
+        /// <summary>场景提示文字用的中文字体（Dynamic 模式，缺字会自动补）。</summary>
+        const string HintFontPath = "Assets/Fonts/NotoSansCJKsc-Regular SDF.asset";
+
         /// <summary>正式关卡与房间场景（补 UI 用，顺序与生成顺序一致）。</summary>
         static readonly string[] LevelSceneNames =
         {
@@ -508,6 +511,50 @@ namespace D225.Level.EditorTools
             var bc = go.AddComponent<BoxCollider2D>();
             bc.isTrigger = true;
             bc.size = new Vector2(e.W <= 0 ? 1.6f : e.W, e.H <= 0 ? 2.4f : e.H);
+
+            // 提示文案在数据的 ExtraValue 里（ExtraKey 固定是 "Text"）。
+            // 原先这里只建了触发区、没建任何文字，所以「靠近物品后按 E 调查或拾取」
+            // 这类说明在整个场景里都看不到 —— 数据写了，生成时被丢掉了。
+            if (!string.IsNullOrEmpty(e.ExtraValue))
+            {
+                var textGo = new GameObject("Hint_Text");
+                textGo.transform.SetParent(go.transform, false);
+
+                var tmp = textGo.AddComponent<TMPro.TextMeshPro>();
+                // 加组件后再定位：TMP 会把 Transform 换成 RectTransform，先设位置容易被重置
+                textGo.transform.localPosition = new Vector3(0f, 0.85f, 0f);
+
+                tmp.text = e.ExtraValue;
+                // 世界空间字号：屏幕高 10 世界单位（正交 size 5），0.45 约等于 40px@1080p
+                tmp.fontSize = 0.45f;
+                tmp.alignment = TMPro.TextAlignmentOptions.Center;
+                tmp.color = new Color(0.88f, 0.92f, 0.96f, 0f); // 初始透明，走进触发区才淡入
+                tmp.rectTransform.sizeDelta = new Vector2(6f, 1.2f);
+
+                var font = AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(HintFontPath);
+                if (font != null)
+                {
+                    tmp.font = font;
+                    if (font.material != null)
+                    {
+                        tmp.fontSharedMaterial = font.material;
+                    }
+                }
+                else
+                {
+                    Debug.LogWarning($"[D225] 缺少提示字体 {HintFontPath}，{e.Name} 的文字会显示成方块。");
+                }
+
+                var mr = textGo.GetComponent<MeshRenderer>();
+                if (mr != null)
+                {
+                    mr.sortingOrder = 20;
+                }
+
+                var trigger = go.AddComponent<D225.UI.HintTrigger>();
+                trigger.Configure(tmp);
+            }
+
             return go;
         }
 
