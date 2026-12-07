@@ -66,6 +66,11 @@ namespace D225.UI
             if (inventory == null) inventory = FindObjectOfType<Inventory>();
             if (tracker == null) tracker = FindObjectOfType<PuzzleObjectiveTracker>();
 
+            if (interactor == null)
+            {
+                Debug.LogWarning("[D225Hud] 场景里没有 PlayerInteractor：靠近物品不会出 [E] 提示。", this);
+            }
+
             if (inventory == null)
             {
                 Debug.LogWarning("[D225Hud] 场景里没有 Player 标签的背包：拾取时不会弹「获得：xxx」。", this);

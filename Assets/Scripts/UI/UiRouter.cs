@@ -64,12 +64,23 @@ namespace D225.UI
 
         private void Awake()
         {
-            // 生成器已显式标记过的，直接在这里退场，连一帧都不显示
-            if (standaloneOnly && GameManager.Instance != null)
+            // 生成器已显式标记过的，在这里退场，连一帧都不显示。
+            // 但必须排除「流程不接管」的房间场景：邻室与设备间不在区域表里，
+            // GameManager 不会给它们建界面，场景自带这份就是唯一的 HUD。
+            // 早先这里只判断 standaloneOnly + GameManager 是否存在，
+            // 结果进设备间时把这份也销毁了，画面上一个 UI 都没有（没耐力条、没 [E] 提示、拾取也没反馈）。
+            if (!standaloneOnly || GameManager.Instance == null)
             {
-                gameObject.SetActive(false);
-                Destroy(gameObject);
+                return;
             }
+
+            if (RegionCatalog.GetBySceneName(SceneManager.GetActiveScene().name) == null)
+            {
+                return; // 房间场景：保留这份界面
+            }
+
+            gameObject.SetActive(false);
+            Destroy(gameObject);
         }
 
         private void Start()

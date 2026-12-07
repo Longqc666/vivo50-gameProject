@@ -42,6 +42,8 @@ namespace D225.Flow.EditorTools
         const string BootScenePath = "Assets/Scenes/Scene_Boot.unity";
         const string BuildDir = "Build/Windows";
         const string TmpFontPath = "Assets/Fonts/NotoSansCJKsc-Regular SDF.asset";
+        /// <summary>结算页背景图（美术交的 AI 资产，导入类型须为 Sprite）。</summary>
+        const string EndingBgPath = "Assets/Art/UI/D225_UI_Ending_BG.png";
 
         // ------------------------------------------------------------------ 菜单
 
@@ -305,6 +307,8 @@ namespace D225.Flow.EditorTools
             GameObject existing = canvas.Find(pageName)?.gameObject;
             if (existing != null)
             {
+                // 页面已存在时也校正一次背景：早先版本是纯色遮罩，美术换图后重跑本菜单即可刷新
+                ApplyEndingBackground(existing.transform);
                 return existing;
             }
 
@@ -321,12 +325,12 @@ namespace D225.Flow.EditorTools
             background.transform.SetParent(page.transform, false);
             Stretch(background.GetComponent<RectTransform>());
             var bgImage = background.GetComponent<Image>();
-            bgImage.color = new Color(0.03f, 0.035f, 0.05f, 0.96f);
+            ApplyEndingBackgroundSprite(bgImage);
 
             TMP_FontAsset font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(TmpFontPath);
 
-            CreateLabel(page.transform, "Title", "撤离成功", font, 72f, new Vector2(0f, 60f));
-            CreateLabel(page.transform, "Body", "225 全员撤出宿舍楼。", font, 40f, new Vector2(0f, -30f));
+            CreateLabel(page.transform, "Title", "逃离成功", font, 72f, new Vector2(0f, 60f));
+            CreateLabel(page.transform, "Body", "你走出了这栋楼。天快亮了。", font, 40f, new Vector2(0f, -30f));
 
             var buttonGo = new GameObject("BackToMenu", typeof(RectTransform), typeof(Image), typeof(Button));
             buttonGo.transform.SetParent(page.transform, false);
@@ -349,6 +353,53 @@ namespace D225.Flow.EditorTools
 
             page.SetActive(false);
             return page;
+        }
+
+        /// <summary>给结算页的 Background 铺上美术背景图；找不到节点或图就保持原样。</summary>
+        static void ApplyEndingBackground(Transform page)
+        {
+            if (page == null)
+            {
+                return;
+            }
+
+            Transform bg = page.Find("Background");
+            if (bg == null)
+            {
+                return;
+            }
+
+            Image image = bg.GetComponent<Image>();
+            if (image != null)
+            {
+                ApplyEndingBackgroundSprite(image);
+            }
+        }
+
+        /// <summary>
+        /// 结算页背景：优先铺 D225_UI_Ending_BG.png（美术 AI 资产）。
+        /// 缺图时退回原来的深色遮罩，保证文字仍可读，不至于变成一片花。
+        /// </summary>
+        static void ApplyEndingBackgroundSprite(Image image)
+        {
+            if (image == null)
+            {
+                return;
+            }
+
+            Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(EndingBgPath);
+            if (sprite != null)
+            {
+                image.sprite = sprite;
+                image.type = Image.Type.Simple;
+                image.color = Color.white;
+            }
+            else
+            {
+                Debug.LogWarning($"[D225] 缺少结算背景图 {EndingBgPath}，结算页退回深色遮罩。");
+                image.sprite = null;
+                image.color = new Color(0.03f, 0.035f, 0.05f, 0.96f);
+            }
         }
 
         static void CreateLabel(Transform parent, string name, string text, TMP_FontAsset font,
