@@ -38,6 +38,14 @@ namespace D225.Level.EditorTools
         /// <summary>场景提示文字用的中文字体（Dynamic 模式，缺字会自动补）。</summary>
         const string HintFontPath = "Assets/Fonts/NotoSansCJKsc-Regular SDF.asset";
 
+        /// <summary>
+        /// 是否在场景里生成提示文字（Hint_Text）。
+        /// 目前关闭：世界空间 TMP 在 2D 场景里容易折行挤成一小团白字，看起来像画面脏点，
+        /// 需求方要求去掉，所以只保留不可见的触发区。改回 true 并重跑生成器即可恢复文案。
+        /// 用 static 而非 const，避免编译器把下面的分支判成不可达代码。
+        /// </summary>
+        static bool ShowHintText = false;
+
         /// <summary>正式关卡与房间场景（补 UI 用，顺序与生成顺序一致）。</summary>
         static readonly string[] LevelSceneNames =
         {
@@ -513,9 +521,9 @@ namespace D225.Level.EditorTools
             bc.size = new Vector2(e.W <= 0 ? 1.6f : e.W, e.H <= 0 ? 2.4f : e.H);
 
             // 提示文案在数据的 ExtraValue 里（ExtraKey 固定是 "Text"）。
-            // 原先这里只建了触发区、没建任何文字，所以「靠近物品后按 E 调查或拾取」
-            // 这类说明在整个场景里都看不到 —— 数据写了，生成时被丢掉了。
-            if (!string.IsNullOrEmpty(e.ExtraValue))
+            // ShowHintText 关闭时只保留触发区：世界空间 TMP 在这套 2D 场景里排版容易折行挤成
+            // 一小团白字，看起来更像画面脏点，所以按需求默认不生成文字。
+            if (ShowHintText && !string.IsNullOrEmpty(e.ExtraValue))
             {
                 var textGo = new GameObject("Hint_Text");
                 textGo.transform.SetParent(go.transform, false);
