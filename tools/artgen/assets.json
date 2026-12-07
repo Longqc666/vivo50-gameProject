@@ -438,6 +438,20 @@
     },
 
     {
+      "id": "ui_jumpscare",
+      "category": "ui",
+      "enabled": true,
+      "profile": "landscape",
+      "fit": "cover",
+      "size": [1920, 1080],
+      "transparent": false,
+      "style_override": "Full-frame horror jump-scare illustration in the same ink line art and cross-hatching style, no UI frame, no border, no text, no letterboxing",
+      "output": "Assets/Art/UI/D225_UI_JumpScare.png",
+      "prompt": "First-person jump scare frame, the instant she reaches the player: the creature's face has lunged right into the camera and fills the whole frame, so close that the top of her head is cut off by the frame edge. Pale grey-green skin with fine cracks and dirt, long wet black hair hanging across her face in separate strands, one huge bloodshot eye staring straight into the lens through the hair, the other eye hidden behind hair, mouth open far too wide showing dark gums and small uneven teeth, the tip of her nose almost touching the viewer, chin and jaw at the bottom of the frame. Lit harshly from below by a cold blue-white light, everything else swallowed in pure black, heavy shadow around the edges. Drawn as ink line art with dense cross-hatching and screentone, very high contrast, grainy, unsettling, no gore",
+      "negative": "no text, no blood spray, no horns, no extra eyes, no full body, no room background, no symmetrical face, no beauty retouch, no bright colours",
+      "notes": "被抓瞬间的贴脸惊吓画面（全屏演出，非 UI 底板）"
+    },
+    {
       "id": "ui_mainmenu_bg",
       "category": "ui",
       "enabled": true,

@@ -4,10 +4,10 @@
 > 课程要求「AI 生成素材需说明使用方式和人工复核」（策划案 §13），本表用于登记。
 > 复核人一栏仍需成员5 / 美术负责人人工填写，并核对画面内容与提示词一致。
 
-- 最近更新：2026-12-07 23:39:15
+- 最近更新：2026-12-07 23:57:48
 - 生成模型：`gpt-image-2.5`
 - 接口地址：`https://task.65536.space`
-- 资产条数：37
+- 资产条数：38
 
 ## 1. 汇总
 
@@ -50,6 +50,7 @@
 | 35 | `bg_stairs` | `Assets/Art/Level/D225_BG_Stairs_AI.png` | scene | 1920×1080 | 2026-12-02 23:50:00 | `0f8a58c668d8` |
 | 36 | `bg_stairs_up` | `Assets/Art/Level/D225_BG_StairsUp_AI.png` | scene | 1920×1080 | 2026-12-07 23:35:52 | `0fc38a7e9572` |
 | 37 | `prop_locker` | `Assets/Art/Props/D225_Prop_Locker.png` | icon | 1024×1536 | 2026-12-07 23:39:15 | `f2f1a94eb73d` |
+| 38 | `ui_jumpscare` | `Assets/Art/UI/D225_UI_JumpScare.png` | ui | 1920×1080 | 2026-12-07 23:57:48 | `7b7bc8d78c72` |
 
 ## 2. 提示词全文
 
@@ -604,6 +605,21 @@
 
 ```text
 2D hand-drawn animation background art for a Chinese university dormitory horror game, set in a late-2000s campus building at night. Comic ink line art with clean thin dark outlines, flat cel-shaded colour fills, cross-hatching and screentone shading, muted desaturated palette limited to off-white, pale gray-green and dusty beige, strong graphic shadow shapes, quiet oppressive atmosphere, clean uncluttered composition, graphic novel illustration quality, no photorealistic rendering. Game prop sprite drawn as clean ink line art with flat colour, one single tall locker standing upright, whole body visible from top to base, centred, crisp edges, a soft drop shadow on the floor beneath it, no background scenery, no text. A tall old steel dormitory locker with two doors, grey-green paint chipped and rusting along the edges, louvered ventilation slots near the top of each door, a small recessed handle on each door and a bare lock hasp in the middle with no padlock on it, the locker is unlocked, a slight dent on one door, standing upright with both doors closed, three-quarter front view so both doors read clearly, side-scrolling game prop. Avoid: no text, no letters, no watermark, no logo, no signature, no gore, no blood, no chibi, no oversaturated colours, no photorealistic 3D render, no glossy CGI lighting, no lens flare, no bokeh, no daytime sunlight, no padlock, no chain, no lock hanging on the door, no open door, no person, no text, no label, no number plate, no bright colour.
+```
+
+- 人工复核：待填（复核人：____；是否可用于当前场景：是/否；修改说明：____）
+
+### `ui_jumpscare`
+
+- 文件：`Assets/Art/UI/D225_UI_JumpScare.png`
+- 请求尺寸：1536x1024 → 输出：1920×1080
+- 模型：`gpt-image-2.5`
+- 生成时间：2026-12-07 23:57:48
+- 用途：被抓瞬间的贴脸惊吓画面（全屏演出，非 UI 底板）
+- 提示词：
+
+```text
+2D hand-drawn animation background art for a Chinese university dormitory horror game, set in a late-2000s campus building at night. Comic ink line art with clean thin dark outlines, flat cel-shaded colour fills, cross-hatching and screentone shading, muted desaturated palette limited to off-white, pale gray-green and dusty beige, strong graphic shadow shapes, quiet oppressive atmosphere, clean uncluttered composition, graphic novel illustration quality, no photorealistic rendering. Full-frame horror jump-scare illustration in the same ink line art and cross-hatching style, no UI frame, no border, no text, no letterboxing. First-person jump scare frame, the instant she reaches the player: the creature's face has lunged right into the camera and fills the whole frame, so close that the top of her head is cut off by the frame edge. Pale grey-green skin with fine cracks and dirt, long wet black hair hanging across her face in separate strands, one huge bloodshot eye staring straight into the lens through the hair, the other eye hidden behind hair, mouth open far too wide showing dark gums and small uneven teeth, the tip of her nose almost touching the viewer, chin and jaw at the bottom of the frame. Lit harshly from below by a cold blue-white light, everything else swallowed in pure black, heavy shadow around the edges. Drawn as ink line art with dense cross-hatching and screentone, very high contrast, grainy, unsettling, no gore. Avoid: no text, no letters, no watermark, no logo, no signature, no gore, no blood, no chibi, no oversaturated colours, no photorealistic 3D render, no glossy CGI lighting, no lens flare, no bokeh, no daytime sunlight, no text, no blood spray, no horns, no extra eyes, no full body, no room background, no symmetrical face, no beauty retouch, no bright colours.
 ```
 
 - 人工复核：待填（复核人：____；是否可用于当前场景：是/否；修改说明：____）
