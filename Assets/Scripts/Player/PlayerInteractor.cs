@@ -8,6 +8,9 @@ public class PlayerInteractor : MonoBehaviour
     [Header("交互设置")]
     [SerializeField] private float interactRadius = 1.2f;
 
+    [Tooltip("没有碰撞盒时，交互判定点从脚底往上抬的高度。有碰撞盒时直接用碰撞盒中心。")]
+    [SerializeField] private float chestOffset = 0.85f;
+
     [Header("运行时观察")]
     [SerializeField] private string currentPrompt;
     [SerializeField] private string lastFeedback;
@@ -15,14 +18,26 @@ public class PlayerInteractor : MonoBehaviour
     private PlayerController controller;
     private InteractionContext context;
     private MonoBehaviour[] candidates;
+    private Collider2D bodyCollider;
 
     public string CurrentPrompt => currentPrompt;
     public string LastFeedback => lastFeedback;
     public int FeedbackVersion { get; private set; }
 
+    /// <summary>
+    /// 交互判定点：角色胸口，不是脚底。
+    /// 主角帧的 pivot 在脚底、根节点贴地，如果直接拿 transform.position 量距离，
+    /// 站在门/桌边也会差出小半人高，按 E 就没反应。
+    /// </summary>
+    private Vector2 InteractionOrigin =>
+        bodyCollider != null
+            ? (Vector2)bodyCollider.bounds.center
+            : (Vector2)transform.position + Vector2.up * chestOffset;
+
     private void Start()
     {
         controller = GetComponent<PlayerController>();
+        bodyCollider = GetComponent<Collider2D>();
         RefreshInteractionContext();
         RefreshTargets();
     }
@@ -78,6 +93,7 @@ public class PlayerInteractor : MonoBehaviour
     {
         IInteractable nearest = null;
         float nearestDistance = interactRadius;
+        Vector2 origin = InteractionOrigin;
 
         foreach (MonoBehaviour candidate in candidates)
         {
@@ -92,7 +108,7 @@ public class PlayerInteractor : MonoBehaviour
                 continue;
 
             float distance = Vector2.Distance(
-                transform.position,
+                origin,
                 interactable.Anchor.position
             );
 
@@ -109,6 +125,6 @@ public class PlayerInteractor : MonoBehaviour
     private void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.yellow;
-        Gizmos.DrawWireSphere(transform.position, interactRadius);
+        Gizmos.DrawWireSphere(InteractionOrigin, interactRadius);
     }
 }
