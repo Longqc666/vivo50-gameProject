@@ -255,6 +255,13 @@ namespace D225.Level.EditorTools
             // ---- UI 接线（HUD 与教学提示同样要在实例上拖引用）
             WireUI(root.transform, playerGo);
 
+            // ---- 灯光（成员5 的全局光 + 灯光导演）
+            // 场景是「重建」出来的：手摆在场景里的灯会被下一次生成覆盖掉，
+            // 所以建灯必须挂进生成流程，否则每重建一次夜间氛围就全没了。
+            // 该方法不弹窗、不存盘，由下面统一的 SaveScene 落盘。
+            D225.UI.EditorTools.D225LightingBuilder.ApplyToScene();
+            Bump("全局光");
+
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, spec.ScenePath);
 
