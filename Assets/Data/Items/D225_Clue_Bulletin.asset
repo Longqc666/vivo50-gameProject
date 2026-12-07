@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: clue.bulletin
   displayName: "\u8D70\u5ECA\u516C\u544A\u680F"
   description: "\u516C\u544A\uFF1A\u697C\u68AF\u95E8\u7981\u5DF2\u6539\u4E3A\u5907\u7528\u94A5\u5319\u7BA1\u7406\uFF0C\u94A5\u5319\u653E\u5728\u4E00\u697C\u503C\u73ED\u53F0\u62BD\u5C49\u3002"
-  icon: {fileID: 21300000, guid: 3f2227fd5b90a9146874b5eccacde512, type: 3}
+  icon: {fileID: 21300000, guid: 27d4a21a3a2a6054897eeb01f457fbeb, type: 3}
   category: 3
   stackable: 0
   pickupFlag: 0
