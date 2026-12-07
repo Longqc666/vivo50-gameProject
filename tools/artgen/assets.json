@@ -34,7 +34,20 @@
       "output": "Assets/Art/Level/D225_BG_Stairs_AI.png",
       "prompt": "Flat orthographic side elevation of a stairwell on an upper floor of an old university dormitory at night, camera looking straight at one flat wall parallel to the picture plane. A continuous tiled corridor floor runs along the whole bottom sixth of the frame from the left edge to the right edge, drawn level and wide enough for a person to walk along. Standing on that floor, in the middle of the wall, there is one large rectangular opening like a doorway cut into the wall, its bottom edge resting on the floor line, and through that opening a stairwell going DOWN is visible: a short flat landing inside the opening at the same level as the corridor floor, then a straight flight of pale polished stone steps descending toward the right into darkness, the treads seen slightly from above as they step down, a slim dark metal handrail following the descent, the lower part of the stairwell swallowed by deep black shadow. The inside near the opening is lit, the inside further down grows darker. Outside the opening the wall is cracked and grimy with a grey-green lower band, a dim emergency light on the upper left, a small grimy window on the upper right, cobwebs in the upper corner. No people, no text. Everything outside the opening stays flat and frontal, only the floor strip has slight depth. The floor surface line sits at about 84 percent of the image height, measured from the top",
       "negative": "no stairs going up, no upward staircase, no stairs rising to a landing, no deep perspective hallway, no camera looking up a staircase, no outside view of the building, no wall reaching the bottom edge, no floor filling the whole frame",
-      "notes": "楼梯间背景（C 区过渡）"
+      "notes": "楼梯间背景（二楼，洞口内为下行楼梯）"
+    },
+    {
+      "id": "bg_stairs_up",
+      "category": "scene",
+      "enabled": true,
+      "profile": "landscape",
+      "fit": "cover",
+      "size": [1920, 1080],
+      "transparent": false,
+      "output": "Assets/Art/Level/D225_BG_StairsUp_AI.png",
+      "prompt": "Flat orthographic side elevation of a stairwell on a ground floor of an old university dormitory at night, camera looking straight at one flat wall parallel to the picture plane. A continuous tiled corridor floor runs along the whole bottom sixth of the frame from the left edge to the right edge, drawn level and wide enough for a person to walk along. Standing on that floor, slightly left of centre, there is one large rectangular opening like a doorway cut into the wall, its bottom edge resting on the floor line, and through that opening a stairwell going UP is visible: a short flat landing at the bottom of the opening, then a straight flight of pale polished stone steps climbing toward the right and up into the dark, the treads seen slightly from below as they rise, a slim dark metal handrail following the climb, the upper part of the stairwell fading into shadow. The inside near the bottom is lit, the inside higher up grows darker. Outside the opening the wall is cracked and grimy with a grey-green lower band, a dim emergency light on the upper left, a small grimy window on the upper right, cobwebs in the upper corner. No people, no text. Everything outside the opening stays flat and frontal, only the floor strip has slight depth. The floor surface line sits at about 84 percent of the image height, measured from the top",
+      "negative": "no stairs going down, no descending staircase, no deep perspective hallway, no camera looking down a staircase, no outside view of the building, no wall reaching the bottom edge, no floor filling the whole frame",
+      "notes": "一楼楼梯间背景（洞口内为上行楼梯，与二楼的下行楼梯对应）"
     },
     {
       "id": "bg_lobby",
@@ -158,6 +171,20 @@
       "output": "Assets/Art/Items/D225_Icon_Clue_ShiftLog.png",
       "prompt": "Game inventory clue icon of a battered duty roster clipboard with a stack of blank ruled paper, a metal clip and a pen tucked in the corner, isolated on a plain empty background, cool rim light, centered",
       "notes": "线索：值班表图标"
+    },
+    {
+      "id": "prop_locker",
+      "category": "icon",
+      "enabled": true,
+      "profile": "portrait",
+      "fit": "none",
+      "size": [1024, 1536],
+      "transparent": true,
+      "style_override": "Game prop sprite drawn as clean ink line art with flat colour, one single tall locker standing upright, whole body visible from top to base, centred, crisp edges, a soft drop shadow on the floor beneath it, no background scenery, no text",
+      "output": "Assets/Art/Props/D225_Prop_Locker.png",
+      "prompt": "A tall old steel dormitory locker with two doors, grey-green paint chipped and rusting along the edges, louvered ventilation slots near the top of each door, a small recessed handle on each door and a bare lock hasp in the middle with no padlock on it, the locker is unlocked, a slight dent on one door, standing upright with both doors closed, three-quarter front view so both doors read clearly, side-scrolling game prop",
+      "negative": "no padlock, no chain, no lock hanging on the door, no open door, no person, no text, no label, no number plate, no bright colour",
+      "notes": "走廊躲藏点：老式铁皮储物柜（可交互 Sprite，透明底）"
     },
 
     {

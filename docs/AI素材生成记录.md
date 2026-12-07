@@ -4,10 +4,10 @@
 > 课程要求「AI 生成素材需说明使用方式和人工复核」（策划案 §13），本表用于登记。
 > 复核人一栏仍需成员5 / 美术负责人人工填写，并核对画面内容与提示词一致。
 
-- 最近更新：2026-12-02 23:50:00
+- 最近更新：2026-12-07 23:39:15
 - 生成模型：`gpt-image-2.5`
 - 接口地址：`https://task.65536.space`
-- 资产条数：35
+- 资产条数：37
 
 ## 1. 汇总
 
@@ -48,6 +48,8 @@
 | 33 | `bg_utility` | `Assets/Art/Level/D225_BG_Utility_AI.png` | scene | 1920×1080 | 2026-12-02 23:42:49 | `ce3ac4f19d58` |
 | 34 | `bg_ground_hall` | `Assets/Art/Level/D225_BG_GroundHall_AI.png` | scene | 1920×1080 | 2026-12-02 23:46:29 | `bcf94d055fa4` |
 | 35 | `bg_stairs` | `Assets/Art/Level/D225_BG_Stairs_AI.png` | scene | 1920×1080 | 2026-12-02 23:50:00 | `0f8a58c668d8` |
+| 36 | `bg_stairs_up` | `Assets/Art/Level/D225_BG_StairsUp_AI.png` | scene | 1920×1080 | 2026-12-07 23:35:52 | `0fc38a7e9572` |
+| 37 | `prop_locker` | `Assets/Art/Props/D225_Prop_Locker.png` | icon | 1024×1536 | 2026-12-07 23:39:15 | `f2f1a94eb73d` |
 
 ## 2. 提示词全文
 
@@ -572,6 +574,36 @@
 
 ```text
 2D hand-drawn animation background art for a Chinese university dormitory horror game, set in a late-2000s campus building at night. Comic ink line art with clean thin dark outlines, flat cel-shaded colour fills, cross-hatching and screentone shading, muted desaturated palette limited to off-white, pale gray-green and dusty beige, strong graphic shadow shapes, quiet oppressive atmosphere, clean uncluttered composition, graphic novel illustration quality, no photorealistic rendering. Flat orthographic side elevation as a 2D side-scrolling stage background, camera at eye level looking straight at the wall, no perspective convergence, no vanishing point, everything arranged left to right across the frame, a horizontal walkable floor strip along the bottom edge for the character to stand on, nothing important cropped at the frame edges. Flat orthographic side elevation of a stairwell on an upper floor of an old university dormitory at night, camera looking straight at one flat wall parallel to the picture plane. A continuous tiled corridor floor runs along the whole bottom sixth of the frame from the left edge to the right edge, drawn level and wide enough for a person to walk along. Standing on that floor, in the middle of the wall, there is one large rectangular opening like a doorway cut into the wall, its bottom edge resting on the floor line, and through that opening a stairwell going DOWN is visible: a short flat landing inside the opening at the same level as the corridor floor, then a straight flight of pale polished stone steps descending toward the right into darkness, the treads seen slightly from above as they step down, a slim dark metal handrail following the descent, the lower part of the stairwell swallowed by deep black shadow. The inside near the opening is lit, the inside further down grows darker. Outside the opening the wall is cracked and grimy with a grey-green lower band, a dim emergency light on the upper left, a small grimy window on the upper right, cobwebs in the upper corner. No people, no text. Everything outside the opening stays flat and frontal, only the floor strip has slight depth. The floor surface line sits at about 84 percent of the image height, measured from the top. Avoid: no text, no letters, no watermark, no logo, no signature, no gore, no blood, no chibi, no oversaturated colours, no photorealistic 3D render, no glossy CGI lighting, no lens flare, no bokeh, no daytime sunlight, no stairs going up, no upward staircase, no stairs rising to a landing, no deep perspective hallway, no camera looking up a staircase, no outside view of the building, no wall reaching the bottom edge, no floor filling the whole frame.
+```
+
+- 人工复核：待填（复核人：____；是否可用于当前场景：是/否；修改说明：____）
+
+### `bg_stairs_up`
+
+- 文件：`Assets/Art/Level/D225_BG_StairsUp_AI.png`
+- 请求尺寸：1536x1024 → 输出：1920×1080
+- 模型：`gpt-image-2.5`
+- 生成时间：2026-12-07 23:35:52
+- 用途：一楼楼梯间背景（洞口内为上行楼梯，与二楼的下行楼梯对应）
+- 提示词：
+
+```text
+2D hand-drawn animation background art for a Chinese university dormitory horror game, set in a late-2000s campus building at night. Comic ink line art with clean thin dark outlines, flat cel-shaded colour fills, cross-hatching and screentone shading, muted desaturated palette limited to off-white, pale gray-green and dusty beige, strong graphic shadow shapes, quiet oppressive atmosphere, clean uncluttered composition, graphic novel illustration quality, no photorealistic rendering. Flat orthographic side elevation as a 2D side-scrolling stage background, camera at eye level looking straight at the wall, no perspective convergence, no vanishing point, everything arranged left to right across the frame, a horizontal walkable floor strip along the bottom edge for the character to stand on, nothing important cropped at the frame edges. Flat orthographic side elevation of a stairwell on a ground floor of an old university dormitory at night, camera looking straight at one flat wall parallel to the picture plane. A continuous tiled corridor floor runs along the whole bottom sixth of the frame from the left edge to the right edge, drawn level and wide enough for a person to walk along. Standing on that floor, slightly left of centre, there is one large rectangular opening like a doorway cut into the wall, its bottom edge resting on the floor line, and through that opening a stairwell going UP is visible: a short flat landing at the bottom of the opening, then a straight flight of pale polished stone steps climbing toward the right and up into the dark, the treads seen slightly from below as they rise, a slim dark metal handrail following the climb, the upper part of the stairwell fading into shadow. The inside near the bottom is lit, the inside higher up grows darker. Outside the opening the wall is cracked and grimy with a grey-green lower band, a dim emergency light on the upper left, a small grimy window on the upper right, cobwebs in the upper corner. No people, no text. Everything outside the opening stays flat and frontal, only the floor strip has slight depth. The floor surface line sits at about 84 percent of the image height, measured from the top. Avoid: no text, no letters, no watermark, no logo, no signature, no gore, no blood, no chibi, no oversaturated colours, no photorealistic 3D render, no glossy CGI lighting, no lens flare, no bokeh, no daytime sunlight, no stairs going down, no descending staircase, no deep perspective hallway, no camera looking down a staircase, no outside view of the building, no wall reaching the bottom edge, no floor filling the whole frame.
+```
+
+- 人工复核：待填（复核人：____；是否可用于当前场景：是/否；修改说明：____）
+
+### `prop_locker`
+
+- 文件：`Assets/Art/Props/D225_Prop_Locker.png`
+- 请求尺寸：1024x1536 → 输出：1024×1536
+- 模型：`gpt-image-2.5`
+- 生成时间：2026-12-07 23:39:15
+- 用途：走廊躲藏点：老式铁皮储物柜（可交互 Sprite，透明底）
+- 提示词：
+
+```text
+2D hand-drawn animation background art for a Chinese university dormitory horror game, set in a late-2000s campus building at night. Comic ink line art with clean thin dark outlines, flat cel-shaded colour fills, cross-hatching and screentone shading, muted desaturated palette limited to off-white, pale gray-green and dusty beige, strong graphic shadow shapes, quiet oppressive atmosphere, clean uncluttered composition, graphic novel illustration quality, no photorealistic rendering. Game prop sprite drawn as clean ink line art with flat colour, one single tall locker standing upright, whole body visible from top to base, centred, crisp edges, a soft drop shadow on the floor beneath it, no background scenery, no text. A tall old steel dormitory locker with two doors, grey-green paint chipped and rusting along the edges, louvered ventilation slots near the top of each door, a small recessed handle on each door and a bare lock hasp in the middle with no padlock on it, the locker is unlocked, a slight dent on one door, standing upright with both doors closed, three-quarter front view so both doors read clearly, side-scrolling game prop. Avoid: no text, no letters, no watermark, no logo, no signature, no gore, no blood, no chibi, no oversaturated colours, no photorealistic 3D render, no glossy CGI lighting, no lens flare, no bokeh, no daytime sunlight, no padlock, no chain, no lock hanging on the door, no open door, no person, no text, no label, no number plate, no bright colour.
 ```
 
 - 人工复核：待填（复核人：____；是否可用于当前场景：是/否；修改说明：____）
