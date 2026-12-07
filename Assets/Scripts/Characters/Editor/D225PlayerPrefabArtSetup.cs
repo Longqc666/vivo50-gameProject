@@ -29,6 +29,10 @@ namespace D225.Characters.Editor
         public static readonly Vector2 ColliderSize =
             new Vector2(0.55f, D225CharacterArtSetup.PlayerWorldHeight);
 
+        /// <summary>主角 Prefab 根节点的固定摆放：整体下移 0.4、放大到 1.6 倍（美术与碰撞盒一起缩放）。</summary>
+        public static readonly Vector3 PlayerLocalPosition = new Vector3(0f, -0.4f, 0f);
+        public static readonly Vector3 PlayerLocalScale = new Vector3(1.6f, 1.6f, 1f);
+
         [MenuItem("D225/角色/主角接入正式美术")]
         public static void ApplyFromMenu()
         {
@@ -60,8 +64,9 @@ namespace D225.Characters.Editor
 
             try
             {
-                // 帧是 1.7 世界单位高、pivot 在脚底；原来色块用 (0.8, 1.6) 拉长，必须还原成 1
-                root.transform.localScale = Vector3.one;
+                // 帧是 1.7 世界单位高、pivot 在脚底；根节点按项目约定的整体偏移与缩放摆放
+                root.transform.localPosition = PlayerLocalPosition;
+                root.transform.localScale = PlayerLocalScale;
 
                 BoxCollider2D box = root.GetComponent<BoxCollider2D>();
                 if (box != null)

@@ -60,8 +60,11 @@ namespace D225.Characters.Tests
         {
             GameObject prefab = LoadPlayerPrefab();
 
-            Assert.AreEqual(1f, prefab.transform.localScale.x, 0.001f, "根节点缩放会把角色拉变形");
-            Assert.AreEqual(1f, prefab.transform.localScale.y, 0.001f, "根节点缩放会把角色拉变形");
+            // 项目约定：主角整体下移 0.4、放大 1.6 倍（美术与碰撞盒一起缩放）
+            Assert.AreEqual(0f, prefab.transform.localPosition.x, 0.001f);
+            Assert.AreEqual(-0.4f, prefab.transform.localPosition.y, 0.001f);
+            Assert.AreEqual(1.6f, prefab.transform.localScale.x, 0.001f);
+            Assert.AreEqual(1.6f, prefab.transform.localScale.y, 0.001f);
 
             BoxCollider2D box = prefab.GetComponent<BoxCollider2D>();
             Assert.IsNotNull(box);
@@ -69,9 +72,33 @@ namespace D225.Characters.Tests
             Assert.AreEqual(WorldHeight, box.size.y, 0.001f);
             Assert.AreEqual(WorldHeight * 0.5f, box.offset.y, 0.001f);
 
+            // 世界身高 = 帧高 1.7 × 根节点缩放 1.6 = 2.72，和美术比例一致
+            Assert.AreEqual(
+                2.72f,
+                box.size.y * prefab.transform.localScale.y,
+                0.01f);
+
             SpriteRenderer visual = prefab.transform.Find("Visual").GetComponent<SpriteRenderer>();
             Assert.AreEqual(10, visual.sortingOrder, "角色应画在背景之上");
             Assert.IsTrue(visual.enabled);
+        }
+
+        [Test]
+        public void EnemyPrefab_TransformIsNormalized()
+        {
+            // 项目约定：鬼怪根节点 (0, -0.75)，缩放保持原来的 (0.8, 1.6)；
+            // Visual 仍用 (1.25, 0.625) 反向补偿，整体视觉是 1:1。
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Prefabs/Enemy/D225_Enemy.prefab");
+            Assert.IsNotNull(prefab, "读不到鬼怪 Prefab");
+
+            Assert.AreEqual(new Vector3(0f, -0.75f, 0f), prefab.transform.localPosition);
+            Assert.AreEqual(new Vector3(0.8f, 1.6f, 1f), prefab.transform.localScale);
+
+            Transform visual = prefab.transform.Find("Visual");
+            Assert.IsNotNull(visual, "鬼怪 Prefab 缺少 Visual 子节点");
+            Assert.AreEqual(new Vector3(0f, -0.5f, 0f), visual.localPosition);
+            Assert.AreEqual(new Vector3(1.25f, 0.625f, 1f), visual.localScale);
         }
 
         private static GameObject LoadPlayerPrefab()
