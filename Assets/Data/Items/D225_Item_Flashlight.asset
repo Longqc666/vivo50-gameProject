@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: item.flashlight
   displayName: "\u624B\u7535\u7B52"
   description: "\u62BD\u5C49\u91CC\u7684\u65E7\u624B\u7535\u7B52\uFF0C\u6309\u4E0B\u5F00\u5173\u8FD8\u80FD\u4EAE\u3002\n\u627E\u5230\u914D\u7535\u5BA4\uFF0C\u5C31\u80FD\u628A\u8D70\u5ECA\u7684\u706F\u4FEE\u597D\u3002"
-  icon: {fileID: 21300000, guid: 3f2227fd5b90a9146874b5eccacde512, type: 3}
+  icon: {fileID: 21300000, guid: dd66e37af10e51a41999cea54ba2c5fd, type: 3}
   category: 0
   stackable: 0
   pickupFlag: 1
