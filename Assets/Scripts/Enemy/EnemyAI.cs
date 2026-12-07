@@ -34,6 +34,7 @@ public sealed class EnemyAI : MonoBehaviour
     private Rigidbody2D body;
     private EnemyPerception perception;
     private EnemyCatch catcher;
+    private Collider2D bodyCollider;
     private Collider2D targetCollider;
     private PlayerDetection targetDetection;
     private SpriteRenderer visual;
@@ -49,6 +50,9 @@ public sealed class EnemyAI : MonoBehaviour
     private float patrolWaitRemaining;
     private bool simulationActive = true;
     private Senses senses;
+    private bool canPassPlayer;
+    private float minimumNoiseRadius;
+    private float hearingSensitivity = 1f;
     private Vector2 territory = new Vector2(float.NegativeInfinity, float.PositiveInfinity);
 
     public EnemyState State => currentState;
@@ -82,6 +86,7 @@ public sealed class EnemyAI : MonoBehaviour
             return;
         }
 
+        bodyCollider = GetComponent<Collider2D>();
         targetCollider = target.GetComponent<Collider2D>();
         targetDetection = target.GetComponent<PlayerDetection>();
         ResetToSpawn();
@@ -103,6 +108,11 @@ public sealed class EnemyAI : MonoBehaviour
             StopMoving();
             return;
         }
+
+        // 躲藏会暂时关闭玩家物理。恢复模拟后重新应用这对碰撞体的忽略设置。
+        if (canPassPlayer && !target.IsHidden && targetCollider != null && targetCollider.enabled
+            && !Physics2D.GetIgnoreCollision(bodyCollider, targetCollider))
+            Physics2D.IgnoreCollision(bodyCollider, targetCollider);
 
         bool canSee = senses != Senses.Hearing && ContainsX(target.transform.position.x)
             && perception.CanSee(target, facingDirection);
@@ -150,8 +160,11 @@ public sealed class EnemyAI : MonoBehaviour
     {
         if (senses == Senses.Sight || target == null || source != target.gameObject
             || target.IsHidden || target.IsCatchLocked || !CanAct || catcher.HasCaught
-            || radius <= 0f || !ContainsX(position.x)
-            || (body.position - position).sqrMagnitude > radius * radius)
+            || radius <= 0f || radius < minimumNoiseRadius || !ContainsX(position.x))
+            return;
+
+        float heardRadius = radius * hearingSensitivity;
+        if ((body.position - position).sqrMagnitude > heardRadius * heardRadius)
             return;
 
         if (senses == Senses.Hearing && (radius >= 3f || currentState == EnemyState.Chase))
@@ -302,6 +315,16 @@ public sealed class EnemyAI : MonoBehaviour
         simulationActive = active;
         patrolPauseDuration = 0.25f;
     }
+
+    internal void ConfigureCorridorPatrol(float turnaroundPause, float noiseThreshold = 0f)
+    {
+        patrolPauseDuration = turnaroundPause;
+        recognitionTime = 0.7f;
+        minimumNoiseRadius = noiseThreshold;
+        canPassPlayer = true;
+    }
+
+    internal void SetHearingSensitivity(float multiplier) => hearingSensitivity = multiplier;
 
     internal void InvestigateCue(float x)
     {

@@ -99,7 +99,7 @@ public static class EnemyDemoVerification
     private static void VerifyLevelBindings()
     {
         VerifyLevelLayout("Scene_A_Dorm", 1, 0.375f);
-        VerifyLevelLayout("Scene_B_Corridor", 2, 3.2f, 5.6f, 12.6f, 21.4f, 25.4f);
+        VerifyLevelLayout("Scene_B_Corridor", 2, 3.2f, 5.6f, 16.1f, 19.95f, 25.05f);
         VerifyLevelLayout("Scene_C_Hall", 1, 8f, 13.75f);
         VerifyLevelLayout("Scene_Room_222", 1, 4.2f);
         VerifyLevelLayout("Scene_Room_224", 0);
@@ -187,17 +187,21 @@ public static class EnemyDemoVerification
         Check(corridorGhosts.Length == 2, "B spawns both corridor ghosts");
         EnemyAI ghost = corridorGhosts.Single(enemy => enemy.name == "Enemy_CorridorFront");
         EnemyAI rear = corridorGhosts.Single(enemy => enemy.name == "Enemy_CorridorRear");
-        VerifyPatrolRoute(ghost, 6f, 8.2f, 9.6f);
-        VerifyPatrolRoute(rear, 17.1f, 20f, 24.4f);
+        VerifyPatrolRoute(ghost, 6.25f, 9.35f);
+        VerifyPatrolRoute(rear, 17.25f, 23.7f);
         PlayerHiding player = UnityEngine.Object.FindObjectOfType<PlayerHiding>();
         Check(ghost != null && player != null, "T09 real B ghost and player exist");
+        foreach (var step in VerifyPatrolPass(ghost, player, 5.6f, 9.35f, 10.3f)) yield return step;
+        foreach (var step in VerifyPatrolPass(rear, player, 16.1f, 23.7f, 24.6f)) yield return step;
+        Warp(player.transform, new Vector2(2.6f, -1.04f));
+
         EnemyCatch catcher = ghost.GetComponent<EnemyCatch>();
         int caughtCount = 0;
         catcher.PlayerCaught += _ => caughtCount++;
         manager.Quest.SetFlag(PuzzleFlag.FuseAcquired);
         Check(manager.RequestPause(true), "T10 real flow can pause");
         ghost.ResetToSpawn();
-        Warp(player.transform, new Vector2(9.8f, -1.04f));
+        Warp(player.transform, new Vector2(9.55f, -1.04f));
         Vector2 frozenPosition = ghost.transform.position;
         double pauseUntil = EditorApplication.timeSinceStartup + 0.35;
         yield return WaitFor(() => EditorApplication.timeSinceStartup >= pauseUntil, 2, "observe paused corridor");
@@ -254,19 +258,33 @@ public static class EnemyDemoVerification
         yield return WaitFor(() => SceneManager.GetActiveScene().name == "Scene_Room_226", 10, "enter the hearing-only room");
         EnemyAI listener = UnityEngine.Object.FindObjectOfType<EnemyAI>();
         player = UnityEngine.Object.FindObjectOfType<PlayerHiding>();
-        Vector2 soundOrigin = new Vector2(4.5f, -1.04f);
-        Warp(player.transform, soundOrigin);
+        Vector2 walkingOrigin = new Vector2(3.45f, -1.04f);
+        Warp(player.transform, walkingOrigin);
         float silenceUntil = Time.time + 0.5f;
         yield return WaitFor(() => Time.time >= silenceUntil, 3, "wait silently in front of the listener");
         Check(listener.State == EnemyAI.EnemyState.Patrol && !player.IsCatchLocked, "226 remains idle in clear view without sound");
         const BindingFlags privateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
         var controller = player.GetComponent<PlayerController>();
         var body = player.GetComponent<Rigidbody2D>();
-        typeof(PlayerController).GetField("isRunning", privateInstance).SetValue(controller, true);
+        var running = typeof(PlayerController).GetField("isRunning", privateInstance);
+        var noise = player.GetComponent<PlayerNoise>();
+        var emitNoise = typeof(PlayerNoise).GetMethod("Update", privateInstance);
+        running.SetValue(controller, false);
         body.velocity = Vector2.right;
-        typeof(PlayerNoise).GetMethod("Update", privateInstance).Invoke(player.GetComponent<PlayerNoise>(), null);
-        Check(listener.State == EnemyAI.EnemyState.Chase, "226 starts chasing a real sprint noise");
-        Warp(player.transform, new Vector2(3.1f, -1.04f));
+        emitNoise.Invoke(noise, null);
+        Check(listener.State == EnemyAI.EnemyState.Investigate
+            && Vector2.Distance(listener.InvestigationPoint, walkingOrigin) < 0.1f,
+            "226 hears walking near the noticeboard before the player reaches the ghost");
+
+        Vector2 soundOrigin = new Vector2(1.9f, -1.04f);
+        Warp(player.transform, soundOrigin);
+        body.velocity = Vector2.zero;
+        emitNoise.Invoke(noise, null);
+        running.SetValue(controller, true);
+        body.velocity = Vector2.right;
+        emitNoise.Invoke(noise, null);
+        Check(listener.State == EnemyAI.EnemyState.Chase, "226 hears sprinting near the room entrance");
+        Warp(player.transform, new Vector2(0.9f, -1.04f));
         yield return WaitFor(() => listener.State != EnemyAI.EnemyState.Chase, 6, "226 reaches the previous sound origin");
         Check(!player.IsCatchLocked && Vector2.Distance(listener.InvestigationPoint, soundOrigin) < 0.1f,
             "226 searches the last sound position without tracking the silent player");
@@ -282,6 +300,27 @@ public static class EnemyDemoVerification
         yield return WaitFor(() => SceneManager.GetActiveScene().name == "Scene_B_Corridor"
             && manager.State == GameStateId.Explore && !manager.IsBusy, 20, "side-room retry returns to B");
         Check(manager.Quest.HasFlag(PuzzleFlag.PowerRestored), "side-room retry preserves restored power");
+    }
+
+    private static IEnumerable<Func<bool>> VerifyPatrolPass(EnemyAI enemy, PlayerHiding player,
+        float startX, float turnaroundX, float endX)
+    {
+        Warp(player.transform, new Vector2(startX, -1.04f));
+        var enemyBody = enemy.GetComponent<Rigidbody2D>();
+        yield return WaitFor(() => Mathf.Abs(enemyBody.position.x - turnaroundX) <= 0.15f
+            && Mathf.Abs(enemyBody.velocity.x) < 0.05f && enemy.State == EnemyAI.EnemyState.Patrol,
+            15, enemy.name + " pauses while facing away from the player");
+        Check(Physics2D.GetIgnoreCollision(enemy.GetComponent<Collider2D>(), player.GetComponent<Collider2D>()),
+            enemy.name + " does not physically block the player during patrol");
+
+        float started = Time.time;
+        yield return WaitFor(() =>
+        {
+            float x = Mathf.Min(endX, startX + (Time.time - started) * 3f);
+            Warp(player.transform, new Vector2(x, -1.04f));
+            return x >= endX;
+        }, 5, enemy.name + " leaves enough time to walk past");
+        Check(!player.IsCatchLocked, enemy.name + " can be passed from behind without being caught");
     }
 
     private static void VerifyPatrolRoute(EnemyAI enemy, params float[] expectedX)

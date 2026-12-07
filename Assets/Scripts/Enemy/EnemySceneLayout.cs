@@ -65,12 +65,14 @@ public sealed class EnemySceneLayout : MonoBehaviour
                     new Vector2(0.74f, 0.7f), new Color(0.78f, 0.88f, 1f));
                 break;
             case "Scene_B_Corridor":
-                Place(player, "Enemy_CorridorFront", 9.2f, 2, 1, EnemyAI.Senses.Sight,
-                    2.7f, 4.4f, 4.5f, new Vector2(5.4f, 9.9f), true, new[] { 6f, 8.2f, 9.6f },
-                    new Vector2(0.87f, 1.07f), new Color(0.88f, 0.94f, 1f));
-                Place(player, "Enemy_CorridorRear", 22.2f, 2, 1, EnemyAI.Senses.SightAndHearing,
-                    2.4f, 4.2f, 3.5f, new Vector2(16.5f, 25f), true, new[] { 17.1f, 20f, 24.4f },
-                    new Vector2(1.13f, 0.96f), new Color(0.81f, 0.89f, 0.74f));
+                Place(player, "Enemy_CorridorFront", 8.15f, 1, 1, EnemyAI.Senses.Sight,
+                    2.35f, 3.8f, 2.8f, new Vector2(5.9f, 9.95f), true, new[] { 6.25f, 9.35f },
+                    new Vector2(0.87f, 1.07f), new Color(0.88f, 0.94f, 1f))
+                    .ConfigureCorridorPatrol(2.6f);
+                Place(player, "Enemy_CorridorRear", 20.8f, 1, 1, EnemyAI.Senses.SightAndHearing,
+                    2.15f, 3.7f, 2.7f, new Vector2(16.7f, 24.35f), true, new[] { 17.25f, 23.7f },
+                    new Vector2(1.13f, 0.96f), new Color(0.81f, 0.89f, 0.74f))
+                    .ConfigureCorridorPatrol(3f, noiseThreshold: 3f);
                 break;
             case "Scene_C_Hall":
                 encounter = Place(player, "Enemy_Hall", 14.5f, 2, 1, EnemyAI.Senses.SightAndHearing,
@@ -98,9 +100,10 @@ public sealed class EnemySceneLayout : MonoBehaviour
                 }
                 break;
             case "Scene_Room_226":
-                Place(player, "Enemy_Room226", 7.8f, 0, -1, EnemyAI.Senses.Hearing,
-                    1.5f, 3.4f, 0f, new Vector2(1.8f, 8.7f), true, new[] { 7.8f },
-                    new Vector2(1.02f, 0.84f), new Color(0.72f, 0.85f, 0.78f));
+                Place(player, "Enemy_Room226", 7f, 0, -1, EnemyAI.Senses.Hearing,
+                    1.9f, 3.4f, 0f, new Vector2(1.8f, 8.7f), true, new[] { 7f },
+                    new Vector2(1.02f, 0.84f), new Color(0.72f, 0.85f, 0.78f))
+                    .SetHearingSensitivity(1.85f);
                 break;
         }
     }
