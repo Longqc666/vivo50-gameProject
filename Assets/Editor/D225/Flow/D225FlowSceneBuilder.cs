@@ -329,8 +329,8 @@ namespace D225.Flow.EditorTools
 
             TMP_FontAsset font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(TmpFontPath);
 
-            CreateLabel(page.transform, "Title", "撤离成功", font, 72f, new Vector2(0f, 60f));
-            CreateLabel(page.transform, "Body", "225 全员撤出宿舍楼。", font, 40f, new Vector2(0f, -30f));
+            CreateLabel(page.transform, "Title", "逃离成功", font, 72f, new Vector2(0f, 60f));
+            CreateLabel(page.transform, "Body", "你走出了这栋楼。天快亮了。", font, 40f, new Vector2(0f, -30f));
 
             var buttonGo = new GameObject("BackToMenu", typeof(RectTransform), typeof(Image), typeof(Button));
             buttonGo.transform.SetParent(page.transform, false);
