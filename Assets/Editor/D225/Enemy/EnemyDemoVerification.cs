@@ -11,6 +11,7 @@ using D225.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 [InitializeOnLoad]
 public static class EnemyDemoVerification
@@ -46,8 +47,7 @@ public static class EnemyDemoVerification
         Results.Clear();
         if (Application.isBatchMode)
         {
-            VerifyLevelBinding("Scene_B_Corridor", new[] { 2f, 10f, 15.5f, 21f, 27f }, 2, 0.3f, 0.45f);
-            VerifyLevelBinding("Scene_C_Hall", new[] { 4f, 12f, 16.5f }, 2, 0.35f, 0.35f);
+            VerifyLevelBindings();
             EnemyDemoSetup.OpenOrCreate();
             Directory.CreateDirectory("Logs");
             File.WriteAllLines(LogPath, Results);
@@ -81,8 +81,7 @@ public static class EnemyDemoVerification
         Results.Clear();
         try
         {
-            VerifyLevelBinding("Scene_B_Corridor", new[] { 2f, 10f, 15.5f, 21f, 27f }, 2, 0.3f, 0.45f);
-            VerifyLevelBinding("Scene_C_Hall", new[] { 4f, 12f, 16.5f }, 2, 0.35f, 0.35f);
+            VerifyLevelBindings();
         }
         catch (Exception error)
         {
@@ -97,36 +96,39 @@ public static class EnemyDemoVerification
         }
     }
 
-    private static void VerifyLevelBinding(string sceneName, float[] expectedX, int spawnIndex, float pause, float recognition)
+    private static void VerifyLevelBindings()
+    {
+        VerifyLevelLayout("Scene_A_Dorm", 1, 0.375f);
+        VerifyLevelLayout("Scene_B_Corridor", 2, 3.2f, 5.6f, 12.6f, 21.4f, 25.4f);
+        VerifyLevelLayout("Scene_C_Hall", 1, 8f, 13.75f);
+        VerifyLevelLayout("Scene_Room_222", 1, 4.2f);
+        VerifyLevelLayout("Scene_Room_224", 0);
+        VerifyLevelLayout("Scene_Room_226", 1);
+        VerifyLevelLayout("Scene_Room_Utility", 1, 7.6f);
+    }
+
+    private static void VerifyLevelLayout(string sceneName, int expectedEnemies, params float[] expectedLockers)
     {
         var scene = EditorSceneManager.OpenScene("Assets/Scenes/" + sceneName + ".unity");
-        var enemies = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<EnemyAI>(true)).ToArray();
-        Check(enemies.Length == 1, sceneName + " contains exactly one configured ghost");
-        EnemyAI placed = enemies[0];
-        CharacterSpriteAnimator art = placed.GetComponentInChildren<CharacterSpriteAnimator>(true);
-        Check(HasCompleteEnemyArt(placed, art), sceneName + " references all four real ghost animation clips");
-        var serialized = new SerializedObject(placed);
-        var player = serialized.FindProperty("target").objectReferenceValue as PlayerHiding;
-        Check(player != null && player.gameObject.scene == scene && player.gameObject.CompareTag("Player"), sceneName + " binds the real scene player");
-        SerializedProperty route = serialized.FindProperty("patrolPoints");
-        Check(route.arraySize == expectedX.Length, sceneName + " has all " + expectedX.Length + " patrol points");
-        var points = new Transform[route.arraySize];
-        for (int index = 0; index < route.arraySize; index++)
-            points[index] = route.GetArrayElementAtIndex(index).objectReferenceValue as Transform;
-        Check(points.All(point => point != null && point.gameObject.scene == scene)
-            && points.Select((point, index) => Mathf.Approximately(point.position.x, expectedX[index])).All(match => match),
-            sceneName + " patrol points are ordered by X");
-        Check(Vector3.Distance(placed.transform.position, points[spawnIndex].position) < 0.01f
-            && serialized.FindProperty("initialPatrolIndex").intValue == spawnIndex - 1
-            && serialized.FindProperty("initialPatrolStep").intValue == -1
-            && serialized.FindProperty("facingDirection").intValue == -1, sceneName + " spawn and first patrol direction");
-        float actualPause = serialized.FindProperty("patrolPauseDuration").floatValue;
-        float actualRecognition = serialized.FindProperty("recognitionTime").floatValue;
-        float actualSearch = serialized.FindProperty("searchDuration").floatValue;
-        Check(Mathf.Approximately(actualPause, pause)
-            && Mathf.Approximately(actualRecognition, recognition)
-            && Mathf.Approximately(actualSearch, 0.5f),
-            sceneName + $" uses its difficulty settings (pause {actualPause}/{pause}, recognition {actualRecognition}/{recognition}, search {actualSearch}/0.5)");
+        var roots = scene.GetRootGameObjects();
+        var layouts = roots.SelectMany(root => root.GetComponentsInChildren<EnemySceneLayout>(true)).ToArray();
+        Check(EnemySceneLayout.ExpectedCount(sceneName) == expectedEnemies, sceneName + $" expects {expectedEnemies} encounter actors");
+        Check(layouts.Length == (expectedEnemies == 0 ? 0 : 1)
+            && layouts.All(layout => layout.HasEnemyPrefab), sceneName + " has the expected encounter layout and prefab");
+        Check(!roots.Any(root => root.GetComponentInChildren<EnemyAI>(true) != null),
+            sceneName + " has no legacy ghost competing with encounter placement");
+        Check(roots.SelectMany(root => root.GetComponentsInChildren<PlayerHiding>())
+            .Count(player => player.CompareTag("Player")) == 1, sceneName + " has one bound player candidate");
+        var lockers = roots.SelectMany(root => root.GetComponentsInChildren<HidingSpot>(true))
+            .Select(spot => spot.transform.position.x).OrderBy(x => x).ToArray();
+        Check(lockers.Length == expectedLockers.Length && lockers.Zip(expectedLockers, Mathf.Approximately).All(match => match),
+            sceneName + " has the planned locker positions");
+        if (sceneName == "Scene_C_Hall")
+        {
+            Transform checkpoint = roots.SelectMany(root => root.GetComponentsInChildren<Transform>())
+                .Single(point => point.name == "CP_C_Hall");
+            Check(Mathf.Approximately(checkpoint.position.x, 8.6f), "C retry checkpoint stays on the stair side of the curtain");
+        }
     }
 
     private static void Hook()
@@ -181,7 +183,12 @@ public static class EnemyDemoVerification
         yield return WaitFor(() => manager.State == GameStateId.Explore && !manager.IsBusy, 5, "official corridor enters Explore");
         Check(manager.CurrentRegion != null && manager.CurrentRegion.Id == "B", "T09 GameManager adopts B region");
 
-        EnemyAI ghost = UnityEngine.Object.FindObjectOfType<EnemyAI>();
+        EnemyAI[] corridorGhosts = UnityEngine.Object.FindObjectsOfType<EnemyAI>();
+        Check(corridorGhosts.Length == 2, "B spawns both corridor ghosts");
+        EnemyAI ghost = corridorGhosts.Single(enemy => enemy.name == "Enemy_CorridorFront");
+        EnemyAI rear = corridorGhosts.Single(enemy => enemy.name == "Enemy_CorridorRear");
+        VerifyPatrolRoute(ghost, 6f, 8.2f, 9.6f);
+        VerifyPatrolRoute(rear, 17.1f, 20f, 24.4f);
         PlayerHiding player = UnityEngine.Object.FindObjectOfType<PlayerHiding>();
         Check(ghost != null && player != null, "T09 real B ghost and player exist");
         EnemyCatch catcher = ghost.GetComponent<EnemyCatch>();
@@ -189,9 +196,8 @@ public static class EnemyDemoVerification
         catcher.PlayerCaught += _ => caughtCount++;
         manager.Quest.SetFlag(PuzzleFlag.FuseAcquired);
         Check(manager.RequestPause(true), "T10 real flow can pause");
-        Warp(ghost.transform, new Vector2(15.5f, -1.04f));
         ghost.ResetToSpawn();
-        Warp(player.transform, new Vector2(14f, -1.04f));
+        Warp(player.transform, new Vector2(9.8f, -1.04f));
         Vector2 frozenPosition = ghost.transform.position;
         double pauseUntil = EditorApplication.timeSinceStartup + 0.35;
         yield return WaitFor(() => EditorApplication.timeSinceStartup >= pauseUntil, 2, "observe paused corridor");
@@ -212,7 +218,10 @@ public static class EnemyDemoVerification
         router.RequestRetry();
         yield return WaitFor(() => manager.State == GameStateId.Explore && !manager.IsBusy
             && manager.CurrentRegion != null && manager.CurrentRegion.Id == "B", 20, "official retry completes scene reload");
-        ghost = UnityEngine.Object.FindObjectOfType<EnemyAI>();
+        corridorGhosts = UnityEngine.Object.FindObjectsOfType<EnemyAI>();
+        Check(corridorGhosts.Length == 2 && corridorGhosts.All(enemy => !enemy.GetComponent<EnemyCatch>().HasCaught),
+            "B retry restores both ghosts and clears their capture state");
+        ghost = corridorGhosts.Single(enemy => enemy.name == "Enemy_CorridorFront");
         player = UnityEngine.Object.FindObjectOfType<PlayerHiding>();
         GameObject spawn = GameObject.Find(spawnId);
         Check(ghost != null && ghost.GetInstanceID() != oldGhostId && !ghost.GetComponent<EnemyCatch>().HasCaught
@@ -221,6 +230,72 @@ public static class EnemyDemoVerification
             "T09 player returns to recorded checkpoint");
         Check(manager.Quest.HasFlag(PuzzleFlag.FuseAcquired) && Mathf.Approximately(Time.timeScale, 1f),
             "T09 retry preserves quest flag and restores game time");
+
+        SceneManager.LoadScene("Scene_Room_Utility");
+        yield return WaitFor(() => SceneManager.GetActiveScene().name == "Scene_Room_Utility", 10, "enter utility room");
+        float subscribedAt = Time.time + 0.2f;
+        yield return WaitFor(() => Time.time >= subscribedAt, 3, "room encounter subscribes after entry restore");
+        var intruder = UnityEngine.Object.FindObjectOfType<EnemyAI>(true);
+        Check(intruder != null && !intruder.gameObject.activeSelf, "227 is clear before power is restored");
+        Check(manager.Quest.SetFlag(PuzzleFlag.PowerRestored), "227 fixture restores power for the first time");
+        yield return WaitFor(() => intruder.gameObject.activeInHierarchy, 5, "227 front ghost enters from the left");
+        player = UnityEngine.Object.FindObjectOfType<PlayerHiding>();
+        HidingSpot locker = UnityEngine.Object.FindObjectOfType<HidingSpot>();
+        Check(Mathf.Approximately(locker.transform.position.x, 7.6f), "227 keeps the right-hand locker");
+        Warp(player.transform, new Vector2(7.6f, -1.04f));
+        Check(locker.Interact(InteractionContext.For(player.gameObject)).Succeeded && player.IsHidden,
+            "227 player can hide in the right-hand locker after the warning");
+        yield return WaitFor(() => !intruder.gameObject.activeSelf, 12, "227 ghost searches and leaves through the left door");
+        Check(manager.State == GameStateId.Explore && !player.IsCatchLocked && manager.Quest.HasFlag(PuzzleFlag.PowerRestored),
+            "227 hiding survives the intrusion and preserves restored power");
+
+        D225.Level.D225SceneRouter.SnapshotQuestProgress(manager.Quest);
+        SceneManager.LoadScene("Scene_Room_226");
+        yield return WaitFor(() => SceneManager.GetActiveScene().name == "Scene_Room_226", 10, "enter the hearing-only room");
+        EnemyAI listener = UnityEngine.Object.FindObjectOfType<EnemyAI>();
+        player = UnityEngine.Object.FindObjectOfType<PlayerHiding>();
+        Vector2 soundOrigin = new Vector2(4.5f, -1.04f);
+        Warp(player.transform, soundOrigin);
+        float silenceUntil = Time.time + 0.5f;
+        yield return WaitFor(() => Time.time >= silenceUntil, 3, "wait silently in front of the listener");
+        Check(listener.State == EnemyAI.EnemyState.Patrol && !player.IsCatchLocked, "226 remains idle in clear view without sound");
+        const BindingFlags privateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
+        var controller = player.GetComponent<PlayerController>();
+        var body = player.GetComponent<Rigidbody2D>();
+        typeof(PlayerController).GetField("isRunning", privateInstance).SetValue(controller, true);
+        body.velocity = Vector2.right;
+        typeof(PlayerNoise).GetMethod("Update", privateInstance).Invoke(player.GetComponent<PlayerNoise>(), null);
+        Check(listener.State == EnemyAI.EnemyState.Chase, "226 starts chasing a real sprint noise");
+        Warp(player.transform, new Vector2(3.1f, -1.04f));
+        yield return WaitFor(() => listener.State != EnemyAI.EnemyState.Chase, 6, "226 reaches the previous sound origin");
+        Check(!player.IsCatchLocked && Vector2.Distance(listener.InvestigationPoint, soundOrigin) < 0.1f,
+            "226 searches the last sound position without tracking the silent player");
+
+        string roomRetrySpawn = manager.CurrentCheckpoint.SpawnId;
+        Warp(player.transform, listener.transform.position);
+        yield return WaitFor(() => manager.State == GameStateId.Failed, 5, "real hearing ghost contact fails the side-room encounter");
+        Check(UnityEngine.Object.FindObjectsOfType<UiRouter>(true).Any(ui =>
+            ((new SerializedObject(ui).FindProperty("failOverlay").objectReferenceValue as GameObject)?.activeInHierarchy ?? false)),
+            "side-room capture has a visible retry panel");
+        Check(manager.CurrentCheckpoint.SpawnId == roomRetrySpawn, "side-room capture keeps the regional checkpoint");
+        Check(manager.RetryFromCheckpoint(), "side-room capture can retry");
+        yield return WaitFor(() => SceneManager.GetActiveScene().name == "Scene_B_Corridor"
+            && manager.State == GameStateId.Explore && !manager.IsBusy, 20, "side-room retry returns to B");
+        Check(manager.Quest.HasFlag(PuzzleFlag.PowerRestored), "side-room retry preserves restored power");
+    }
+
+    private static void VerifyPatrolRoute(EnemyAI enemy, params float[] expectedX)
+    {
+        var configured = new SerializedObject(enemy);
+        SerializedProperty route = configured.FindProperty("patrolPoints");
+        Check(route.arraySize == expectedX.Length && Enumerable.Range(0, route.arraySize).All(i =>
+        {
+            var point = route.GetArrayElementAtIndex(i).objectReferenceValue as Transform;
+            return point != null && point.gameObject.scene == enemy.gameObject.scene
+                && Mathf.Approximately(point.position.x, expectedX[i]);
+        }), enemy.name + " has its own ordered patrol points");
+        Check(HasCompleteEnemyArt(enemy, enemy.GetComponentInChildren<CharacterSpriteAnimator>()),
+            enemy.name + " uses the real ghost frame set");
     }
 
     private static IEnumerable<Func<bool>> CheckPlay()

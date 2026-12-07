@@ -84,51 +84,42 @@ public static class EnemyDemoSetup
         Selection.activeGameObject = ghost;
     }
 
-    [MenuItem("D225/Enemy/3. Place Enemy in Active B or C Scene")]
+    [MenuItem("D225/Enemy/3. Add Encounter Layout to Active Scene")]
     public static void PlaceInActiveLevel()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+
         Scene scene = SceneManager.GetActiveScene();
-        if (scene.name != "Scene_B_Corridor" && scene.name != "Scene_C_Hall")
+        if (EnemySceneLayout.ExpectedCount(scene.name) == 0)
         {
-            Debug.LogWarning("[Enemy] Open Scene_B_Corridor or Scene_C_Hall first.");
+            Debug.LogWarning("[Enemy] Open a gameplay scene with a configured encounter.");
             return;
         }
 
-        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
-        var roots = scene.GetRootGameObjects();
-        if (roots.Any(root => root.GetComponentInChildren<EnemyAI>(true) != null))
+        if (scene.GetRootGameObjects().Any(root => root.GetComponentInChildren<EnemyAI>(true) != null))
         {
-            Debug.LogWarning("[Enemy] This scene already contains an EnemyAI instance.");
-            return;
-        }
-        var players = roots.SelectMany(root => root.GetComponentsInChildren<PlayerHiding>()).ToArray();
-        var route = roots.SelectMany(root => root.GetComponentsInChildren<Transform>())
-            .Where(point => point.name.StartsWith("Patrol_WP_", StringComparison.Ordinal))
-            .OrderBy(point => point.position.x).ToArray();
-        if (prefab == null || players.Length != 1 || route.Length < 2)
-        {
-            Debug.LogWarning("[Enemy] Expected the enemy prefab, one active PlayerHiding and two or more Patrol_WP points.");
+            Debug.LogWarning("[Enemy] This scene still has a manually placed ghost. Remove the old instance before adding this layout.");
             return;
         }
 
-        GameObject ghost = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
-        Undo.RegisterCreatedObjectUndo(ghost, "Place D225 Enemy");
-        bool corridor = scene.name == "Scene_B_Corridor";
-        // 路点与玩家出生点同高，避免出生时悬空；C 的出生点避开大厅检查点。
-        int start = corridor ? route.Length / 2 : route.Length - 1;
-        Vector3 point = route[start].position;
-        ghost.transform.position = point;
-        EnemyAI ai = ghost.GetComponent<EnemyAI>();
-        Assign(ai, players[0], route, start - 1);
-        var config = new SerializedObject(ai);
-        config.FindProperty("initialPatrolStep").intValue = -1;
-        config.FindProperty("facingDirection").intValue = -1;
-        config.FindProperty("patrolPauseDuration").floatValue = corridor ? 0.3f : 0.35f;
-        config.FindProperty("recognitionTime").floatValue = corridor ? 0.45f : 0.35f;
-        config.ApplyModifiedPropertiesWithoutUndo();
+        EnemySceneLayout layout = AddEncounterLayout(scene);
         EditorSceneManager.MarkSceneDirty(scene);
-        Selection.activeGameObject = ghost;
+        Selection.activeGameObject = layout.gameObject;
+    }
+
+    public static EnemySceneLayout AddEncounterLayout(Scene scene)
+    {
+        EnemySceneLayout existing = scene.GetRootGameObjects()
+            .Select(root => root.GetComponentInChildren<EnemySceneLayout>(true))
+            .FirstOrDefault(layout => layout != null);
+        if (existing != null) return existing;
+
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+        var go = new GameObject("Enemy Encounters");
+        SceneManager.MoveGameObjectToScene(go, scene);
+        var layout = go.AddComponent<EnemySceneLayout>();
+        layout.Configure(prefab.GetComponent<EnemyAI>());
+        return layout;
     }
 
     private static void Assign(EnemyAI enemy, PlayerHiding player, Transform[] route, int initialPatrolIndex = 0)

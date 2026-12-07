@@ -24,8 +24,9 @@ public sealed class EnemyCatch : MonoBehaviour
 
     internal bool TryCatch(PlayerHiding player, Collider2D playerCollider)
     {
-        if (HasCaught || !enemy.CanAct || enemy.State != EnemyAI.EnemyState.Chase
-            || player == null || player.IsHidden || player.IsCatchLocked || playerCollider == null)
+        if (HasCaught || !enemy.CanAct || !enemy.CanCatch
+            || player == null || player.IsHidden || player.IsCatchLocked || playerCollider == null
+            || !enemy.ContainsX(player.transform.position.x))
             return false;
 
         ColliderDistance2D contact = bodyCollider.Distance(playerCollider);

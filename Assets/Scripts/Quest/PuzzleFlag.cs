@@ -41,6 +41,9 @@ namespace D225.Quest
         BulletinRead = 9,
 
         /// <summary>第一次躲进躲藏点（教学提示用）。</summary>
-        FirstHiding = 10
+        FirstHiding = 10,
+
+        /// <summary>222 的一次性伏击已触发。</summary>
+        Room222AmbushStarted = 11
     }
 }

@@ -13,6 +13,8 @@ public sealed class EnemyPerception : MonoBehaviour
 
     private void Awake() => visionBlockerLayer = LayerMask.NameToLayer("VisionBlocker");
 
+    internal void SetSightRange(float range) => sightRange = range;
+
     public bool CanSee(PlayerHiding target, int facingDirection)
     {
         if (target == null || !target.isActiveAndEnabled || target.IsHidden || target.IsCatchLocked)

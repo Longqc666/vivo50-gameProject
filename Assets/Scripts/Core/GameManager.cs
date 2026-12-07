@@ -251,6 +251,8 @@ namespace D225.Core
 
             // 被抓的位置不能写进存档：那是危险点，下次读档一进去就会被同一只鬼再抓一次
             SaveCheckpointNow(null, recordPosition: false);
+            // 邻室使用本场景 HUD，失败时才需要流程预制体的重试面板。
+            EnsureView();
 
             if (!machine.TryEnter(GameStateId.Failed, out string reason))
             {
@@ -361,8 +363,16 @@ namespace D225.Core
 
             string spawnId = bestSpawnId;
             int order = 0;
+            bool inRegion = SceneManager.GetActiveScene().name == region.SceneName;
 
-            if (string.IsNullOrEmpty(spawnId))
+            if (string.IsNullOrEmpty(spawnId) && !inRegion)
+            {
+                CheckpointData previous = checkpoints.Current;
+                spawnId = previous != null && previous.SceneId == region.Id ? previous.SpawnId : region.EntrySpawnId;
+                CheckpointPoint point = FindCheckpoint(spawnId);
+                order = point != null ? point.Order : 0;
+            }
+            else if (string.IsNullOrEmpty(spawnId))
             {
                 CheckpointPoint best = FindBestCheckpoint(out order);
                 spawnId = best != null ? best.SpawnId : region.EntrySpawnId;
@@ -378,6 +388,7 @@ namespace D225.Core
 
             CheckpointData data = checkpoints.Save(region.Id, spawnId, ResolveInventory(), quest, order);
             CheckpointSaved?.Invoke(data);
+            recordPosition &= inRegion;
             PersistSave(data, recordPosition);
             Log("检查点已保存：" + data + (recordPosition ? "（含坐标）" : "（仅锚点）"));
             return true;
@@ -1001,7 +1012,8 @@ namespace D225.Core
 
             if (player == null)
             {
-                return null;
+                GameObject roomPlayer = GameObject.FindWithTag("Player");
+                return roomPlayer != null ? roomPlayer.GetComponentInChildren<Inventory>(true) : null;
             }
 
             playerInventory = player.GetComponentInChildren<Inventory>(true);

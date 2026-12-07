@@ -8,6 +8,7 @@ using UnityEngine;
 public sealed class EnemyAI : MonoBehaviour
 {
     public enum EnemyState { Patrol, Investigate, Chase, Return }
+    public enum Senses { SightAndHearing, Sight, Hearing }
 
     [Header("场景引用")]
     [SerializeField] private PlayerHiding target;
@@ -47,9 +48,13 @@ public sealed class EnemyAI : MonoBehaviour
     private float previousInvestigationDistance;
     private float patrolWaitRemaining;
     private bool simulationActive = true;
+    private Senses senses;
+    private Vector2 territory = new Vector2(float.NegativeInfinity, float.PositiveInfinity);
 
     public EnemyState State => currentState;
     public Vector2 InvestigationPoint => investigationPoint;
+    internal bool CanCatch => currentState == EnemyState.Chase
+        || (senses == Senses.Hearing && currentState == EnemyState.Investigate);
     public bool CanAct
     {
         get
@@ -99,14 +104,15 @@ public sealed class EnemyAI : MonoBehaviour
             return;
         }
 
-        bool canSee = perception.CanSee(target, facingDirection);
+        bool canSee = senses != Senses.Hearing && ContainsX(target.transform.position.x)
+            && perception.CanSee(target, facingDirection);
         recognitionTimer = canSee ? recognitionTimer + Time.fixedDeltaTime : 0f;
         if (canSee && (currentState == EnemyState.Chase || recognitionTimer >= recognitionTime))
         {
             lastSeenPosition = target.transform.position;
             ChangeState(EnemyState.Chase);
         }
-        else if (currentState == EnemyState.Chase)
+        else if (currentState == EnemyState.Chase && senses != Senses.Hearing)
         {
             BeginInvestigation(lastSeenPosition);
         }
@@ -117,11 +123,17 @@ public sealed class EnemyAI : MonoBehaviour
                 FollowPatrol();
                 break;
             case EnemyState.Investigate:
-                Investigate();
+                if (CanCatch && catcher.TryCatch(target, targetCollider))
+                    StopMoving();
+                else
+                    Investigate();
                 break;
             case EnemyState.Chase:
                 if (catcher.TryCatch(target, targetCollider))
                     StopMoving();
+                else if (senses == Senses.Hearing && (HorizontalDistance(lastSeenPosition) <= arrivalDistance
+                    || !perception.HasFreePathTo(lastSeenPosition.x, target.transform)))
+                    BeginInvestigation(lastSeenPosition);
                 else
                     MoveTo(lastSeenPosition, chaseSpeed);
                 break;
@@ -136,10 +148,20 @@ public sealed class EnemyAI : MonoBehaviour
 
     private void OnNoiseEmitted(GameObject source, Vector2 position, float radius)
     {
-        if (target == null || source != target.gameObject || target.IsHidden || target.IsCatchLocked
-            || !CanAct || currentState == EnemyState.Chase || radius <= 0f
+        if (senses == Senses.Sight || target == null || source != target.gameObject
+            || target.IsHidden || target.IsCatchLocked || !CanAct || catcher.HasCaught
+            || radius <= 0f || !ContainsX(position.x)
             || (body.position - position).sqrMagnitude > radius * radius)
             return;
+
+        if (senses == Senses.Hearing && (radius >= 3f || currentState == EnemyState.Chase))
+        {
+            lastSeenPosition = position;
+            ChangeState(EnemyState.Chase);
+            return;
+        }
+
+        if (currentState == EnemyState.Chase) return;
 
         if (currentState != EnemyState.Investigate || Vector2.Distance(investigationPoint, position) > arrivalDistance)
             BeginInvestigation(position);
@@ -250,7 +272,7 @@ public sealed class EnemyAI : MonoBehaviour
 
     private void MoveTo(Vector2 position, float speed)
     {
-        float offsetX = position.x - body.position.x;
+        float offsetX = Mathf.Clamp(position.x, territory.x, territory.y) - body.position.x;
         float velocityX = Mathf.Abs(offsetX) <= arrivalDistance ? 0f : Mathf.Clamp(offsetX / Time.fixedDeltaTime, -speed, speed);
         body.velocity = new Vector2(velocityX, body.velocity.y);
         if (Mathf.Abs(velocityX) > 0.01f)
@@ -261,6 +283,30 @@ public sealed class EnemyAI : MonoBehaviour
     }
 
     private void StopMoving() => body.velocity = new Vector2(0f, body.velocity.y);
+
+    internal bool ContainsX(float x) => x >= territory.x && x <= territory.y;
+
+    // 场景装配在激活实例之前调用，确保 Awake 读到各自的路线与感知配置。
+    internal void ConfigureEncounter(PlayerHiding player, Transform[] route, int firstPoint,
+        int facing, Senses perceptionMode, float patrol, float chase, Vector2 range, bool active)
+    {
+        target = player;
+        patrolPoints = route;
+        initialPatrolIndex = firstPoint;
+        initialPatrolStep = facing;
+        facingDirection = facing;
+        senses = perceptionMode;
+        patrolSpeed = patrol;
+        chaseSpeed = chase;
+        territory = range;
+        simulationActive = active;
+        patrolPauseDuration = 0.25f;
+    }
+
+    internal void InvestigateCue(float x)
+    {
+        if (ContainsX(x)) BeginInvestigation(new Vector2(x, body.position.y));
+    }
 
     public void SetSimulationActive(bool active)
     {

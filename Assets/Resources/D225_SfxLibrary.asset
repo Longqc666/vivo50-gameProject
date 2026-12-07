@@ -34,3 +34,9 @@ MonoBehaviour:
   - key: world.power
     clip: {fileID: 8300000, guid: a6bf949076f612a4897b73d53fceb411, type: 3}
     volume: 0.8
+  - key: enemy.utility.knock
+    clip: {fileID: 8300000, guid: 2a7779a3c3094a5ca92923d62497d1c1, type: 3}
+    volume: 0.8
+  - key: enemy.222.creak
+    clip: {fileID: 8300000, guid: daf45127de5049a4be752097807c2f22, type: 3}
+    volume: 0.8

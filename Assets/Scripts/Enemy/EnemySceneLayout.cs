@@ -1,0 +1,217 @@
+using System.Collections;
+using System.Linq;
+using D225.Audio;
+using D225.Characters;
+using D225.Interact;
+using D225.Quest;
+using UnityEngine;
+
+[DisallowMultipleComponent]
+public sealed class EnemySceneLayout : MonoBehaviour
+{
+    private const float GroundedY = -1.04f;
+    private const float UtilityDoorX = 1.4f;
+    private const float UtilityLockerX = 7.6f;
+
+    [SerializeField] private EnemyAI enemyPrefab;
+
+    private EnemyAI encounter;
+    private InspectableClue dormNote;
+    private IQuestLog quest;
+    private bool encounterStarted;
+    private Transform crouchedArt;
+    private Vector3 standingScale;
+
+    public bool HasEnemyPrefab => enemyPrefab != null;
+
+    public static int ExpectedCount(string sceneName)
+    {
+        switch (sceneName)
+        {
+            case "Scene_B_Corridor": return 2;
+            case "Scene_A_Dorm":
+            case "Scene_C_Hall":
+            case "Scene_Room_222":
+            case "Scene_Room_226":
+            case "Scene_Room_Utility": return 1;
+            default: return 0;
+        }
+    }
+
+    public void Configure(EnemyAI prefab) => enemyPrefab = prefab;
+
+    private void Awake()
+    {
+        if (enemyPrefab == null)
+        {
+            Debug.LogError("[D225] Enemy scene layout is missing its enemy prefab.", this);
+            return;
+        }
+
+        PlayerHiding player = gameObject.scene.GetRootGameObjects()
+            .SelectMany(root => root.GetComponentsInChildren<PlayerHiding>())
+            .FirstOrDefault(actor => actor.CompareTag("Player"));
+        if (player == null)
+        {
+            Debug.LogError("[D225] Enemy scene layout requires the scene player.", this);
+            return;
+        }
+
+        switch (gameObject.scene.name)
+        {
+            case "Scene_A_Dorm":
+                encounter = Place(player, "Enemy_Dorm", 7.6f, 0, -1, EnemyAI.Senses.Sight,
+                    0.9f, 1.7f, 2.8f, new Vector2(4.8f, 8.2f), false, new[] { 5f, 7.6f },
+                    new Vector2(0.74f, 0.7f), new Color(0.78f, 0.88f, 1f));
+                break;
+            case "Scene_B_Corridor":
+                Place(player, "Enemy_CorridorFront", 9.2f, 2, 1, EnemyAI.Senses.Sight,
+                    2.7f, 4.4f, 4.5f, new Vector2(5.4f, 9.9f), true, new[] { 6f, 8.2f, 9.6f },
+                    new Vector2(0.87f, 1.07f), new Color(0.88f, 0.94f, 1f));
+                Place(player, "Enemy_CorridorRear", 22.2f, 2, 1, EnemyAI.Senses.SightAndHearing,
+                    2.4f, 4.2f, 3.5f, new Vector2(16.5f, 25f), true, new[] { 17.1f, 20f, 24.4f },
+                    new Vector2(1.13f, 0.96f), new Color(0.81f, 0.89f, 0.74f));
+                break;
+            case "Scene_C_Hall":
+                encounter = Place(player, "Enemy_Hall", 14.5f, 2, 1, EnemyAI.Senses.SightAndHearing,
+                    2f, 4.3f, 4.5f, new Vector2(9.5f, 16.7f), true, new[] { 10.5f, 13f, 16f },
+                    new Vector2(1.08f, 1.18f), new Color(0.89f, 0.78f, 0.83f));
+                break;
+            case "Scene_Room_Utility":
+                encounter = Place(player, "Enemy_CorridorFront", UtilityDoorX, 0, 1, EnemyAI.Senses.Sight,
+                    2.7f, 4.4f, 5.5f, new Vector2(1f, 8.2f), false, new[] { UtilityDoorX },
+                    new Vector2(0.87f, 1.07f), new Color(0.88f, 0.94f, 1f));
+                encounter.gameObject.SetActive(false);
+                break;
+            case "Scene_Room_222":
+                encounter = Place(player, "Enemy_Room222", 8.2f, 0, -1, EnemyAI.Senses.Sight,
+                    1.7f, 4f, 4.5f, new Vector2(1.8f, 8.7f), false, new[] { 8.2f },
+                    new Vector2(0.94f, 0.89f), new Color(1f, 0.83f, 0.78f));
+                dormNote = gameObject.scene.GetRootGameObjects()
+                    .SelectMany(root => root.GetComponentsInChildren<InspectableClue>())
+                    .FirstOrDefault(clue => clue.name == "Clue_DormNote");
+                crouchedArt = encounter.GetComponentInChildren<CharacterSpriteAnimator>(true)?.transform;
+                if (crouchedArt != null)
+                {
+                    standingScale = crouchedArt.localScale;
+                    crouchedArt.localScale = new Vector3(standingScale.x, standingScale.y * 0.6f, standingScale.z);
+                }
+                break;
+            case "Scene_Room_226":
+                Place(player, "Enemy_Room226", 7.8f, 0, -1, EnemyAI.Senses.Hearing,
+                    1.5f, 3.4f, 0f, new Vector2(1.8f, 8.7f), true, new[] { 7.8f },
+                    new Vector2(1.02f, 0.84f), new Color(0.72f, 0.85f, 0.78f));
+                break;
+        }
+    }
+
+    private EnemyAI Place(PlayerHiding player, string actorName, float x, int firstPoint, int facing,
+        EnemyAI.Senses senses, float patrol, float chase, float vision, Vector2 territory, bool active,
+        float[] route, Vector2 silhouette, Color tint)
+    {
+        GameObject group = new GameObject(actorName + " Route");
+        group.transform.SetParent(transform, false);
+        group.SetActive(false);
+
+        Transform[] points = new Transform[route.Length];
+        for (int i = 0; i < route.Length; i++)
+        {
+            Transform point = new GameObject("Patrol " + (i + 1)).transform;
+            point.SetParent(group.transform, false);
+            point.position = new Vector3(route[i], GroundedY, 0f);
+            points[i] = point;
+        }
+
+        EnemyAI enemy = Instantiate(enemyPrefab, new Vector3(x, GroundedY, 0f), Quaternion.identity, group.transform);
+        enemy.name = actorName;
+        enemy.ConfigureEncounter(player, points, firstPoint, facing, senses, patrol, chase, territory, active);
+        enemy.GetComponent<EnemyPerception>().SetSightRange(vision);
+
+        CharacterSpriteAnimator art = enemy.GetComponentInChildren<CharacterSpriteAnimator>(true);
+        if (art != null)
+        {
+            Vector3 scale = art.transform.localScale;
+            art.transform.localScale = new Vector3(scale.x * silhouette.x, scale.y * silhouette.y, scale.z);
+            art.GetComponent<SpriteRenderer>().color = tint;
+        }
+
+        if (silhouette.y < 1f && enemy.TryGetComponent(out BoxCollider2D box))
+        {
+            float height = box.size.y * silhouette.y;
+            box.offset -= new Vector2(0f, (box.size.y - height) * 0.5f);
+            box.size = new Vector2(box.size.x * silhouette.x, height);
+        }
+
+        group.SetActive(true);
+        return enemy;
+    }
+
+    private IEnumerator Start()
+    {
+        if (encounter == null) yield break;
+
+        // 等场景门和流程系统补回已有标记，再订阅本次现场的触发。
+        yield return null;
+        quest = QuestLogLocator.Resolve();
+        quest.FlagRaised += OnFlagRaised;
+        if (dormNote != null)
+        {
+            dormNote.Inspected += OnDormNoteRead;
+            if (quest.HasFlag(PuzzleFlag.Room222AmbushStarted)) encounter.gameObject.SetActive(false);
+        }
+        if (gameObject.scene.name == "Scene_A_Dorm" && quest.HasFlag(PuzzleFlag.FlashlightAcquired))
+            encounter.SetSimulationActive(true);
+    }
+
+    private void OnDestroy()
+    {
+        if (quest != null) quest.FlagRaised -= OnFlagRaised;
+        if (dormNote != null) dormNote.Inspected -= OnDormNoteRead;
+    }
+
+    private void OnFlagRaised(PuzzleFlag flag)
+    {
+        switch (gameObject.scene.name)
+        {
+            case "Scene_A_Dorm" when flag == PuzzleFlag.FlashlightAcquired:
+                encounter.SetSimulationActive(true);
+                break;
+            case "Scene_Room_Utility" when flag == PuzzleFlag.PowerRestored && !encounterStarted:
+                encounterStarted = true;
+                StartCoroutine(UtilityIntrusion());
+                break;
+            case "Scene_C_Hall" when flag == PuzzleFlag.ExitUnlocked && encounter.State != EnemyAI.EnemyState.Chase:
+                encounter.InvestigateCue(15.4f);
+                break;
+        }
+    }
+
+    private void OnDormNoteRead(ItemData _)
+    {
+        if (quest.SetFlag(PuzzleFlag.Room222AmbushStarted)) StartCoroutine(DormAmbush());
+    }
+
+    private IEnumerator DormAmbush()
+    {
+        AudioManager.Play("enemy.222.creak");
+        yield return new WaitForSeconds(1.2f);
+        if (crouchedArt != null) crouchedArt.localScale = standingScale;
+        yield return new WaitForSeconds(0.55f);
+        encounter.SetSimulationActive(true);
+        encounter.InvestigateCue(6.8f);
+    }
+
+    private IEnumerator UtilityIntrusion()
+    {
+        AudioManager.Play("enemy.utility.knock");
+        yield return new WaitForSeconds(1.75f);
+        encounter.gameObject.SetActive(true);
+        encounter.SetSimulationActive(true);
+        encounter.InvestigateCue(UtilityLockerX);
+
+        // 调查/追逐结束后沿唯一的路点退回左门。
+        yield return new WaitUntil(() => encounter.State == EnemyAI.EnemyState.Patrol
+            && Mathf.Abs(encounter.transform.position.x - UtilityDoorX) <= 0.2f);
+        encounter.gameObject.SetActive(false);
+    }
+}
