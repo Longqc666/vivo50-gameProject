@@ -45,9 +45,26 @@ namespace D225.Core.Tests
         }
 
         [Test]
+        public void RegionA_BlockedWithoutFlashlight()
+        {
+            // 策划案 4：断点后先找照明，没手电推不开宿舍门（12-02 关卡接入新宿舍图后加的出口条件）
+            bool allowed = RegionCatalog.TryResolveExit("A", RegionCatalog.DormDoorX, log,
+                                                       out RegionInfo next, out string reason);
+
+            Assert.IsFalse(allowed);
+            Assert.IsNull(next);
+            StringAssert.Contains("手电筒", reason);
+        }
+
+        [Test]
         public void RegionA_LeavesAtDormDoor()
         {
-            Assert.IsFalse(RegionCatalog.TryResolveExit("A", RegionCatalog.DormDoorX - 0.1f, log, out _, out _));
+            log.SetFlag(PuzzleFlag.FlashlightAcquired);
+
+            // 出口在左侧：还没走到门（x 还大于门线）时不算离开
+            Assert.IsFalse(RegionCatalog.TryResolveExit("A", RegionCatalog.DormDoorX + 0.1f, log,
+                                                       out _, out string notYet));
+            Assert.IsEmpty(notYet); // 还没走到，不算「条件不满足」
 
             Assert.IsTrue(RegionCatalog.TryResolveExit("A", RegionCatalog.DormDoorX, log,
                                                       out RegionInfo next, out string reason));
