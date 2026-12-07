@@ -16,7 +16,11 @@ namespace D225.Interact.Editor
         private const string PlaceholderFolder = "Assets/Art/Placeholder";
         private const string ItemFolder = "Assets/Data/Items";
         private const string PrefabFolder = "Assets/Prefabs/Items";
+        private const string IconFolder = "Assets/Art/Items";
         private const string WhiteSpritePath = PlaceholderFolder + "/D225_WhiteSquare.png";
+
+        /// <summary>图标按 512 像素 = 1 世界单位导入，和场景里道具实例的 1 倍缩放对得上。</summary>
+        private const float IconPixelsPerUnit = 512f;
 
         private static Sprite whiteSprite;
 
@@ -39,6 +43,13 @@ namespace D225.Interact.Editor
 
             whiteSprite = CreateOrLoadWhiteSprite();
 
+            Sprite flashlightIcon = LoadIcon("D225_Icon_Flashlight.png");
+            Sprite fuseIcon = LoadIcon("D225_Icon_Fuse.png");
+            Sprite stairKeyIcon = LoadIcon("D225_Icon_StairKey.png");
+            Sprite dormNoteIcon = LoadIcon("D225_Icon_Clue_DormNote.png");
+            Sprite bulletinIcon = LoadIcon("D225_Icon_Clue_Bulletin.png");
+            Sprite shiftLogIcon = LoadIcon("D225_Icon_Clue_ShiftLog.png");
+
             ItemData flashlight = CreateOrLoadItem(
                 ItemFolder + "/D225_Item_Flashlight.asset",
                 "item.flashlight",
@@ -46,7 +57,8 @@ namespace D225.Interact.Editor
                 "抽屉里的旧手电筒，按下开关还能亮。\n找到配电室，就能把走廊的灯修好。",
                 ItemCategory.Tool,
                 PuzzleFlag.FlashlightAcquired,
-                PuzzleFlag.None);
+                PuzzleFlag.None,
+                flashlightIcon);
 
             ItemData fuse = CreateOrLoadItem(
                 ItemFolder + "/D225_Item_Fuse.asset",
@@ -55,7 +67,8 @@ namespace D225.Interact.Editor
                 "设备间工具柜里的备用保险丝，铜丝还没烧断。\n把它装回走廊的配电箱。",
                 ItemCategory.PuzzleItem,
                 PuzzleFlag.FuseAcquired,
-                PuzzleFlag.None);
+                PuzzleFlag.None,
+                fuseIcon);
 
             ItemData stairKey = CreateOrLoadItem(
                 ItemFolder + "/D225_Item_StairKey.asset",
@@ -64,7 +77,8 @@ namespace D225.Interact.Editor
                 "一楼值班台抽屉里的门禁钥匙，挂着宿舍楼的旧牌子。\n二楼楼梯门需要它。",
                 ItemCategory.Key,
                 PuzzleFlag.StairKeyAcquired,
-                PuzzleFlag.None);
+                PuzzleFlag.None,
+                stairKeyIcon);
 
             ItemData dormNote = CreateOrLoadItem(
                 ItemFolder + "/D225_Clue_DormNote.asset",
@@ -73,7 +87,8 @@ namespace D225.Interact.Editor
                 "「停电前听见配电室那边有响动……手电在抽屉里。」\n配电室在二楼走廊东头。",
                 ItemCategory.Clue,
                 PuzzleFlag.None,
-                PuzzleFlag.DutyNoteRead);
+                PuzzleFlag.DutyNoteRead,
+                dormNoteIcon);
 
             ItemData bulletin = CreateOrLoadItem(
                 ItemFolder + "/D225_Clue_Bulletin.asset",
@@ -82,7 +97,8 @@ namespace D225.Interact.Editor
                 "公告：楼梯门禁已改为备用钥匙管理，钥匙放在一楼值班台抽屉。",
                 ItemCategory.Clue,
                 PuzzleFlag.None,
-                PuzzleFlag.BulletinRead);
+                PuzzleFlag.BulletinRead,
+                bulletinIcon);
 
             ItemData shiftLog = CreateOrLoadItem(
                 ItemFolder + "/D225_Clue_ShiftLog.asset",
@@ -91,15 +107,16 @@ namespace D225.Interact.Editor
                 "值班记录：22:40 楼内跳闸，配电箱保险丝熔断，备件放在设备间工具柜。",
                 ItemCategory.Clue,
                 PuzzleFlag.None,
-                PuzzleFlag.None);
+                PuzzleFlag.None,
+                shiftLogIcon);
 
-            CreatePickupPrefab("D225_Item_Flashlight", flashlight, new Color(1f, 0.9f, 0.55f), new Vector2(0.45f, 0.45f));
-            CreatePickupPrefab("D225_Item_Fuse", fuse, new Color(0.75f, 0.75f, 0.72f), new Vector2(0.35f, 0.35f));
-            CreatePickupPrefab("D225_Item_StairKey", stairKey, new Color(0.9f, 0.72f, 0.28f), new Vector2(0.35f, 0.2f));
+            CreatePickupPrefab("D225_Item_Flashlight", flashlight, flashlightIcon);
+            CreatePickupPrefab("D225_Item_Fuse", fuse, fuseIcon);
+            CreatePickupPrefab("D225_Item_StairKey", stairKey, stairKeyIcon);
 
-            CreateCluePrefab("D225_Clue_DormNote", dormNote, new Color(0.92f, 0.9f, 0.82f), new Vector2(0.45f, 0.32f));
-            CreateCluePrefab("D225_Clue_Bulletin", bulletin, new Color(0.82f, 0.82f, 0.76f), new Vector2(1.3f, 0.9f));
-            CreateCluePrefab("D225_Clue_ShiftLog", shiftLog, new Color(0.9f, 0.88f, 0.8f), new Vector2(0.5f, 0.4f));
+            CreateCluePrefab("D225_Clue_DormNote", dormNote, dormNoteIcon);
+            CreateCluePrefab("D225_Clue_Bulletin", bulletin, bulletinIcon);
+            CreateCluePrefab("D225_Clue_ShiftLog", shiftLog, shiftLogIcon);
 
             CreateFuseBoxPrefab(fuse);
             CreateStairDoorPrefab(stairKey);
@@ -113,11 +130,12 @@ namespace D225.Interact.Editor
             Debug.Log("[D225] 交互与谜题资源生成完成：物品 " + ItemFolder + "，Prefab " + PrefabFolder);
         }
 
-        private static void CreatePickupPrefab(string prefabName, ItemData item, Color color, Vector2 size)
+        private static void CreatePickupPrefab(string prefabName, ItemData item, Sprite icon)
         {
-            GameObject root = CreateProp(prefabName, color, size);
+            GameObject root = CreateProp(prefabName);
             try
             {
+                ApplyIcon(root, icon);
                 PickupItem pickup = root.AddComponent<PickupItem>();
                 pickup.Configure(item);
                 SavePrefab(root, PrefabFolder + "/" + prefabName + ".prefab");
@@ -128,11 +146,12 @@ namespace D225.Interact.Editor
             }
         }
 
-        private static void CreateCluePrefab(string prefabName, ItemData clue, Color color, Vector2 size)
+        private static void CreateCluePrefab(string prefabName, ItemData clue, Sprite icon)
         {
-            GameObject root = CreateProp(prefabName, color, size);
+            GameObject root = CreateProp(prefabName);
             try
             {
+                ApplyIcon(root, icon);
                 InspectableClue inspectable = root.AddComponent<InspectableClue>();
                 inspectable.Configure(clue);
                 SavePrefab(root, PrefabFolder + "/" + prefabName + ".prefab");
@@ -266,7 +285,8 @@ namespace D225.Interact.Editor
             string description,
             ItemCategory category,
             PuzzleFlag pickupFlag,
-            PuzzleFlag inspectFlag)
+            PuzzleFlag inspectFlag,
+            Sprite icon)
         {
             ItemData item = AssetDatabase.LoadAssetAtPath<ItemData>(assetPath);
             if (item == null)
@@ -275,9 +295,18 @@ namespace D225.Interact.Editor
                 AssetDatabase.CreateAsset(item, assetPath);
             }
 
-            item.Configure(itemId, displayName, description, category, false, pickupFlag, inspectFlag, whiteSprite);
+            item.Configure(itemId, displayName, description, category, false, pickupFlag, inspectFlag,
+                icon != null ? icon : whiteSprite);
             EditorUtility.SetDirty(item);
             return item;
+        }
+
+        /// <summary>道具图标专用：不要颜色底、按图标原样摆放。</summary>
+        private static GameObject CreateProp(string name)
+        {
+            GameObject root = new GameObject(name);
+            root.AddComponent<SpriteRenderer>();
+            return root;
         }
 
         private static GameObject CreateProp(string name, Color color, Vector2 size)
@@ -288,6 +317,76 @@ namespace D225.Interact.Editor
             renderer.color = color;
             root.transform.localScale = new Vector3(size.x, size.y, 1f);
             return root;
+        }
+
+        private static void ApplyIcon(GameObject root, Sprite icon)
+        {
+            SpriteRenderer renderer = root.GetComponent<SpriteRenderer>();
+            renderer.sprite = icon;
+            renderer.color = Color.white;
+            renderer.sortingOrder = 5;
+
+            // 图标 512 px 按 512 PPU 导入 = 1 世界单位；场景里的道具实例本来就按 1 倍缩放摆放
+            root.transform.localScale = Vector3.one;
+        }
+
+        /// <summary>读取道具图标并保证它是 Sprite（透明背景、无 mipmap、居中 pivot）。</summary>
+        private static Sprite LoadIcon(string fileName)
+        {
+            string path = IconFolder + "/" + fileName;
+            TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (importer == null)
+            {
+                throw new FileNotFoundException("找不到道具图标：" + path);
+            }
+
+            EnsureIconImport(importer);
+
+            Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            if (sprite == null)
+            {
+                throw new MissingReferenceException("道具图标导入失败：" + path);
+            }
+
+            return sprite;
+        }
+
+        private static void EnsureIconImport(TextureImporter importer)
+        {
+            TextureImporterSettings current = new TextureImporterSettings();
+            importer.ReadTextureSettings(current);
+            bool upToDate = importer.textureType == TextureImporterType.Sprite
+                && importer.spriteImportMode == SpriteImportMode.Single
+                && Mathf.Approximately(importer.spritePixelsPerUnit, IconPixelsPerUnit)
+                && current.spriteAlignment == (int)SpriteAlignment.Center
+                && importer.alphaIsTransparency
+                && !importer.mipmapEnabled
+                && importer.maxTextureSize == 2048;
+            if (upToDate)
+            {
+                return;
+            }
+
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.spritePixelsPerUnit = IconPixelsPerUnit;
+            importer.maxTextureSize = 2048;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.mipmapEnabled = false;
+            importer.filterMode = FilterMode.Bilinear;
+            importer.wrapMode = TextureWrapMode.Clamp;
+            importer.alphaIsTransparency = true;
+            importer.sRGBTexture = true;
+            importer.npotScale = TextureImporterNPOTScale.None;
+
+            TextureImporterSettings settings = new TextureImporterSettings();
+            importer.ReadTextureSettings(settings);
+            settings.spriteMeshType = SpriteMeshType.FullRect;
+            settings.spriteAlignment = (int)SpriteAlignment.Center;
+            settings.spritePivot = new Vector2(0.5f, 0.5f);
+            settings.spriteExtrude = 1;
+            importer.SetTextureSettings(settings);
+            importer.SaveAndReimport();
         }
 
         private static void SavePrefab(GameObject root, string prefabPath)

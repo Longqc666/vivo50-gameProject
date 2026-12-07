@@ -1,4 +1,4 @@
-// D225LevelBuilder.cs —— 三段正式关卡场景生成器（成员3 · 彭靖毅）
+﻿// D225LevelBuilder.cs —— 三段正式关卡场景生成器（成员3 · 彭靖毅）
 //
 // 用法（Unity 菜单）：
 //   D225/关卡/1. 检查关卡资源          → 先看缺什么 Prefab / 图 / 运行时脚本
@@ -580,10 +580,10 @@ namespace D225.Level.EditorTools
             bc.isTrigger = true;
             bc.size = new Vector2(e.W, e.H);
 
-            // 主线出口（DoorScene 留空）：切换由成员6 的 GameManager 按坐标判定
+            // 主线出口（DoorScene 留空且不锁）：切换由成员6 的 GameManager 按坐标判定
             // （RegionCatalog.ExitX / ExitFlag），这里不挂 SceneDoor，避免 [E] 与自动切场景打架，
             // 只留一盏状态灯做视觉提示。邻室门（DoorScene 有值）才挂 SceneDoor。
-            if (!string.IsNullOrEmpty(e.DoorScene))
+            if (!string.IsNullOrEmpty(e.DoorScene) || e.DoorLocked)
             {
                 var type = FindTypeBySimpleName("SceneDoor");
                 if (type == null)
