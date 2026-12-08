@@ -17,5 +17,11 @@ namespace D225.Characters
 
         /// <summary>鬼怪扑击。</summary>
         Lunge = 4,
+
+        /// <summary>警觉/竖耳/抬头锁定：发现玩家前的一次性预警动作。</summary>
+        Alert = 5,
+
+        /// <summary>专属一次性动作（探出、下落、受光、缩回等），由各怪自己的表现层决定含义。</summary>
+        Special = 6,
     }
 }

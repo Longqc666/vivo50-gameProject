@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Linq;
 using D225.Audio;
@@ -14,6 +15,26 @@ public sealed class EnemySceneLayout : MonoBehaviour
     private const float UtilityLockerX = 7.6f;
 
     [SerializeField] private EnemyAI enemyPrefab;
+
+    /// <summary>
+    /// 按「这一只鬼叫什么」给它指定皮肤（帧集）。留空表示沿用预制体自带的帧集。
+    /// 名字就是下面 Place 里传的 actorName，例如 Enemy_Dorm、Enemy_CorridorRear。
+    /// </summary>
+    [Serializable]
+    public sealed class OutfitBinding
+    {
+        [Tooltip("Place 里传的 actorName，例如 Enemy_Dorm / Enemy_CorridorRear")]
+        public string actorName;
+
+        [Tooltip("这只鬼用的帧集；留空表示用预制体默认皮肤")]
+        public CharacterFrameSet frames;
+
+        [Tooltip("这套皮肤的手绘左向帧集；留空会关掉左右步态、退回镜像翻转")]
+        public WardenFacingFrames facingFrames;
+    }
+
+    [Tooltip("按鬼的名字覆盖皮肤；不填的名字用预制体默认皮肤")]
+    [SerializeField] private OutfitBinding[] outfits = new OutfitBinding[0];
 
     private EnemyAI encounter;
     private InspectableClue dormNote;
@@ -113,6 +134,25 @@ public sealed class EnemySceneLayout : MonoBehaviour
         }
     }
 
+    private OutfitBinding FindOutfit(string actorName)
+    {
+        if (outfits == null || string.IsNullOrEmpty(actorName))
+        {
+            return null;
+        }
+
+        for (int i = 0; i < outfits.Length; i++)
+        {
+            OutfitBinding binding = outfits[i];
+            if (binding != null && string.Equals(binding.actorName, actorName, StringComparison.Ordinal))
+            {
+                return binding;
+            }
+        }
+
+        return null;
+    }
+
     private EnemyAI Place(PlayerHiding player, string actorName, float x, int firstPoint, int facing,
         EnemyAI.Senses senses, float patrol, float chase, float vision, Vector2 territory, bool active,
         float[] route, Vector2 silhouette, Color tint)
@@ -138,6 +178,30 @@ public sealed class EnemySceneLayout : MonoBehaviour
         CharacterSpriteAnimator art = enemy.GetComponentInChildren<CharacterSpriteAnimator>(true);
         if (art != null)
         {
+            OutfitBinding outfit = FindOutfit(actorName);
+            if (outfit != null)
+            {
+                if (outfit.frames != null)
+                {
+                    art.SetFrameSet(outfit.frames);
+                }
+
+                WardenFacingPlayer facingPlayer = art.GetComponent<WardenFacingPlayer>();
+                if (facingPlayer != null)
+                {
+                    if (outfit.facingFrames != null)
+                    {
+                        facingPlayer.enabled = true;
+                        facingPlayer.SetFacingFrames(outfit.facingFrames);
+                    }
+                    else
+                    {
+                        // 这套皮肤没配左向帧：关掉左右步态，免得拿默认舍管的左向帧去套别的皮肤。
+                        facingPlayer.enabled = false;
+                    }
+                }
+            }
+
             Vector3 scale = art.transform.localScale;
             art.transform.localScale = new Vector3(scale.x * silhouette.x, scale.y * silhouette.y, scale.z);
             art.GetComponent<SpriteRenderer>().color = tint;

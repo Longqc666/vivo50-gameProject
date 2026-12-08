@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9f710864823a7f48b47cfaab3e69055, type: 3}
+  m_Name: D225_ZombieWardenFrames
+  m_EditorClassIdentifier: 
+  characterName: "丧尸舍管"
+  idle:
+    displayName: "待机"
+    frames:
+    - {fileID: 21300000, guid: 9338c0cd776b4f8492940a2bc3f4c377, type: 3}
+    - {fileID: 21300000, guid: 2509e5e609874222808394c2d86ac13d, type: 3}
+    fps: 3
+    loop: 1
+  walk:
+    displayName: "拖步巡逻"
+    frames:
+    - {fileID: 21300000, guid: 995db69a318042408b0e765db3ad7771, type: 3}
+    - {fileID: 21300000, guid: 98f6852f9a0440799396e25eee899e7c, type: 3}
+    - {fileID: 21300000, guid: d8f363219f054a3784dd0c8008963cc5, type: 3}
+    - {fileID: 21300000, guid: 41aeb13725ad4b8cb1ff25d4081c7f4d, type: 3}
+    - {fileID: 21300000, guid: c530155d13e341d39f6dacce6def36ce, type: 3}
+    - {fileID: 21300000, guid: b0ae02166f044938b8d2602fba5f2ad5, type: 3}
+    - {fileID: 21300000, guid: 41187754541649cba1c15b8b650346cd, type: 3}
+    - {fileID: 21300000, guid: 3eaa6d62ffe64a9dab8483ad77f01640, type: 3}
+    fps: 6
+    loop: 1
+  run:
+    displayName: ""
+    frames: []
+    fps: 8
+    loop: 1
+  chase:
+    displayName: "追击"
+    frames:
+    - {fileID: 21300000, guid: f1c9df2f97a5453fad3e136c002dd8dd, type: 3}
+    - {fileID: 21300000, guid: a2f971a817eb4bf785171d5dd66381e9, type: 3}
+    - {fileID: 21300000, guid: a19179f5dd9645ce9e916d3e7bc21efb, type: 3}
+    - {fileID: 21300000, guid: 006aa697d97d4d88bf8e2d4c53792a31, type: 3}
+    - {fileID: 21300000, guid: b73db62974e0497baa2723d908ae2784, type: 3}
+    - {fileID: 21300000, guid: 8b7fa468f6284a048aee235a760a7ca7, type: 3}
+    - {fileID: 21300000, guid: 3d6e5ef526d94c52a88a8911af7b07b9, type: 3}
+    - {fileID: 21300000, guid: 905bc26a29ba4518861f39337c7307e9, type: 3}
+    fps: 12
+    loop: 1
+  lunge:
+    displayName: "捕获定格"
+    frames:
+    - {fileID: 21300000, guid: 6f61a582c6f24ce1ba2aedb062679751, type: 3}
+    fps: 6
+    loop: 0
