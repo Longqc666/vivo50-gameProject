@@ -15,7 +15,7 @@ public static class EnemyDemoSetup
     private const string PlayerPath = "Assets/Prefabs/Player.prefab";
     private const string SpritePath = "Assets/Art/Placeholder/D225_WhiteSquare.png";
 
-    [MenuItem("D225/Enemy/1. Open Test Scene")]
+    [MenuItem("D225/鬼怪/1. 打开测试场景")]
     public static void Open()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode || !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
@@ -84,7 +84,7 @@ public static class EnemyDemoSetup
         Selection.activeGameObject = ghost;
     }
 
-    [MenuItem("D225/Enemy/3. Add Encounter Layout to Active Scene")]
+    [MenuItem("D225/鬼怪/3. 给当前场景加鬼怪布局")]
     public static void PlaceInActiveLevel()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) return;

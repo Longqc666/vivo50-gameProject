@@ -31,7 +31,7 @@ public static class EnemyDemoVerification
         if (SessionState.GetBool(PendingKey, false)) Hook();
     }
 
-    [MenuItem("D225/Enemy/2. Verify Test Scene")]
+    [MenuItem("D225/鬼怪/2. 验证测试场景")]
     public static void RunMenu()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode || !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
@@ -57,7 +57,7 @@ public static class EnemyDemoVerification
         EditorApplication.isPlaying = true;
     }
 
-    [MenuItem("D225/Enemy/5. Verify Real Catch and Checkpoint")]
+    [MenuItem("D225/鬼怪/5. 验证抓捕与检查点")]
     public static void RunFlowMenu()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode || !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
@@ -73,7 +73,7 @@ public static class EnemyDemoVerification
         EditorApplication.isPlaying = true;
     }
 
-    [MenuItem("D225/Enemy/4. Verify Official Scene Bindings")]
+    [MenuItem("D225/鬼怪/4. 验证正式场景接线")]
     public static void VerifyOfficialScenes()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode || !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;

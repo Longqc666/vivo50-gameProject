@@ -39,11 +39,11 @@ stateDiagram-v2
 | `Assets/Scripts/Enemy/EnemyCatch.cs` | 接触判定、玩家锁定、抓捕通知 |
 | `Assets/Prefabs/Enemy/D225_Enemy.prefab` | 鬼怪的刚体、碰撞体、感知和抓捕组件 |
 | `Assets/Scenes/D225_EnemyTest.unity` | 独立走廊、试验墙、储物柜和玩家，配合 `EnemyDemoSession` 演示 |
-| `Assets/Editor/D225/Enemy/` | 打开测试场景、执行验证、在当前 B/C 场景挂接鬼怪 |
+| `Assets/Editor/D225/Enemy/` | 打开测试场景、执行验证、给当前场景挂接鬼怪布局（`D225 > 鬼怪` 菜单） |
 
-1. 用 `2022.3.62f3c1` 打开已合入这些文件的项目。在 Unity 里选择 `D225 > Enemy > 1. Open Test Scene`，点击 **Play**，再点 **Game** 窗口。
+1. 用 `2022.3.62f3c1` 打开已合入这些文件的项目。在 Unity 里选择 `D225 > 鬼怪 > 1. 打开测试场景`，点击 **Play**，再点 **Game** 窗口。
 2. `A/D` 或方向键移动，左 `Shift` 奔跑，走近青绿色柜子按 `E` 进出，`Esc` 暂停，`R` 重试。鬼怪紫色为巡逻、黄色为调查、红色为追逐、青色为返回。白色标记显示朝向。
-3. 停止 Play 后，选择 `D225 > Enemy > 2. Verify Test Scene`。逐项结果见 Console 中的 `[Enemy Verify]` 和项目下 `Logs/D225EnemyVerification.txt`。
+3. 停止 Play 后，选择 `D225 > 鬼怪 > 2. 验证测试场景`。逐项结果见 Console 中的 `[Enemy Verify]` 和项目下 `Logs/D225EnemyVerification.txt`。
 
 ## 与团队模块接入
 
