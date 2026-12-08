@@ -60,6 +60,7 @@ namespace D225.Flow
             }
 
             overlay.PlayInternal(frame);
+            Debug.Log("[D225] 突脸：开始播放（0.06s 切入 → 0.42s 停留 → 0.30s 淡出）。", overlay);
             return true;
         }
 
@@ -176,6 +177,7 @@ namespace D225.Flow
             playing = false;
             image.sprite = null;
             routine = null;
+            Debug.Log("[D225] 突脸：播放结束。", this);
         }
 
         private void OnDestroy()

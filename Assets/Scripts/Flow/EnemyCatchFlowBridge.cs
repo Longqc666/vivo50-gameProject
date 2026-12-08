@@ -121,7 +121,8 @@ namespace D225.Flow
 
                 // 结算成功后再盖突脸：层序在失败页之上，淡出后自然露出失败页；
                 // 走的是同一帧，中间不会露出失败页。
-                JumpScareOverlay.Play();
+                bool played = JumpScareOverlay.Play();
+                Debug.Log("[D225.流程] 抓捕结算成功（来源 EnemyCatch），突脸播放=" + played + "。", this);
             }
         }
     }
