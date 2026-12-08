@@ -491,14 +491,18 @@ namespace D225.Core
                 return;
             }
 
+            // 读档坐标是玩家真正站过的位置，正常情况下本来就贴地；
+            // 但旧档没存坐标时回落到锚点，地面高度一改同样会悬空，所以这里也过一遍贴地。
+            Vector2 stand = SnapToGround(pendingPosition);
+
             Rigidbody2D body = player.GetComponent<Rigidbody2D>();
             if (body != null)
             {
                 body.velocity = Vector2.zero;
-                body.position = pendingPosition;
+                body.position = stand;
             }
 
-            player.position = pendingPosition;
+            player.position = stand;
             Log("读档回到上次位置 (" + pendingPosition.x.ToString("0.00") + ", " +
                 pendingPosition.y.ToString("0.00") + ")");
         }
@@ -981,6 +985,11 @@ namespace D225.Core
                 Log("没有找到出生点 " + spawnId + "，使用默认坐标 (1.2, -1.04)。", true);
             }
 
+            // 落点是「站立锚点」，但地面碰撞体会被关卡调整（v0.5 把七个场景的顶面从 -1.84 下调到 -2.24），
+            // 锚点没跟着改，直接落位就会悬空 1.2 米再自由落体（约 0.5 秒），看起来像「从天上掉下来」。
+            // 这里向下投射贴到实际地面，地面以后再怎么调都不用改落点数据。
+            position = SnapToGround(position);
+
             Rigidbody2D body = player.GetComponent<Rigidbody2D>();
             if (body != null)
             {
@@ -990,6 +999,15 @@ namespace D225.Core
             }
 
             player.position = position;
+        }
+
+        /// <summary>
+        /// 把落点贴到实际地面。具体实现收在 <see cref="GroundSnap"/>：
+        /// 门口进房间走的是 SceneSpawnPoint，两条路共用同一套规则，免得各写一份、各自踩坑。
+        /// </summary>
+        private Vector2 SnapToGround(Vector2 anchor)
+        {
+            return GroundSnap.Snap(anchor, player);
         }
 
         private Inventory ResolveInventory()
