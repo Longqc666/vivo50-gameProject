@@ -249,7 +249,10 @@ namespace D225.UI
             rect.anchorMin = new Vector2(1f, 0f);
             rect.anchorMax = new Vector2(1f, 0f);
             rect.pivot = new Vector2(1f, 0f);
-            rect.anchoredPosition = new Vector2(-24f, 26f);
+
+            // 右下角已经被背包的 [Tab] 背包 提示占着（prefab 里的 BackpackHint，在 -24/24），
+            // 手电状态叠上去会和它压成一团，所以按那块提示的高度再往上让一行。
+            rect.anchoredPosition = new Vector2(-24f, ResolveBottomOffset());
             rect.sizeDelta = new Vector2(300f, 34f);
 
             TextMeshProUGUI text = label.AddComponent<TextMeshProUGUI>();
@@ -272,6 +275,48 @@ namespace D225.UI
             flashlightText = text;
             flashlightGroup = label.GetComponent<CanvasGroup>();
             flashlightGroup.alpha = 0f;
+        }
+
+        /// <summary>
+        /// 右下角的纵向位置：把背包的 [Tab] 背包 提示顶上去，两块字不叠在一起。
+        /// 提示不存在时用 62（提示高 30 + 底距 24 + 间距 8），保证旧界面也错得开。
+        /// </summary>
+        private float ResolveBottomOffset()
+        {
+            const float fallback = 62f;
+
+            Transform hint = FindDeep(transform, "BackpackHint");
+            var hintRect = hint as RectTransform;
+            if (hintRect == null)
+            {
+                return fallback;
+            }
+
+            return hintRect.anchoredPosition.y + hintRect.sizeDelta.y + 8f;
+        }
+
+        private static Transform FindDeep(Transform root, string childName)
+        {
+            if (root == null)
+            {
+                return null;
+            }
+
+            if (root.name == childName)
+            {
+                return root;
+            }
+
+            for (int i = 0; i < root.childCount; i++)
+            {
+                Transform found = FindDeep(root.GetChild(i), childName);
+                if (found != null)
+                {
+                    return found;
+                }
+            }
+
+            return null;
         }
 
         private void OnFlashlightToggled(bool on)

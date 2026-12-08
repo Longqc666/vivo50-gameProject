@@ -21,7 +21,7 @@ namespace D225.Level
         private void Start()
         {
             // 先恢复任务进度：不管这次从哪个出生点进来，进度都要接上。
-            // 场景里有多个出生点时会被调用多次，RestoreQuestProgress 是幂等的。
+            // 多个出生点都会检查待接收的快照，只有第一个会消费它。
             D225SceneRouter.RestoreQuestProgress(QuestLogLocator.Resolve());
 
             if (string.IsNullOrEmpty(spawnId))
