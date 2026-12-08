@@ -31,6 +31,15 @@ namespace D225.Core
         /// </summary>
         private readonly HashSet<PuzzleFlag> carriedFlags = new HashSet<PuzzleFlag>();
 
+        /// <summary>
+        /// 跨场景搬运的道具 id。背包挂在每个场景的 Player 上，场景一卸载就没了；
+        /// 场景门（SceneDoor）换场景不走 StartTransition，检查点那套恢复不会执行，
+        /// 所以这里在场景加载时订阅背包变化、进新场景再补回去（保险丝要从一楼带到三楼）。
+        /// </summary>
+        private readonly HashSet<string> carriedItemIds = new HashSet<string>(System.StringComparer.Ordinal);
+
+        private Inventory boundInventory;
+
         [Header("表现层（拖入 Assets/Prefabs/UI/D225_FlowMenu.prefab；留空则只有逻辑没有界面）")]
         [SerializeField] private GameObject flowMenuPrefab;
 
@@ -590,6 +599,7 @@ namespace D225.Core
             ApplyPendingPosition();
 
             RestoreFromCheckpoint(restoreInventory: true);
+            RestoreCarriedInventory();
 
             if (replaceCheckpoint)
             {
@@ -701,11 +711,14 @@ namespace D225.Core
             }
 
             RegionInfo region = RegionCatalog.GetBySceneName(scene.name);
+            BindInventoryFromScene();
+
             if (region == null)
             {
                 // 邻室 / 设备间这类可选房间不在区域表里，流程不接管；
-                // 但把跨场景抄下的标记灌进去，免得这些房间里的交互读不到前面的进度。
+                // 但把跨场景抄下的标记与道具灌进去，免得这些房间里的交互读不到前面的进度。
                 ApplyCarriedFlags();
+                RestoreCarriedInventory();
                 return;
             }
 
@@ -714,6 +727,7 @@ namespace D225.Core
 
             // 新场景的进度来源是全新的：把切场景前抄下的标记写回
             ApplyCarriedFlags();
+            RestoreCarriedInventory();
 
             // 每个关卡场景都要有自己的界面实例（HUD 绑的是本场景的角色），
             // 切区过程中也要建好，否则淡入后玩家看不到任务栏/耐力条。
@@ -921,6 +935,102 @@ namespace D225.Core
         }
 
         // ================================================================== 内部：场景对象
+
+        /// <summary>订阅当前场景玩家的背包，把入包/出包记进跨场景清单（不清空旧清单）。</summary>
+        private void BindInventoryFromScene()
+        {
+            GameObject playerObject = GameObject.FindWithTag("Player");
+            Inventory inventory = playerObject != null
+                ? playerObject.GetComponentInChildren<Inventory>(true)
+                : null;
+
+            if (boundInventory == inventory)
+            {
+                playerInventory = inventory;
+                return;
+            }
+
+            if (boundInventory != null)
+            {
+                boundInventory.ItemAdded -= HandleCarriedItemAdded;
+                boundInventory.ItemRemoved -= HandleCarriedItemRemoved;
+            }
+
+            boundInventory = inventory;
+            playerInventory = inventory;
+
+            if (inventory != null)
+            {
+                inventory.ItemAdded += HandleCarriedItemAdded;
+                inventory.ItemRemoved += HandleCarriedItemRemoved;
+            }
+        }
+
+        private void HandleCarriedItemAdded(ItemData item, int count)
+        {
+            if (item != null)
+            {
+                carriedItemIds.Add(item.ItemId);
+            }
+        }
+
+        private void HandleCarriedItemRemoved(ItemData item, int remaining)
+        {
+            if (item != null && remaining <= 0)
+            {
+                carriedItemIds.Remove(item.ItemId);
+            }
+        }
+
+        /// <summary>把跨场景带来的道具补进当前背包；重复的会被 Inventory.TryAdd 拒绝，因此可重复调用。</summary>
+        private void RestoreCarriedInventory()
+        {
+            Inventory inventory = ResolveInventory();
+            if (inventory == null || carriedItemIds.Count == 0)
+            {
+                return;
+            }
+
+            int restored = 0;
+            // 用快照遍历：TryAdd 会触发 ItemAdded，事件里可能改 carriedItemIds
+            foreach (string itemId in new List<string>(carriedItemIds))
+            {
+                ItemData data = FindItemData(itemId);
+                if (data == null)
+                {
+                    Log("跨场景道具「" + itemId + "」不在 ItemData 目录里，无法恢复。", true);
+                    continue;
+                }
+
+                if (inventory.TryAdd(data, out _))
+                {
+                    restored++;
+                }
+            }
+
+            if (restored > 0)
+            {
+                Log("跨场景恢复道具 " + restored + " 件。");
+            }
+        }
+
+        private ItemData FindItemData(string itemId)
+        {
+            if (itemCatalog == null)
+            {
+                return null;
+            }
+
+            foreach (ItemData item in itemCatalog)
+            {
+                if (item != null && string.Equals(item.ItemId, itemId, System.StringComparison.Ordinal))
+                {
+                    return item;
+                }
+            }
+
+            return null;
+        }
 
         private void CacheSceneActors()
         {
@@ -1155,6 +1265,9 @@ namespace D225.Core
             checkpoints.Clear();
             sceneCheckpoints.Clear();
             lastBlockedExitReason = null;
+
+            // 新一局/回主菜单：上一局背包里跨场景带过来的道具不能带进下一局
+            carriedItemIds.Clear();
 
             // 新一局/重试/回主菜单都不该再带着上次读档的坐标
             hasPendingPosition = false;

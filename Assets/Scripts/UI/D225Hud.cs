@@ -43,6 +43,11 @@ namespace D225.UI
         [SerializeField] private Image staminaFill;
         [SerializeField] private CanvasGroup staminaGroup;
 
+        [Header("手电筒状态（留空自动找玩家；文字留空会运行时补一个标签）")]
+        [SerializeField] private PlayerFlashlight flashlight;
+        [SerializeField] private TMP_Text flashlightText;
+        [SerializeField] private CanvasGroup flashlightGroup;
+
         // 上一次已经显示过的反馈版本号，用来保证「同一条反馈只播一次」
         private int seenFeedbackVersion;
         // 反馈条剩余显示时间（秒，倒计时）
@@ -65,6 +70,7 @@ namespace D225.UI
             if (player == null) player = FindObjectOfType<PlayerController>();
             if (inventory == null) inventory = FindObjectOfType<Inventory>();
             if (tracker == null) tracker = FindObjectOfType<PuzzleObjectiveTracker>();
+            if (flashlight == null) flashlight = FindObjectOfType<PlayerFlashlight>();
 
             if (interactor == null)
             {
@@ -95,6 +101,20 @@ namespace D225.UI
                 inventory.ItemAdded += OnItemAdded;
                 inventory.ClueAdded += OnClueAdded;
             }
+
+            // 手电：右下角常驻状态 + 开关时弹一条反馈。
+            // 正式版界面是代码实例化的，检查器里没有地方拖引用，所以这里也必须自动找。
+            EnsureFlashlightLabel();
+            if (flashlight != null)
+            {
+                flashlight.Toggled += OnFlashlightToggled;
+                flashlight.Feedback += ShowFeedback;
+                UpdateFlashlightLabel();
+            }
+            else if (flashlightGroup != null)
+            {
+                flashlightGroup.alpha = 0f;
+            }
         }
 
         private void OnDisable()
@@ -110,6 +130,12 @@ namespace D225.UI
                 inventory.ItemAdded -= OnItemAdded;
                 inventory.ClueAdded -= OnClueAdded;
             }
+
+            if (flashlight != null)
+            {
+                flashlight.Toggled -= OnFlashlightToggled;
+                flashlight.Feedback -= ShowFeedback;
+            }
         }
 
         private void Update()
@@ -117,6 +143,7 @@ namespace D225.UI
             UpdatePrompt();
             UpdateFeedback();
             UpdateStamina();
+            UpdateFlashlightLabel();
         }
 
         /// <summary>提示只在有目标时显示。PlayerInteractor 在暂停/躲藏时会把 CurrentPrompt 清空。</summary>
@@ -201,6 +228,81 @@ namespace D225.UI
             {
                 float target = player.StaminaRatio >= 0.999f ? 0.5f : 1f;
                 staminaGroup.alpha = Mathf.MoveTowards(staminaGroup.alpha, target, Time.unscaledDeltaTime * 2f);
+            }
+        }
+
+        /// <summary>
+        /// 手电状态标签：优先用检查器里拖好的；没拖就按 HUD 自己的布局补一个右下角小字。
+        /// 这样不用改七个场景里的 UI_Canvas 实例，HUD 预制体换了也能直接用。
+        /// </summary>
+        private void EnsureFlashlightLabel()
+        {
+            if (flashlightText != null)
+            {
+                return;
+            }
+
+            GameObject label = new GameObject("FlashlightStatus", typeof(RectTransform), typeof(CanvasGroup));
+            label.transform.SetParent(transform, false);
+
+            RectTransform rect = label.GetComponent<RectTransform>();
+            rect.anchorMin = new Vector2(1f, 0f);
+            rect.anchorMax = new Vector2(1f, 0f);
+            rect.pivot = new Vector2(1f, 0f);
+            rect.anchoredPosition = new Vector2(-24f, 26f);
+            rect.sizeDelta = new Vector2(300f, 34f);
+
+            TextMeshProUGUI text = label.AddComponent<TextMeshProUGUI>();
+            TMP_Text fontSource = objectiveText != null ? objectiveText : promptText;
+            if (fontSource != null)
+            {
+                text.font = fontSource.font;
+            }
+            else if (TMP_Settings.defaultFontAsset != null)
+            {
+                text.font = TMP_Settings.defaultFontAsset;
+            }
+
+            text.fontSize = 22f;
+            text.alignment = TextAlignmentOptions.Right;
+            text.color = new Color32(0xC6, 0xE6, 0xCF, 255);
+            text.raycastTarget = false;
+            text.text = string.Empty;
+
+            flashlightText = text;
+            flashlightGroup = label.GetComponent<CanvasGroup>();
+            flashlightGroup.alpha = 0f;
+        }
+
+        private void OnFlashlightToggled(bool on)
+        {
+            UpdateFlashlightLabel();
+        }
+
+        /// <summary>有手电才显示；没拿到前整组透明，避免剧透。</summary>
+        private void UpdateFlashlightLabel()
+        {
+            if (flashlight == null)
+            {
+                if (flashlightGroup != null)
+                {
+                    flashlightGroup.alpha = 0f;
+                }
+
+                return;
+            }
+
+            bool show = flashlight.HasFlashlight;
+            if (flashlightGroup != null)
+            {
+                flashlightGroup.alpha = show ? 1f : 0f;
+            }
+
+            if (flashlightText != null && show)
+            {
+                flashlightText.text = flashlight.IsOn
+                    ? "手电筒  开  [F]"
+                    : "手电筒  关  [F]";
             }
         }
 

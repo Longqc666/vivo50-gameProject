@@ -5,6 +5,7 @@
         "D225.Interact",
         "D225.Quest",
         "D225.Interact.TestSupport",
+        "Unity.RenderPipelines.Universal.Runtime",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

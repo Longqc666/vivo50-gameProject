@@ -1,7 +1,8 @@
 using UnityEngine;
+using D225.Interact;
 
 [RequireComponent(typeof(Rigidbody2D))]
-public class PlayerController : MonoBehaviour
+public class PlayerController : MonoBehaviour, IFlashlightBlocker
 {
     [Header("移动速度")]
     [SerializeField] private float walkSpeed = 3f;
@@ -35,6 +36,9 @@ public class PlayerController : MonoBehaviour
         rb != null && Mathf.Abs(rb.velocity.x) > 0.1f;
 
     public bool IsControlLocked => controlLocked;
+
+    /// <summary>控制锁定时（对话、过场、被抓）手电不允许切换。</summary>
+    public bool BlocksFlashlight => controlLocked;
 
     private void Awake()
     {

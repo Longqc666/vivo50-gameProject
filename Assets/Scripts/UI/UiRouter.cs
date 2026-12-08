@@ -59,6 +59,12 @@ namespace D225.UI
         public bool InGame { get; private set; }
         public bool IsPaused { get; private set; }
 
+        /// <summary>
+        /// 背包等模态界面自己接管键盘时置 true：本脚本不再处理 Esc，
+        /// 否则同一次 Esc 会一边关背包一边弹出暂停菜单。
+        /// </summary>
+        public bool InputLocked { get; set; }
+
         // 失败/结局界面亮着时，Esc 不应该把玩家「救」回游戏
         private bool escLocked;
 
@@ -180,7 +186,7 @@ namespace D225.UI
 
         private void Update()
         {
-            if (!InGame || escLocked)
+            if (!InGame || escLocked || InputLocked)
             {
                 return;
             }

@@ -3,7 +3,7 @@ using D225.Interact;
 
 [RequireComponent(typeof(PlayerController))]
 [RequireComponent(typeof(Rigidbody2D))]
-public class PlayerHiding : MonoBehaviour, IHidableActor
+public class PlayerHiding : MonoBehaviour, IHidableActor, IFlashlightBlocker
 {
     [Header("运行时观察")]
     [SerializeField] private bool isHidden;
@@ -21,6 +21,9 @@ public class PlayerHiding : MonoBehaviour, IHidableActor
     public bool IsHidden => isHidden;
     public bool IsCatchLocked => isCatchLocked;
     public HidingSpot CurrentSpot { get; private set; }
+
+    /// <summary>柜子里或被抓时手电不能开，已经亮着的也会被压暗，免得从柜门缝里透光。</summary>
+    public bool BlocksFlashlight => isHidden || isCatchLocked;
 
     private void Awake()
     {

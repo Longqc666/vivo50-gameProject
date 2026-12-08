@@ -2,7 +2,8 @@
     "name": "D225.Interact",
     "rootNamespace": "D225.Interact",
     "references": [
-        "D225.Quest"
+        "D225.Quest",
+        "Unity.RenderPipelines.Universal.Runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -28,6 +28,9 @@ MonoBehaviour:
   - key: ui.clue
     clip: {fileID: 8300000, guid: 3b1eb71d1049a8b4c9ec14b4f38704e6, type: 3}
     volume: 0.8
+  - key: ui.flashlight
+    clip: {fileID: 8300000, guid: b504281e1dfa40218b70669b7b60b5ea, type: 3}
+    volume: 0.8
   - key: ui.pickup
     clip: {fileID: 8300000, guid: 021fc2d0a97c5ce4d92fca81a7870bf8, type: 3}
     volume: 0.8

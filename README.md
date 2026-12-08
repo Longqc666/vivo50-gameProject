@@ -64,10 +64,12 @@
 3. **完整流程**：打开 `Assets/Scenes/Scene_Boot.unity` 按 Play → 主菜单点「开始」→ A 区宿舍 → B 区走廊 → C 区门厅 → 结算。
    构建时启动场景同理（Build Settings 第 0 位是 `Scene_Boot`，其后 A → B → C）。
 4. **单区调试**：直接打开 `Scene_A_Dorm` / `Scene_B_Corridor` / `Scene_C_Hall` 按 Play 即可，流程不接管、行为与以前一致；
+   局内按 **Tab** 打开背包（「物品 / 线索」两页，手电筒、保险丝、钥匙等拾取后自动出现），**Tab / Esc** 关闭；
+   拾取手电筒后按 **F** 开关锥形光，HUD 右下角会显示当前状态。
    联调场景仍是 `Assets/Scenes/D225_Sandbox_Puzzle.unity`（**A / D 移动、Shift 奔跑、E 交互**）。
 5. **重新生成流程资源**（界面预制体 / 主菜单场景 / Build Settings）：菜单 `D225/流程/*`，或批处理
    `Unity.exe -batchmode -quit -projectPath . -executeMethod D225.Flow.EditorTools.D225FlowSceneBuilder.BuildAll`。
-6. 跑测试：`Window > General > Test Runner > EditMode > Run All`，当前应为 **111/111** 通过
+6. 跑测试：`Window > General > Test Runner > EditMode > Run All`，当前应为 **121/121** 通过
    （成员4 的 48 条 + 成员6 的 53 条 + 角色表现的 10 条）。
 7. **构建后冒烟**：`Build/Windows/D225.exe -d225-smoke -logFile Build/smoke.log`，应输出
    `SMOKE PASS`（主菜单→A 区没手电被门拦→拿到手电进 B→暂停→门禁拦截→被抓重试→C→出口结算→主菜单，35 项断言；
@@ -101,7 +103,7 @@ Assets/
   Art/Characters/     主角/鬼怪原始帧与 Anim 归一化帧（AI 生图，已登记）
   Art/Placeholder/    自制色块占位图
   Scenes/             Scene_Boot（流程启动）+ Scene_A/B/C（正式三段关卡）+ 联调/测试场景
-  Tests/Interact/     成员4 的 46 条 EditMode 用例
+  Tests/Interact/     成员4 的 57 条 EditMode 用例（含手电筒 9 条）
   Tests/Core/         成员6 的 41 条 EditMode 用例
   Tests/Characters/   7 条角色动画 EditMode 用例
 Packages/             依赖清单（test-framework、ugui）
@@ -146,7 +148,7 @@ docs/                 策划、分工、接口、用例、周会、测试与资�
 ## 状态
 
 **可以直接玩的链路**：`Scene_Boot`（主菜单）→ A 区宿舍 → B 区二楼走廊 → C 区楼梯门厅 → 结算 → 返回主菜单。
-Windows 构建可启动，构建后冒烟 **35 项断言** 通过；EditMode **111/111** 通过。
+Windows 构建可启动，构建后冒烟 **35 项断言** 通过；EditMode **121/121** 通过。
 
 | 模块 | 状态 | 证据 |
 |---|---|---|
@@ -155,7 +157,7 @@ Windows 构建可启动，构建后冒烟 **35 项断言** 通过；EditMode **1
 | 交互与解谜（成员4） | 契约、拾取/背包、四态交互、保险丝→配电箱→门禁→出口谜题链、躲藏点、12 个 Prefab、48 条用例（含 2 条道具图标） | [交付清单](docs/成员4-交付清单.md) |
 | 玩家与镜头（成员1） | 移动/耐力/碰撞、镜头跟随、交互入口、躲藏、噪声、动画与教学 | [模块说明](docs/成员1-玩家模块说明.md) |
 | 鬼怪 AI（成员2） | 巡逻—调查—追逐—返回四态、视听感知、抓捕判定；已摆入 B 区设备间（C 区最新关卡数据里无鬼怪） | [交付说明](docs/成员2-鬼怪AI交付说明.md)、[验证记录](docs/测试/成员2-鬼怪AI验证记录.md) |
-| UI 与音画（成员5） | `D225_Canvas` 整包界面（菜单/暂停/失败/结局/HUD）、字幕、音效接线、灯光三段预设 | [素材清单](docs/素材清单.md) |
+| UI 与音画（成员5） | `D225_Canvas` 整包界面（菜单/暂停/失败/结局/HUD/背包）、字幕、音效接线、灯光三段预设 | [素材清单](docs/素材清单.md) |
 | 流程与集成（成员6） | 六态状态机、任务状态、场景衔接与出口、检查点（含落盘）、失败重试、构建与回归 | [交付清单](docs/成员6-交付清单.md)、[接口说明](docs/流程与集成接口说明.md) |
 | 美术（AI 生成） | 8 张场景背景（6 张 AI 重制 + 2 张早期）、4 张角色立绘 + 17 帧动画、6 张道具图标、5 张 UI 图 | [资源清单](docs/资源清单.md)、[AI素材生成记录](docs/AI素材生成记录.md) |
 

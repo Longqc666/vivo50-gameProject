@@ -22,6 +22,7 @@ GameObject:
   - component: {fileID: 4624854264236628200}
   - component: {fileID: 7630242327807043440}
   - component: {fileID: 1635884331495383915}
+  - component: {fileID: 5112233445566778899}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -265,6 +266,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   interactRadius: 1.2
+  chestOffset: 0.85
   currentPrompt: 
   lastFeedback: 
 --- !u!114 &2304280097444051710
@@ -327,6 +329,34 @@ MonoBehaviour:
   animator: {fileID: 5455639479392064084}
   movingThreshold: 0.15
   runThreshold: 3.9
+--- !u!114 &5112233445566778899
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 388693329897983950}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f3545f6951a4480aabedaa4acaf62f2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  flashlightItemId: item.flashlight
+  toggleKey: 102
+  lightColor: {r: 1, g: 0.93, b: 0.76, a: 1}
+  lightIntensity: 1.35
+  outerRadius: 5
+  innerRadius: 0.35
+  innerAngle: 26
+  outerAngle: 58
+  falloffIntensity: 0.45
+  shoulderOffset: {x: 0.2, y: 0.95}
+  toggleClip: {fileID: 8300000, guid: b504281e1dfa40218b70669b7b60b5ea, type: 3}
+  toggleVolume: 0.85
+  missingItemMessage: "\u8EAB\u4E0A\u6CA1\u6709\u624B\u7535\u7B52\uFF0C\u5148\u53BB\u684C\u4E0A\u627E\u627E\u3002"
+  switchOnMessage: "\u624B\u7535\u7B52\uFF1A\u5F00\uFF08\u518D\u6309 F \u5173\u95ED\uFF09"
+  switchOffMessage: "\u624B\u7535\u7B52\uFF1A\u5173"
+  startOn: 0
 --- !u!1 &532237866656280351
 GameObject:
   m_ObjectHideFlags: 0
