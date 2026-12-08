@@ -350,7 +350,7 @@ MonoBehaviour:
   innerAngle: 26
   outerAngle: 58
   falloffIntensity: 0.45
-  shoulderOffset: {x: 0.2, y: 0.95}
+  shoulderOffset: {x: 0.2, y: 1.4}
   toggleClip: {fileID: 8300000, guid: b504281e1dfa40218b70669b7b60b5ea, type: 3}
   toggleVolume: 0.85
   missingItemMessage: "\u8EAB\u4E0A\u6CA1\u6709\u624B\u7535\u7B52\uFF0C\u5148\u53BB\u684C\u4E0A\u627E\u627E\u3002"

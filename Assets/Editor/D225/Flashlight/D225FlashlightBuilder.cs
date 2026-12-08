@@ -79,7 +79,7 @@ namespace D225.Flashlight.EditorTools
                     SetFloat(so, "innerAngle", 26f);
                     SetFloat(so, "outerAngle", 58f);
                     SetFloat(so, "falloffIntensity", 0.45f);
-                    SetVector2(so, "shoulderOffset", new Vector2(0.2f, 0.95f));
+                    SetVector2(so, "shoulderOffset", new Vector2(0.2f, 1.4f));
                 }
 
                 so.ApplyModifiedPropertiesWithoutUndo();
