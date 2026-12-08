@@ -95,9 +95,19 @@ public sealed class EnemySceneLayout : MonoBehaviour
 
                 var rear = Place(player, "Enemy_CorridorRear", 20.8f, 1, 1, EnemyAI.Senses.SightAndHearing,
                     3.35f, 4.65f, 4f, new Vector2(13.9f, 27.05f), true, new[] { 14.85f, 26.1f },
-                    new Vector2(1.13f, 0.96f), new Color(0.81f, 0.89f, 0.74f));
+                    new Vector2(0.76f, 1.24f), new Color(0.86f, 0.98f, 1f),
+                    hitboxScale: new Vector2(1.13f, 0.96f));
                 rear.ConfigureCorridorPatrol(2.05f, noiseThreshold: 3f);
                 rear.GetComponent<EnemyCatch>().SetContactTolerance(0.2f);
+
+                var playerArt = player.GetComponentInChildren<CharacterSpriteAnimator>(true);
+                var wardenArt = rear.GetComponentInChildren<CharacterSpriteAnimator>(true);
+                if (playerArt != null && wardenArt != null)
+                {
+                    // Use the same material so the room lights and flashlight shade both characters.
+                    wardenArt.GetComponent<SpriteRenderer>().sharedMaterial =
+                        playerArt.GetComponent<SpriteRenderer>().sharedMaterial;
+                }
                 break;
             case "Scene_C_Hall":
                 encounter = Place(player, "Enemy_Hall", 12.75f, 1, 1, EnemyAI.Senses.SightAndHearing,
@@ -155,7 +165,7 @@ public sealed class EnemySceneLayout : MonoBehaviour
 
     private EnemyAI Place(PlayerHiding player, string actorName, float x, int firstPoint, int facing,
         EnemyAI.Senses senses, float patrol, float chase, float vision, Vector2 territory, bool active,
-        float[] route, Vector2 silhouette, Color tint)
+        float[] route, Vector2 silhouette, Color tint, Vector2? hitboxScale = null)
     {
         GameObject group = new GameObject(actorName + " Route");
         group.transform.SetParent(transform, false);
@@ -207,11 +217,12 @@ public sealed class EnemySceneLayout : MonoBehaviour
             art.GetComponent<SpriteRenderer>().color = tint;
         }
 
-        if (silhouette.y < 1f && enemy.TryGetComponent(out BoxCollider2D box))
+        Vector2 collisionScale = hitboxScale ?? silhouette;
+        if (collisionScale.y < 1f && enemy.TryGetComponent(out BoxCollider2D box))
         {
-            float height = box.size.y * silhouette.y;
+            float height = box.size.y * collisionScale.y;
             box.offset -= new Vector2(0f, (box.size.y - height) * 0.5f);
-            box.size = new Vector2(box.size.x * silhouette.x, height);
+            box.size = new Vector2(box.size.x * collisionScale.x, height);
         }
 
         group.SetActive(true);
