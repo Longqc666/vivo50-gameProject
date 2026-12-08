@@ -409,6 +409,9 @@ namespace D225.UI
         {
             if (fadeGroup == null)
             {
+                // 场景里的 UI_Canvas 没拖转场黑幕时，交给独立的 SceneTransitioner。
+                // 不转的话流程层的 FadeOut/FadeIn 会静默跳过，切区域看起来像瞬移。
+                SceneTransitioner.SetInstant(alpha);
                 return;
             }
 
@@ -420,6 +423,8 @@ namespace D225.UI
         {
             if (fadeGroup == null)
             {
+                // 同上：没配黑幕就走 SceneTransitioner 的全屏遮罩，保证过渡一定存在
+                yield return SceneTransitioner.FadeTo(target, seconds);
                 yield break;
             }
 

@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using D225.Quest;
 using D225.Level;
 
@@ -110,7 +109,10 @@ namespace D225.Interact
             D225SceneRouter.SnapshotQuestProgress(context.Quest ?? QuestLogLocator.Resolve());
             D225SceneRouter.Depart(spawnId, string.IsNullOrWhiteSpace(doorId) ? doorPlate : doorId);
             Debug.Log("[D225] 场景门 " + DisplayName + " → " + sceneName + "（出生点 " + spawnId + "）", this);
-            SceneManager.LoadScene(sceneName);
+
+            // 换场走 UI 层的过渡器：黑幕淡出 → 异步加载 → 淡入，并带开门声。
+            // 原来这里是同步 SceneManager.LoadScene，一帧就换完，观感像瞬移。
+            D225.UI.SceneTransitioner.Load(sceneName);
 
             return InteractionResult.Ok(string.IsNullOrEmpty(enterMessage) ? "门开了。" : enterMessage);
         }
