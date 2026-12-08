@@ -40,7 +40,6 @@ namespace D225.Level.EditorTools
         static readonly Color DecorTint = new Color(0.16f, 0.17f, 0.20f, 1f);
         static readonly Color VisionTint = new Color(0.30f, 0.78f, 0.86f, 0.22f);
         static readonly Color CheckpointTint = new Color(0.25f, 0.85f, 0.45f, 0.85f);
-        static readonly Color WaypointTint = new Color(0.95f, 0.42f, 0.55f, 0.85f);
         static readonly Color SpawnTint = new Color(0.35f, 0.72f, 0.95f, 0.9f);
         // 门禁状态灯的世界高度：走廊图门框顶 +0.81、宿舍图门框顶 +1.05，取 1.35 让灯落在两图门框上方的空白墙面。
         const float LampWorldY = 1.12f;
@@ -115,7 +114,7 @@ namespace D225.Level.EditorTools
             if (FindTypeBySimpleName("SceneDoor") == null)
                 missing.Add("  · 脚本 SceneDoor（Assets/Scripts/Level/SceneDoor.cs，场景门交互；缺失时门只是空触发区）");
             if (FindTypeBySimpleName("SceneSpawnPoint") == null)
-                missing.Add("  · 脚本 SceneSpawnPoint（Assets/Scripts/Level/D225SceneRouter.cs，跨场景落点；缺失时玩家不会换位置）");
+                missing.Add("  · 脚本 SceneSpawnPoint（Assets/Scripts/Level/SceneSpawnPoint.cs，跨场景落点；缺失时玩家不会换位置）");
             if (LayerMask.NameToLayer(VisionLayerName) < 0)
                 missing.Add($"  · Layer「{VisionLayerName}」（生成时会自动创建）");
 
@@ -204,7 +203,7 @@ namespace D225.Level.EditorTools
                         Bump("检查点");
                         break;
                     case D225LevelLayoutData.Kind.Waypoint:
-                        go = CreateMarker(e, WaypointTint, "Gizmo_WP");
+                        go = new GameObject(e.Name);
                         Bump("巡逻路点");
                         break;
                     case D225LevelLayoutData.Kind.Hint:
@@ -249,8 +248,8 @@ namespace D225.Level.EditorTools
             CreateEventSystem();
             Bump("EventSystem");
 
-            // ---- 鬼怪接线（成员2 的 EnemyAI 要求场景实例上挂玩家与巡逻点）
-            WireEnemy(root.transform, playerGo);
+            if (EnemySceneLayout.ExpectedCount(Path.GetFileNameWithoutExtension(spec.ScenePath)) > 0)
+                EnemyDemoSetup.AddEncounterLayout(scene);
 
             // ---- UI 接线（HUD 与教学提示同样要在实例上拖引用）
             WireUI(root.transform, playerGo);
@@ -491,62 +490,6 @@ namespace D225.Level.EditorTools
         {
             var p = so.FindProperty(prop);
             if (p != null && p.propertyType == SerializedPropertyType.String) p.stringValue = value ?? "";
-        }
-
-        /// <summary>
-        /// 成员2 的 EnemyAI 要求「在场景实例上」手动指定玩家与有序巡逻点，否则 Awake 里会 LogError 并自禁用。
-        /// 这里代为接上：target = 玩家身上的 PlayerHiding；patrolPoints = 场景里的 Patrol_WP_*。
-        /// </summary>
-        static void WireEnemy(Transform root, GameObject playerGo)
-        {
-            if (root == null) return;
-
-            MonoBehaviour ai = null;
-            foreach (var b in root.GetComponentsInChildren<MonoBehaviour>(true))
-            {
-                if (b != null && b.GetType().Name == "EnemyAI") { ai = b; break; }
-            }
-            if (ai == null) return;
-
-            var so = new SerializedObject(ai);
-
-            if (playerGo != null)
-            {
-                MonoBehaviour hiding = null;
-                foreach (var b in playerGo.GetComponents<MonoBehaviour>())
-                {
-                    if (b != null && b.GetType().Name == "PlayerHiding") { hiding = b; break; }
-                }
-                if (hiding != null)
-                {
-                    var prop = so.FindProperty("target");
-                    if (prop != null) prop.objectReferenceValue = hiding;
-                }
-                else
-                {
-                    Debug.LogWarning("[D225] 玩家身上没找到 PlayerHiding，鬼怪感知不会工作。");
-                }
-            }
-
-            var points = root.GetComponentsInChildren<Transform>(true)
-                .Where(t => t != null && t.name.StartsWith("Patrol_WP_", StringComparison.Ordinal))
-                .OrderBy(t => t.name, StringComparer.Ordinal)
-                .ToArray();
-
-            var arr = so.FindProperty("patrolPoints");
-            if (arr != null && points.Length > 0)
-            {
-                arr.arraySize = points.Length;
-                for (int i = 0; i < points.Length; i++)
-                    arr.GetArrayElementAtIndex(i).objectReferenceValue = points[i];
-            }
-            else if (points.Length == 0)
-            {
-                Debug.LogWarning("[D225] 场景里没有 Patrol_WP_* 巡逻点，鬼怪无法巡逻。");
-            }
-
-            so.ApplyModifiedPropertiesWithoutUndo();
-            Debug.Log($"[D225] 鬼怪已接线：玩家 {(playerGo != null ? "已接" : "缺失")}，巡逻点 {points.Length} 个。");
         }
 
         /// <summary>按类型名在作用域里找第一个 MonoBehaviour。</summary>

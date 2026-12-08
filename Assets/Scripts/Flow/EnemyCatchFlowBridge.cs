@@ -113,6 +113,9 @@ namespace D225.Flow
                     return;
                 }
 
+                // EnemyCatch 已直接提交成功时，事件仍会发给本地订阅者。
+                if (manager.State == D225.Core.GameStateId.Failed) return;
+
                 if (!manager.NotifyPlayerCaught("EnemyCatch"))
                 {
                     Debug.LogWarning("[D225.流程] 抓捕已发生，但流程没有进入失败态（可能正在暂停/加载/已结算）。", this);
