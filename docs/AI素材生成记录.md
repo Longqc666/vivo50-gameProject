@@ -4,10 +4,10 @@
 > 课程要求「AI 生成素材需说明使用方式和人工复核」（策划案 §13），本表用于登记。
 > 复核人一栏仍需成员5 / 美术负责人人工填写，并核对画面内容与提示词一致。
 
-- 最近更新：2026-12-07 23:57:48
+- 最近更新：2026-12-08 15:59:31
 - 生成模型：`gpt-image-2.5`
 - 接口地址：`https://task.65536.space`
-- 资产条数：38
+- 资产条数：39
 
 ## 1. 汇总
 
@@ -51,6 +51,7 @@
 | 36 | `bg_stairs_up` | `Assets/Art/Level/D225_BG_StairsUp_AI.png` | scene | 1920×1080 | 2026-12-07 23:35:52 | `0fc38a7e9572` |
 | 37 | `prop_locker` | `Assets/Art/Props/D225_Prop_Locker.png` | icon | 1024×1536 | 2026-12-07 23:39:15 | `f2f1a94eb73d` |
 | 38 | `ui_jumpscare` | `Assets/Art/UI/D225_UI_JumpScare.png` | ui | 1920×1080 | 2026-12-07 23:57:48 | `7b7bc8d78c72` |
+| 39 | `bg_keeper_room` | `Assets/Art/Level/D225_BG_KeeperRoom_AI.png` | scene | 1920×1080 | 2026-12-08 15:59:31 | `8745210511de` |
 
 ## 2. 提示词全文
 
@@ -620,6 +621,21 @@
 
 ```text
 2D hand-drawn animation background art for a Chinese university dormitory horror game, set in a late-2000s campus building at night. Comic ink line art with clean thin dark outlines, flat cel-shaded colour fills, cross-hatching and screentone shading, muted desaturated palette limited to off-white, pale gray-green and dusty beige, strong graphic shadow shapes, quiet oppressive atmosphere, clean uncluttered composition, graphic novel illustration quality, no photorealistic rendering. Full-frame horror jump-scare illustration in the same ink line art and cross-hatching style, no UI frame, no border, no text, no letterboxing. First-person jump scare frame, the instant she reaches the player: the creature's face has lunged right into the camera and fills the whole frame, so close that the top of her head is cut off by the frame edge. Pale grey-green skin with fine cracks and dirt, long wet black hair hanging across her face in separate strands, one huge bloodshot eye staring straight into the lens through the hair, the other eye hidden behind hair, mouth open far too wide showing dark gums and small uneven teeth, the tip of her nose almost touching the viewer, chin and jaw at the bottom of the frame. Lit harshly from below by a cold blue-white light, everything else swallowed in pure black, heavy shadow around the edges. Drawn as ink line art with dense cross-hatching and screentone, very high contrast, grainy, unsettling, no gore. Avoid: no text, no letters, no watermark, no logo, no signature, no gore, no blood, no chibi, no oversaturated colours, no photorealistic 3D render, no glossy CGI lighting, no lens flare, no bokeh, no daytime sunlight, no text, no blood spray, no horns, no extra eyes, no full body, no room background, no symmetrical face, no beauty retouch, no bright colours.
+```
+
+- 人工复核：待填（复核人：____；是否可用于当前场景：是/否；修改说明：____）
+
+### `bg_keeper_room`
+
+- 文件：`Assets/Art/Level/D225_BG_KeeperRoom_AI.png`
+- 请求尺寸：1536x1024 → 输出：1920×1080
+- 模型：`gpt-image-2.5`
+- 生成时间：2026-12-08 15:59:31
+- 用途：一楼大厅舍管室（值班桌、钥匙板、监控小屏，可作线索与钥匙来源）
+- 提示词：
+
+```text
+2D hand-drawn animation background art for a Chinese university dormitory horror game, set in a late-2000s campus building at night. Comic ink line art with clean thin dark outlines, flat cel-shaded colour fills, cross-hatching and screentone shading, muted desaturated palette limited to off-white, pale gray-green and dusty beige, strong graphic shadow shapes, quiet oppressive atmosphere, clean uncluttered composition, graphic novel illustration quality, no photorealistic rendering. Flat orthographic side elevation as a 2D side-scrolling stage background, camera at eye level looking straight at the wall, no perspective convergence, no vanishing point, everything arranged left to right across the frame, a horizontal walkable floor strip along the bottom edge for the character to stand on, nothing important cropped at the frame edges. Flat orthographic side elevation of a small dormitory caretaker's office on the ground floor of an old university dormitory at night, camera looking straight at one flat wall parallel to the picture plane. A continuous worn tile floor runs along the whole bottom sixth of the frame from the left edge to the right edge, drawn level and wide enough for a person to walk along. Left of centre stands a heavy wooden duty desk facing the viewer, on it a small desk lamp glowing warm amber, a stack of register books, a covered enamel mug, a bakelite radio and a small old CCTV monitor showing grey static. Behind the desk the wall carries a wooden key board with two rows of metal keys on hooks and blank paper tags. To the right a tall metal filing cabinet and a narrow single bed with a folded grey blanket and a pillow. On the left wall a door with a small wired-glass window and a round wall clock above it. A dark window on the right looks out into the dim lobby. Peeling paint, damp stains and cables running along the skirting. No people, no text. Everything stays flat and frontal, only the floor strip has slight depth. The floor surface line sits at about 84 percent of the image height, measured from the top. Avoid: no text, no letters, no watermark, no logo, no signature, no gore, no blood, no chibi, no oversaturated colours, no photorealistic 3D render, no glossy CGI lighting, no lens flare, no bokeh, no daytime sunlight, no people, no text, no deep perspective, no wall reaching the bottom edge, no floor filling the frame, no bright daylight.
 ```
 
 - 人工复核：待填（复核人：____；是否可用于当前场景：是/否；修改说明：____）

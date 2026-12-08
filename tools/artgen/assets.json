@@ -75,6 +75,19 @@
       "notes": "一楼楼梯厅：楼梯下来后通往门厅的过渡空间（衔接楼梯间与门厅）"
     },
     {
+      "id": "bg_keeper_room",
+      "category": "scene",
+      "enabled": true,
+      "profile": "landscape",
+      "fit": "cover",
+      "size": [1920, 1080],
+      "transparent": false,
+      "output": "Assets/Art/Level/D225_BG_KeeperRoom_AI.png",
+      "prompt": "Flat orthographic side elevation of a small dormitory caretaker's office on the ground floor of an old university dormitory at night, camera looking straight at one flat wall parallel to the picture plane. A continuous worn tile floor runs along the whole bottom sixth of the frame from the left edge to the right edge, drawn level and wide enough for a person to walk along. Left of centre stands a heavy wooden duty desk facing the viewer, on it a small desk lamp glowing warm amber, a stack of register books, a covered enamel mug, a bakelite radio and a small old CCTV monitor showing grey static. Behind the desk the wall carries a wooden key board with two rows of metal keys on hooks and blank paper tags. To the right a tall metal filing cabinet and a narrow single bed with a folded grey blanket and a pillow. On the left wall a door with a small wired-glass window and a round wall clock above it. A dark window on the right looks out into the dim lobby. Peeling paint, damp stains and cables running along the skirting. No people, no text. Everything stays flat and frontal, only the floor strip has slight depth. The floor surface line sits at about 84 percent of the image height, measured from the top",
+      "negative": "no people, no text, no deep perspective, no wall reaching the bottom edge, no floor filling the frame, no bright daylight",
+      "notes": "一楼大厅舍管室（值班桌、钥匙板、监控小屏，可作线索与钥匙来源）"
+    },
+    {
       "id": "bg_dorm",
       "category": "scene",
       "enabled": true,
