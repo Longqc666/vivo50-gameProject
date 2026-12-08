@@ -22,16 +22,17 @@ public static class EnemyOutfitSetup
     /// <summary>哪个场景的哪只鬼换成舍管皮肤。没列出的鬼保持旧贴图。</summary>
     private static readonly Dictionary<string, string[]> WardenActorsByScene = new Dictionary<string, string[]>
     {
-        { "Assets/Scenes/Scene_A_Dorm.unity", new[] { "Enemy_Dorm" } },
-        { "Assets/Scenes/Scene_B_Corridor.unity", new[] { "Enemy_CorridorFront", "Enemy_CorridorRear" } },
-        { "Assets/Scenes/Scene_C_Hall.unity", new[] { "Enemy_Hall" } },
-        // 222（蹲姿伏击）和 226（纯听觉）留给后面的伏击种 / 听声兽，先保持旧贴图
+        // 目前只有 B 区后段那只换成舍管；其余场景保持原型鬼贴图
+        { "Assets/Scenes/Scene_A_Dorm.unity", new string[0] },
+        { "Assets/Scenes/Scene_B_Corridor.unity", new[] { "Enemy_CorridorRear" } },
+        { "Assets/Scenes/Scene_C_Hall.unity", new string[0] },
+        // 222（蹲姿伏击）和 226（纯听觉）留给后面的伏击种 / 听声兽
         { "Assets/Scenes/Scene_Room_222.unity", new string[0] },
         { "Assets/Scenes/Scene_Room_226.unity", new string[0] },
         { "Assets/Scenes/Scene_Room_Utility.unity", new string[0] },
     };
 
-    [MenuItem("D225/鬼怪/7. 一键配置舍管皮肤（A/B/C）")]
+    [MenuItem("D225/鬼怪/7. 一键配置舍管皮肤（按表）")]
     public static void ApplyAll()
     {
         var frames = AssetDatabase.LoadAssetAtPath<CharacterFrameSet>(WardenFramesPath);
