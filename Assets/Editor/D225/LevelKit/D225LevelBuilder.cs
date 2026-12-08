@@ -58,6 +58,14 @@ namespace D225.Level.EditorTools
         [MenuItem("D225/关卡/2. 生成关卡场景（A/B/C + 三间邻室）", priority = 11)]
         public static void BuildAllScenesMenu()
         {
+            if (!EditorUtility.DisplayDialog("用旧数据生成场景",
+                    "这个菜单读的是写死的 D225LevelLayoutData.g.cs。\n" +
+                    "新流程请用「D225/关卡编辑器」，数据在 D225_LevelDefinition.asset 里。\n\n" +
+                    "继续用旧数据覆盖全部关卡场景？", "继续（旧数据）", "取消"))
+            {
+                return;
+            }
+
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             {
                 Debug.LogWarning("[D225] 已取消生成（当前场景未保存）。");
@@ -98,10 +106,16 @@ namespace D225.Level.EditorTools
 
         static string CheckAssets()
         {
+            return CheckAssets(D225LevelLayoutData.Entries);
+        }
+
+        /// <summary>按给定条目检查资源（关卡编辑器用，数据来自 D225LevelDefinition 资产）。</summary>
+        public static string CheckAssets(D225LevelLayoutData.Entry[] entries)
+        {
             var missing = new List<string>();
             var seen = new HashSet<string>();
 
-            foreach (var e in D225LevelLayoutData.Entries)
+            foreach (var e in entries)
             {
                 if (string.IsNullOrEmpty(e.AssetPath)) continue;
                 if (!seen.Add(e.AssetPath)) continue;
@@ -137,18 +151,25 @@ namespace D225.Level.EditorTools
         /// <summary>生成全部三段场景并保存，返回报告。</summary>
         public static string BuildAllScenes()
         {
+            return BuildAllScenes(D225LevelLayoutData.Scenes, D225LevelLayoutData.Entries);
+        }
+
+        /// <summary>按给定数据生成全部场景（关卡编辑器用）。</summary>
+        public static string BuildAllScenes(D225LevelLayoutData.SceneSpec[] sceneSpecs,
+                                            D225LevelLayoutData.Entry[] entries)
+        {
             EnsureVisionLayer();
             var sb = new System.Text.StringBuilder();
             sb.AppendLine("【D225 关卡生成】");
             if (!AssetDatabase.IsValidFolder(ScenesDir))
                 AssetDatabase.CreateFolder("Assets", "Scenes");
 
-            foreach (var spec in D225LevelLayoutData.Scenes)
+            foreach (var spec in sceneSpecs)
             {
-                var entries = D225LevelLayoutData.Entries
+                var sceneEntries = entries
                     .Where(e => e.Scene == spec.Key)
                     .ToArray();
-                var stats = BuildOneScene(spec, entries);
+                var stats = BuildOneScene(spec, sceneEntries);
                 sb.AppendLine($"· {spec.Title}：{spec.ScenePath}");
                 foreach (var kv in stats) sb.AppendLine($"    {kv.Key,-12} {kv.Value}");
             }
@@ -159,7 +180,31 @@ namespace D225.Level.EditorTools
             return sb.ToString();
         }
 
-        static Dictionary<string, int> BuildOneScene(D225LevelLayoutData.SceneSpec spec,
+        /// <summary>只生成一个场景（关卡编辑器的「生成当前场景」）。</summary>
+        public static string BuildOneSceneByKey(string sceneKey,
+                                                D225LevelLayoutData.SceneSpec[] sceneSpecs,
+                                                D225LevelLayoutData.Entry[] entries)
+        {
+            EnsureVisionLayer();
+            var spec = sceneSpecs.FirstOrDefault(s => s.Key == sceneKey);
+            if (spec == null)
+            {
+                return "找不到场景：" + sceneKey;
+            }
+
+            var sceneEntries = entries.Where(e => e.Scene == spec.Key).ToArray();
+            var stats = BuildOneScene(spec, sceneEntries);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine("【D225 单场景生成】" + spec.Title);
+            sb.AppendLine("· " + spec.ScenePath);
+            foreach (var kv in stats) sb.AppendLine($"    {kv.Key,-12} {kv.Value}");
+            return sb.ToString();
+        }
+
+        public static Dictionary<string, int> BuildOneScene(D225LevelLayoutData.SceneSpec spec,
                                                      D225LevelLayoutData.Entry[] entries)
         {
             var counts = new Dictionary<string, int>();
@@ -758,9 +803,15 @@ namespace D225.Level.EditorTools
 
         static string WriteBuildSettings()
         {
+            return WriteBuildSettings(D225LevelLayoutData.Scenes);
+        }
+
+        /// <summary>按给定场景列表补充 Build Settings（只追加，不删除）。</summary>
+        public static string WriteBuildSettings(D225LevelLayoutData.SceneSpec[] sceneSpecs)
+        {
             var list = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
             var added = new List<string>();
-            foreach (var spec in D225LevelLayoutData.Scenes)
+            foreach (var spec in sceneSpecs)
             {
                 if (list.Any(s => string.Equals(s.path, spec.ScenePath, StringComparison.OrdinalIgnoreCase)))
                     continue;
@@ -780,10 +831,10 @@ namespace D225.Level.EditorTools
             for (int i = 0; i < EditorBuildSettings.scenes.Length; i++)
                 sb.AppendLine($"  {i}. {EditorBuildSettings.scenes[i].path}" +
                               (EditorBuildSettings.scenes[i].enabled ? "" : "（未勾选）"));
-            sb.AppendLine(EditorBuildSettings.scenes.Length > 0 &&
-                          EditorBuildSettings.scenes[0].path == D225LevelLayoutData.Scenes[0].ScenePath
+            sb.AppendLine(EditorBuildSettings.scenes.Length > 0 && sceneSpecs.Length > 0 &&
+                          EditorBuildSettings.scenes[0].path == sceneSpecs[0].ScenePath
                 ? "启动场景 = 区域A，正确。"
-                : "警告：启动场景不是区域A，请在 Build Settings 里把 Scene_A_Dorm 拖到第 0 位。");
+                : "提示：Build Settings 第 0 位不是关卡数据的第一个场景（当前启动场景是 Scene_Boot 时属于正常）。");
             return sb.ToString();
         }
 

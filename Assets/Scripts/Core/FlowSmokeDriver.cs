@@ -136,11 +136,11 @@ namespace D225.Core
             Check(PlayerPrefs.HasKey(GameManager.SaveKey), "进入 B 区后检查点应已写入 PlayerPrefs");
             yield return CaptureScreenshot("smoke-b2.png");
 
-            // ---- B 区未开楼梯门：应被拦（T11 前置）
-            yield return WalkToX(RegionCatalog.StairDoorX + 0.4f, "走向楼梯门（未开门）", allowStuck: true);
+            // ---- B 区已没有坐标出口：走到走廊尽头也不会自动切区
+            yield return WalkToX(43.5f, "走向下楼梯门口", allowStuck: true);
             yield return new WaitForSecondsRealtime(1.2f);
             Check(manager.CurrentRegion != null && manager.CurrentRegion.Id == "B",
-                  "未开楼梯门不应离开 B 区，实际在 " + (manager.CurrentRegion?.Id ?? "null"));
+                  "B 区不应再有坐标出口，实际在 " + (manager.CurrentRegion?.Id ?? "null"));
 
             // ---- 抓捕 → 失败 → 从检查点重试（T09）
             manager.Quest.SetFlag(PuzzleFlag.FuseAcquired); // 造一条「永久进度」，重试后必须还在
@@ -164,9 +164,15 @@ namespace D225.Core
                   "重试后检查点应仍在 B 区");
             Check(manager.Quest.HasFlag(PuzzleFlag.FuseAcquired), "重试后永久进度（FuseAcquired）应保留");
 
-            // ---- 开门后应切 C 区
-            manager.Quest.SetFlag(PuzzleFlag.StairDoorUnlocked);
-            yield return WalkToX(RegionCatalog.StairDoorX + 0.6f, "开门后走向楼梯门", allowStuck: true);
+            // ---- 下楼梯门 → 一楼大厅（C 区）
+            IInteractable downHall = FindInteractable("Door_DownHall");
+            Check(downHall != null, "B 区应有一扇通往一楼大厅的下楼梯门 Door_DownHall");
+            if (downHall != null)
+            {
+                GameObject playerObject = GameObject.FindWithTag("Player");
+                InteractionResult open = downHall.Interact(InteractionContext.For(playerObject));
+                Check(open.Succeeded, "下楼梯门应能打开：" + open.Message);
+            }
             yield return WaitRegion("C", "进入 C 区");
 
             // ---- 结算（T11）：真的走进出口安全区，而不是直接写标记
@@ -346,6 +352,25 @@ namespace D225.Core
             yield return null;
             yield return null;
             Log("截图：" + path);
+        }
+
+        private static IInteractable FindInteractable(string objectName)
+        {
+            MonoBehaviour[] behaviours = FindObjectsOfType<MonoBehaviour>(true);
+            foreach (MonoBehaviour behaviour in behaviours)
+            {
+                if (behaviour == null || !string.Equals(behaviour.name, objectName, System.StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                if (behaviour is IInteractable interactable)
+                {
+                    return interactable;
+                }
+            }
+
+            return null;
         }
 
         private static void SetPosition(GameObject player, Vector2 position)

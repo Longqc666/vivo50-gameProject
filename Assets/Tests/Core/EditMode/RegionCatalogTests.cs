@@ -73,35 +73,16 @@ namespace D225.Core.Tests
         }
 
         [Test]
-        public void RegionB_BlockedWithoutStairDoorFlag()
+        public void RegionB_HasNoCoordinateExit()
         {
-            bool allowed = RegionCatalog.TryResolveExit("B", RegionCatalog.StairDoorX + 0.5f, log,
-                                                        out RegionInfo next, out string reason);
+            // 12-08 楼梯改造：二楼右端改成「下楼梯」场景门直达一楼大厅，B 区不再有坐标出口。
+            Assert.IsFalse(RegionCatalog.Get("B").HasExit);
 
-            Assert.IsFalse(allowed);
+            log.SetFlag(PuzzleFlag.StairDoorUnlocked);
+            Assert.IsFalse(RegionCatalog.TryResolveExit("B", 47.9f, log,
+                                                       out RegionInfo next, out string reason));
             Assert.IsNull(next);
-            StringAssert.Contains("楼梯门还锁着", reason);
-        }
-
-        [Test]
-        public void RegionB_AllowedOnceStairDoorUnlocked()
-        {
-            log.SetFlag(PuzzleFlag.StairDoorUnlocked);
-
-            bool allowed = RegionCatalog.TryResolveExit("B", RegionCatalog.StairDoorX, log,
-                                                        out RegionInfo next, out _);
-
-            Assert.IsTrue(allowed);
-            Assert.AreEqual("C", next.Id);
-        }
-
-        [Test]
-        public void RegionB_WaitsUntilPlayerReachesDoor()
-        {
-            log.SetFlag(PuzzleFlag.StairDoorUnlocked);
-            Assert.IsFalse(RegionCatalog.TryResolveExit("B", RegionCatalog.StairDoorX - 1f, log,
-                                                       out _, out string reason));
-            Assert.IsEmpty(reason); // 还没走到，不算「条件不满足」
+            Assert.IsEmpty(reason);
         }
 
         [Test]

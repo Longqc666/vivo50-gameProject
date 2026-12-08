@@ -62,9 +62,10 @@ namespace D225.Core
         /// </summary>
         public const float DormDoorX = 1.1f;
 
-        /// <summary>B 区楼梯门：门禁中心 27.085、宽 1.4，玩家开锁后走到 27.9 视为出门。</summary>
-        public const float StairDoorX = 27.9f;
-
+        /// <summary>
+        /// B 区现在没有坐标出口：走廊右端的下楼梯是一扇场景门，直接进一楼大厅（C 区）。
+        /// 原来「钥匙 + 供电」的楼梯门与 StairDoorX 已随楼梯改造删除。
+        /// </summary>
         public static readonly RegionInfo[] All =
         {
             new RegionInfo("A", "区域A 225宿舍", "Scene_A_Dorm", "CP_A_Spawn")
@@ -75,14 +76,8 @@ namespace D225.Core
                 ExitBlockedHint = "门缝里什么都看不见：先把手电筒找出来。",
                 NextRegionId = "B"
             },
-            new RegionInfo("B", "区域B 二楼走廊与设备间", "Scene_B_Corridor", "CP_B_Entry")
-            {
-                ExitX = StairDoorX,
-                ExitFlag = PuzzleFlag.StairDoorUnlocked,
-                ExitBlockedHint = "楼梯门还锁着：先用门禁钥匙把楼梯门打开。",
-                NextRegionId = "C"
-            },
-            new RegionInfo("C", "区域C 楼梯间与一楼门厅", "Scene_C_Hall", "CP_C_Entry")
+            new RegionInfo("B", "区域B 二楼走廊与楼梯", "Scene_B_Corridor", "CP_B_Entry"),
+            new RegionInfo("C", "区域C 一楼楼梯间、走廊与门厅", "Scene_C_Hall", "CP_C_Entry")
         };
 
         /// <summary>第一段区域（主菜单「开始游戏」进入这里）。</summary>
