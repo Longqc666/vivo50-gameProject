@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 890003303}
   - component: {fileID: 890003304}
   - component: {fileID: 890003305}
+  - component: {fileID: 7261942308464268142}
   m_Layer: 2
   m_Name: Visual
   m_TagString: Untagged
@@ -114,6 +115,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   animator: {fileID: 890003304}
+--- !u!114 &7261942308464268142
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 890003301}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ed3dee5ba404d80bb41fd225f544685, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  facingFrames: {fileID: 0}
 --- !u!1 &3788844564845668846
 GameObject:
   m_ObjectHideFlags: 0
