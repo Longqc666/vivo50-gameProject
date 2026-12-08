@@ -2207,10 +2207,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   enemyPrefab: {fileID: 1375410376822537632, guid: 1d1ddbc4c4ad07048beb992688a3aef1, type: 3}
-  outfits:
-  - actorName: Enemy_Hall
-    frames: {fileID: 11400000, guid: 1e616ab11e794f88a7c930158a599625, type: 2}
-    facingFrames: {fileID: 11400000, guid: 70f37673419b4104bdf4afba503a5173, type: 2}
 --- !u!4 &1197547109
 Transform:
   m_ObjectHideFlags: 0
