@@ -114,7 +114,7 @@ namespace D225.Level.EditorTools
             if (FindTypeBySimpleName("SceneDoor") == null)
                 missing.Add("  · 脚本 SceneDoor（Assets/Scripts/Level/SceneDoor.cs，场景门交互；缺失时门只是空触发区）");
             if (FindTypeBySimpleName("SceneSpawnPoint") == null)
-                missing.Add("  · 脚本 SceneSpawnPoint（Assets/Scripts/Level/D225SceneRouter.cs，跨场景落点；缺失时玩家不会换位置）");
+                missing.Add("  · 脚本 SceneSpawnPoint（Assets/Scripts/Level/SceneSpawnPoint.cs，跨场景落点；缺失时玩家不会换位置）");
             if (LayerMask.NameToLayer(VisionLayerName) < 0)
                 missing.Add($"  · Layer「{VisionLayerName}」（生成时会自动创建）");
 
