@@ -1,0 +1,3792 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 723cff2808b77164c9c90dabe8bb50ce, type: 3}
+  m_Name: D225_LevelDefinition
+  m_EditorClassIdentifier: 
+  scenes:
+  - key: RUTIL
+    title: "\u8BBE\u5907\u95F4"
+    scenePath: Assets/Scenes/Scene_Room_Utility.unity
+    backgroundPath: Assets/Art/Level/D225_BG_Utility_AI.png
+    width: 9.6
+    backgroundCount: 1
+    entryX: 1.4
+    goal: "\u5728\u8BBE\u5907\u95F4\u627E\u5230\u5907\u7528\u4FDD\u9669\u4E1D\uFF0C\u88C5\u56DE\u5899\u4E0A\u7684\u914D\u7535\u7BB1\u6062\u590D\u4F9B\u7535"
+    threat: "\u65E0\uFF08\u95E8\u53E3\u5C31\u662F\u8D70\u5ECA\uFF0C\u968F\u65F6\u53EF\u80FD\u6709\u4EBA\u8FC7\u6765\uFF09"
+  - key: A
+    title: "\u533A\u57DFA 225\u5BBF\u820D"
+    scenePath: Assets/Scenes/Scene_A_Dorm.unity
+    backgroundPath: Assets/Art/Level/D225_BG_Dorm_AI.png
+    width: 9.6
+    backgroundCount: 1
+    entryX: 2.2
+    goal: "\u62FF\u5230\u624B\u7535\u4E0E\u4FBF\u7B3A\uFF0C\u5B66\u4F1A\u79FB\u52A8/\u8C03\u67E5/\u62FE\u53D6\uFF0C\u63A8\u95E8\u8FDB\u8D70\u5ECA"
+    threat: "\u65E0\u4E3B\u52A8\u5A01\u80C1\uFF08\u5B89\u5168\u6559\u5B66\u533A\uFF09"
+  - key: B
+    title: "\u533A\u57DFB \u4E8C\u697C\u8D70\u5ECA\u4E0E\u697C\u68AF"
+    scenePath: Assets/Scenes/Scene_B_Corridor.unity
+    backgroundPath: Assets/Art/Level/D225_BG_Corridor_AI.png
+    width: 48
+    backgroundCount: 5
+    entryX: 1.2
+    goal: "\u8EB2\u8FC7\u5DE1\u903B\uFF0C\u53D6\u4FDD\u9669\u4E1D\u4FEE\u914D\u7535\u7BB1\uFF0C\u62FF\u94A5\u5319\u5F00\u697C\u68AF\u95E8"
+    threat: "\u5DE1\u903B\u2014\u8C03\u67E5\u2014\u8FFD\u9010\uFF08\u9996\u6B21\u51FA\u73B0\u5A01\u80C1\uFF09"
+  - key: C
+    title: "\u533A\u57DFC \u4E00\u697C\u697C\u68AF\u95F4\u3001\u8D70\u5ECA\u4E0E\u95E8\u5385"
+    scenePath: Assets/Scenes/Scene_C_Hall.unity
+    backgroundPath: Assets/Art/Level/D225_BG_Corridor_AI.png
+    width: 28.8
+    backgroundCount: 3
+    entryX: 1.4
+    goal: "\u5728\u66F4\u6697\u7684\u95E8\u5385\u542F\u52A8\u51FA\u53E3\u8054\u52A8\u88C5\u7F6E\u5E76\u64A4\u79BB"
+    threat: "\u9AD8\u538B\u8FFD\u9010 + \u89C6\u7EBF\u5207\u65AD\u70B9\uFF08\u5E18\u5E03\uFF09"
+  - key: R224
+    title: "\u90BB\u5BA4 224 \u5BBF\u820D"
+    scenePath: Assets/Scenes/Scene_Room_224.unity
+    backgroundPath: Assets/Art/Level/D225_BG_Dorm_AI.png
+    width: 9.6
+    backgroundCount: 1
+    entryX: 1.4
+    goal: "\u63A2\u7D22\u90BB\u5BA4\uFF0C\u627E\u5230\u4E00\u5F20\u503C\u73ED\u8BB0\u5F55"
+    threat: "\u65E0\uFF08\u5B89\u5168\u63A2\u7D22\uFF09"
+  - key: R226
+    title: "\u90BB\u5BA4 226 \u5BBF\u820D"
+    scenePath: Assets/Scenes/Scene_Room_226.unity
+    backgroundPath: Assets/Art/Level/D225_BG_Dorm_AI.png
+    width: 9.6
+    backgroundCount: 1
+    entryX: 1.4
+    goal: "\u63A2\u7D22\u90BB\u5BA4\uFF0C\u516C\u544A\u680F\u88AB\u4EBA\u6495\u8FC7\u4E00\u89D2"
+    threat: "\u65E0\uFF08\u5B89\u5168\u63A2\u7D22\uFF09"
+  - key: R222
+    title: "\u90BB\u5BA4 222 \u5BBF\u820D"
+    scenePath: Assets/Scenes/Scene_Room_222.unity
+    backgroundPath: Assets/Art/Level/D225_BG_Dorm_AI.png
+    width: 9.6
+    backgroundCount: 1
+    entryX: 1.4
+    goal: "\u63A2\u7D22\u90BB\u5BA4\uFF0C\u684C\u4E0A\u7559\u7740\u4E00\u5F20\u4FBF\u7B3A"
+    threat: "\u65E0\uFF08\u5B89\u5168\u63A2\u7D22\uFF09"
+  - key: F3
+    title: "\u4E09\u697C\u914D\u7535\u5BA4"
+    scenePath: Assets/Scenes/Scene_Floor3_Power.unity
+    backgroundPath: Assets/Art/Level/D225_BG_Utility_AI.png
+    width: 9.6
+    backgroundCount: 1
+    entryX: 1.4
+    goal: "\u628A\u4E00\u697C\u820D\u7BA1\u5BA4\u627E\u5230\u7684\u5907\u7528\u4FDD\u9669\u4E1D\u88C5\u8FDB\u4E09\u697C\u7684\u914D\u7535\u7BB1\uFF0C\u6062\u590D\u4F9B\u7535"
+    threat: "\u65E0\uFF08\u4E09\u697C\u53EA\u6709\u914D\u7535\u5BA4\uFF0C\u8DD1\u52A8\u58F0\u4F1A\u987A\u7740\u697C\u68AF\u4F20\u4E0B\u53BB\uFF09"
+  - key: F1K
+    title: "\u4E00\u697C\u820D\u7BA1\u623F\u95F4"
+    scenePath: Assets/Scenes/Scene_Floor1_Keeper.unity
+    backgroundPath: Assets/Art/Level/D225_BG_Dorm_AI.png
+    width: 9.6
+    backgroundCount: 1
+    entryX: 1.4
+    goal: "\u5728\u4E00\u697C\u820D\u7BA1\u5BA4\u627E\u5230\u5907\u7528\u4FDD\u9669\u4E1D"
+    threat: "\u65E0\uFF08\u820D\u7BA1\u5BA4\u6CA1\u9501\u95E8\uFF0C\u4F46\u968F\u65F6\u53EF\u80FD\u6709\u4EBA\u4ECE\u697C\u68AF\u4E0B\u6765\uFF09"
+  - key: F3C
+    title: "\u4E09\u697C\u8D70\u5ECA"
+    scenePath: Assets/Scenes/Scene_Floor3_Corridor.unity
+    backgroundPath: Assets/Art/Level/D225_BG_Stairs_AI.png
+    width: 19.2
+    backgroundCount: 2
+    entryX: 1.4
+    goal: "\u7A7F\u8FC7\u4E09\u697C\u8D70\u5ECA\uFF0C\u8FDB\u914D\u7535\u5BA4\u628A\u4FDD\u9669\u4E1D\u88C5\u8FDB\u914D\u7535\u7BB1"
+    threat: "\u65E0\uFF08\u4E09\u697C\u53EA\u6709\u4E00\u6761\u8D70\u5ECA\uFF0C\u8DD1\u52A8\u58F0\u4F1A\u4F20\u5230\u697C\u4E0B\uFF09"
+  entries:
+  - scene: A
+    group: BG
+    kind: 0
+    name: BG_Dorm
+    x: 4.8
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 0.5
+    scaleY: 0.5
+    assetPath: Assets/Art/Level/D225_BG_Dorm_AI.png
+    sorting: -100
+    layer: Default
+    note: "v0.4 \u65B0\u7248\u5BBF\u820D\u56FE\uFF08AI \u7248\uFF09\u94FA\u6EE1\u6574\u5C4F\uFF1B\u5B9E\u6D4B\u5730\u677F\u7EBF\u4E0E\u5173\u5361\u5730\u9762\u7EBF
+      -1.84 \u5DF2\u5BF9\u9F50\uFF0C\u65E0\u9700\u504F\u79FB"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: A
+    group: Collision
+    kind: 1
+    name: Ground
+    x: 4.8
+    y: -2.74
+    w: 10.4
+    h: 1
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u6574\u95F4\u623F\u5730\u9762\uFF1B\u5411\u4E24\u7AEF\u5404\u5916\u6269
+      0.4 \u907F\u514D\u8FB9\u7F18\u5361\u811A"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: A
+    group: Collision
+    kind: 1
+    name: Wall_Left
+    x: -0.2
+    y: 0
+    w: 0.4
+    h: 5.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u5DE6\u5899\u5185\u8868\u9762 x=0\uFF0C\u623F\u95F4\u8FB9\u754C"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: A
+    group: Collision
+    kind: 1
+    name: Wall_Right
+    x: 9.8
+    y: 0
+    w: 0.4
+    h: 5.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u53F3\u5899\u5185\u8868\u9762 x=9.6\uFF0C\u8D70\u5ECA\u95E8\u6240\u5728\u7684\u5899"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: A
+    group: Collision
+    kind: 1
+    name: Ceiling
+    x: 4.8
+    y: 2.6
+    w: 10.4
+    h: 0.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u9632\u610F\u5916\u8DF3\u51FA\u753B\u9762\uFF1B\u5E95\u9762 2.40"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: A
+    group: Interactables
+    kind: 4
+    name: Clue_DormNote
+    x: 3
+    y: -1.02
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: Assets/Prefabs/Items/D225_Clue_DormNote.prefab
+    sorting: 0
+    layer: Default
+    note: "\u4FBF\u7B3A\u6446\u5728\u4E66\u684C\u684C\u9762\u5DE6\u4FA7\uFF0C\u73A9\u5BB6\u7B2C\u4E00\u6B21\u9760\u8FD1\u65F6\u81EA\u7136\u4F1A\u6309
+      E\uFF08\u6559\u5B66\uFF09"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: A
+    group: Interactables
+    kind: 4
+    name: Item_Flashlight
+    x: 3.7
+    y: -1.02
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: Assets/Prefabs/Items/D225_Item_Flashlight.prefab
+    sorting: 0
+    layer: Default
+    note: "\u624B\u7535\u4E0E\u4FBF\u7B3A\u540C\u684C\u9762\u5E76\u6392\u653E\uFF1A\u5148\u8BFB\u4FBF\u7B3A\u518D\u770B\u624B\u7535\uFF0C\u5F62\u6210\u300C\u8981\u7167\u660E\u300D\u7684\u52A8\u673A"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: A
+    group: Interactables
+    kind: 4
+    name: Hiding_Locker
+    x: 0.375
+    y: -0.62
+    w: 0
+    h: 0
+    scaleX: 0.75
+    scaleY: 2.44
+    assetPath: Assets/Prefabs/Items/D225_Hiding_Locker.prefab
+    sorting: 0
+    layer: Default
+    note: "\u5DE6\u4FA7\u90A3\u6392\u5927\u94C1\u76AE\u67DC\uFF08\u80CC\u666F\u56FE\u91CC\u753B\u7740\u7684\u90A3\u7EC4\uFF09\uFF1A\u7B2C\u4E00\u6B21\u8EB2\u85CF\u5C1D\u8BD5\uFF1BA
+      \u533A\u65E0\u5A01\u80C1\uFF0C\u5B89\u5168\u5730\u6559\u4F1A\u73A9\u5BB6\u8EB2\u85CF\u64CD\u4F5C"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: A
+    group: Spawns
+    kind: 10
+    name: Spawn_FromCorridor
+    x: 1.4
+    y: -1.04
+    w: 0.4
+    h: 1.6
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u4ECE\u8D70\u5ECA 225 \u53F7\u95E8\u56DE\u5BBF\u820D\u65F6\u7684\u843D\u70B9\uFF08\u95E8\u5185\u4FA7\uFF0C\u7D27\u6328
+      CP_A_Door\uFF09"
+    extraKey: Spawn
+    extraValue: FromCorridor
+    doorScene: 
+    doorSpawn: FromCorridor
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: A
+    group: Checkpoints
+    kind: 6
+    name: CP_A_Spawn
+    x: 2.2
+    y: -1.04
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u51FA\u751F\u70B9\u68C0\u67E5\u70B9\uFF1B\u91CD\u8BD5\u56DE\u5230\u8FD9\u91CC"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: A
+    group: Checkpoints
+    kind: 6
+    name: CP_A_Door
+    x: 1.8
+    y: -1.04
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u51FA\u95E8\u524D\u7684\u68C0\u67E5\u70B9\uFF08\u95E8\u53E3\u53F3\u4FA7\uFF09\uFF0C\u907F\u514D\u51FA\u95E8\u5931\u8D25\u540E\u91CD\u8BFB\u6574\u6BB5\u6559\u5B66"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: A
+    group: Hints
+    kind: 8
+    name: Hint_Move
+    x: 3.2
+    y: -1.04
+    w: 2
+    h: 2.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u8FDB\u5165\u540E\u63D0\u793A\u300CA / D \u79FB\u52A8\u300D\uFF0C2 \u79D2\u540E\u81EA\u52A8\u6D88\u9000"
+    extraKey: Text
+    extraValue: "\u7528 A / D \u5DE6\u53F3\u79FB\u52A8"
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: A
+    group: Hints
+    kind: 8
+    name: Hint_Interact
+    x: 5.6
+    y: -1.04
+    w: 2.4
+    h: 2.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u9760\u8FD1\u684C\u9762\u63D0\u793A\u300C[E] \u67E5\u770B / \u62FE\u53D6\u300D"
+    extraKey: Text
+    extraValue: "\u9760\u8FD1\u7269\u54C1\u540E\u6309 E \u8C03\u67E5\u6216\u62FE\u53D6"
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: BG
+    kind: 0
+    name: BG_Corridor_1
+    x: 4.8
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 0.5
+    scaleY: 0.5
+    assetPath: Assets/Art/Level/D225_BG_Corridor_AI.png
+    sorting: -100
+    layer: Default
+    note: "\u8D70\u5ECA\u80CC\u666F\u7B2C 1 \u5F20\uFF08\u63A5\u7F1D\u5728 x=9.6\uFF0C\u7528\u9760\u5899\u67DC\u4F53\u906E\u6321\uFF09"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: BG
+    kind: 0
+    name: BG_Corridor_2
+    x: 14.4
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 0.5
+    scaleY: 0.5
+    assetPath: Assets/Art/Level/D225_BG_Corridor_AI.png
+    sorting: -100
+    layer: Default
+    note: "\u8D70\u5ECA\u80CC\u666F\u7B2C 2 \u5F20\uFF08\u63A5\u7F1D\u5728 x=19.2\uFF0C\u7528\u9760\u5899\u67DC\u4F53\u906E\u6321\uFF09"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: BG
+    kind: 0
+    name: BG_Corridor_3
+    x: 24
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 0.5
+    scaleY: 0.5
+    assetPath: Assets/Art/Level/D225_BG_Corridor_AI.png
+    sorting: -100
+    layer: Default
+    note: "\u8D70\u5ECA\u80CC\u666F\u7B2C 3 \u5F20\uFF08\u63A5\u7F1D\u5728 x=28.8\uFF0C\u7528\u9760\u5899\u67DC\u4F53\u906E\u6321\uFF09"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Collision
+    kind: 1
+    name: Ground
+    x: 24
+    y: -2.74
+    w: 49.6
+    h: 1
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u6574\u6761\u8D70\u5ECA\u5730\u9762\uFF0829.6 \u5BBD\uFF0C\u4E24\u7AEF\u5404\u5916\u6269
+      0.4\uFF09"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Collision
+    kind: 1
+    name: Wall_Left
+    x: -0.2
+    y: 0
+    w: 0.4
+    h: 5.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u8D70\u5ECA\u5DE6\u7AEF\uFF08225 \u5BBF\u820D\u95E8\u5185\u4FA7\uFF09"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Collision
+    kind: 1
+    name: Wall_Right
+    x: 48.8
+    y: 0
+    w: 0.4
+    h: 5.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u8D70\u5ECA\u53F3\u7AEF\u5899\uFF0C\u5185\u8868\u9762 x=28.8\uFF0C\u697C\u68AF\u95E8\u6240\u5728"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Collision
+    kind: 1
+    name: Ceiling
+    x: 24
+    y: 2.6
+    w: 49.6
+    h: 0.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u8D70\u5ECA\u5929\u82B1\u677F\uFF0C\u5E95\u9762 2.40"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Vision
+    kind: 5
+    name: Vision_Curtain_1
+    x: 8.9
+    y: -0.2
+    w: 0.5
+    h: 4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: VisionBlocker
+    note: "\u8D70\u5ECA\u524D\u6BB5\u5E18\u5E03\uFF1A\u73A9\u5BB6\u7A7F\u8FC7\u5373\u5207\u65AD\u9B3C\u602A\u89C6\u7EBF\uFF0C\u7528\u6765\u8131\u79BB\u8FFD\u9010\uFF08\u632A\u5230
+      224 \u53F7\u95E8\u53F3\u4FA7\uFF0C\u4E0D\u6321\u95E8\uFF09"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Vision
+    kind: 5
+    name: Vision_Curtain_2
+    x: 11.8
+    y: -0.2
+    w: 0.5
+    h: 4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: VisionBlocker
+    note: "\u8BBE\u5907\u95F4\u5165\u53E3\u5E18\u5E03\uFF1A\u8FDB\u95E8\u524D\u5148\u60F3\u6E05\u695A\uFF0C\u95E8\u5185\u89C6\u7EBF\u4E0D\u901A"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Vision
+    kind: 5
+    name: Vision_Curtain_3
+    x: 19
+    y: -0.2
+    w: 0.5
+    h: 4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: VisionBlocker
+    note: "\u8BBE\u5907\u95F4\u51FA\u53E3\u5E18\u5E03\uFF1A\u51FA\u8BBE\u5907\u95F4\u53EF\u80FD\u6B63\u9762\u649E\u4E0A\u5DE1\u903B\u602A\uFF08\u8D34\u7740\u8BBE\u5907\u95F4\u95E8\u6846\uFF0C\u4E0D\u6321
+      221 \u53F7\u95E8\uFF09"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Interactables
+    kind: 4
+    name: Clue_Bulletin
+    x: 6.7
+    y: -0.15
+    w: 0
+    h: 0
+    scaleX: 0.85
+    scaleY: 0.6
+    assetPath: Assets/Prefabs/Items/D225_Clue_Bulletin.prefab
+    sorting: 0
+    layer: Default
+    note: "\u516C\u544A\u680F\u6302\u5899\uFF0C\u7ED9\u300C\u697C\u68AF\u95E8\u9700\u8981\u94A5\u5319\u300D\u7684\u7EBF\u7D22\uFF1A\u7EBF\u7D22\u5728\u524D\u3001\u94A5\u5319\u5728\u540E"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Interactables
+    kind: 4
+    name: Hiding_Locker_1
+    x: 3.2
+    y: -0.74
+    w: 0
+    h: 0
+    scaleX: 0.75
+    scaleY: 2.2
+    assetPath: Assets/Prefabs/Items/D225_Hiding_Locker.prefab
+    sorting: 0
+    layer: Default
+    note: "\u524D\u6BB5\u8EB2\u85CF\u67DC\uFF1A\u8FDB\u5165\u8D70\u5ECA\u540E\u89C1\u5230\u7684\u7B2C\u4E00\u4E2A\u5B89\u5168\u70B9\uFF0C\u5148\u6559\u4F1A\u300C\u88AB\u8FFD\u5C31\u8EB2\u300D"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Interactables
+    kind: 4
+    name: Hiding_Locker_2
+    x: 21.4
+    y: -0.74
+    w: 0
+    h: 0
+    scaleX: 0.75
+    scaleY: 2.2
+    assetPath: Assets/Prefabs/Items/D225_Hiding_Locker.prefab
+    sorting: 0
+    layer: Default
+    note: "\u8BBE\u5907\u95F4\u51FA\u53E3\u5916\u4FA7\u8EB2\u85CF\u67DC\uFF1A\u51FA\u95E8\u649E\u602A\u65F6\u7684\u6551\u547D\u70B9\uFF08\u53F3\u79FB\u8BA9\u5F00
+      221 \u53F7\u95E8\uFF09"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Interactables
+    kind: 4
+    name: Item_StairKey
+    x: 26.4
+    y: -1.4
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: Assets/Prefabs/Items/D225_Item_StairKey.prefab
+    sorting: 0
+    layer: Default
+    note: "\u95E8\u7981\u94A5\u5319\u5728\u503C\u73ED\u53F0\uFF1A\u5FC5\u987B\u5148\u4FEE\u7535\u518D\u62FF\u94A5\u5319\uFF0C\u6700\u540E\u624D\u5F00\u697C\u68AF\u95E8"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Interactables
+    kind: 4
+    name: Hiding_Locker_3
+    x: 25.4
+    y: -0.74
+    w: 0
+    h: 0
+    scaleX: 0.75
+    scaleY: 2.2
+    assetPath: Assets/Prefabs/Items/D225_Hiding_Locker.prefab
+    sorting: 0
+    layer: Default
+    note: "\u697C\u68AF\u95E8\u524D\u6700\u540E\u4E00\u4E2A\u8EB2\u85CF\u67DC\uFF0C\u914D\u5408\u95E8\u7981\u4EA4\u4E92\u7684\u7B49\u5F85\u7A97\u53E3"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Doors
+    kind: 9
+    name: Door_224
+    x: 0.882
+    y: -0.5
+    w: 0.99
+    h: 2.68
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: -45
+    layer: Default
+    note: "224 \u53F7\u95E8\uFF1A\u8D70\u5ECA\u7B2C\u4E00\u6247\uFF0C\u53EF\u8FDB\u5165\uFF0C\u91CC\u9762\u6709\u503C\u73ED\u8BB0\u5F55\uFF08\u4E34\u65F6\u907F\u96BE\u6240\uFF09"
+    extraKey: Spawn
+    extraValue: RoomEntry
+    doorScene: Scene_Room_224
+    doorSpawn: RoomEntry
+    doorPlate: 224
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Doors
+    kind: 9
+    name: Door_225
+    x: 4.43
+    y: -0.5
+    w: 0.99
+    h: 2.68
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: -45
+    layer: Default
+    note: "225 \u53F7\u95E8 = \u81EA\u5DF1\u5BBF\u820D\uFF1A\u4ECE\u8FD9\u513F\u80FD\u94BB\u56DE\u521A\u9003\u51FA\u6765\u7684\u90A3\u95F4"
+    extraKey: Spawn
+    extraValue: FromCorridor
+    doorScene: Scene_A_Dorm
+    doorSpawn: FromCorridor
+    doorPlate: 225
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Doors
+    kind: 9
+    name: Door_226
+    x: 7.885
+    y: -0.5
+    w: 0.99
+    h: 2.68
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: -45
+    layer: Default
+    note: "226 \u53F7\u95E8\uFF1A\u53EF\u8FDB\u5165\uFF0C\u95E8\u540E\u6709\u516C\u544A\u680F\u6B8B\u9875"
+    extraKey: Spawn
+    extraValue: RoomEntry
+    doorScene: Scene_Room_226
+    doorSpawn: RoomEntry
+    doorPlate: 226
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Doors
+    kind: 9
+    name: Door_227
+    x: 10.482
+    y: -0.5
+    w: 0.99
+    h: 2.68
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: -45
+    layer: Default
+    note: "227 \u53F7\u95E8\uFF1A\u5176\u5B9E\u901A\u8BBE\u5907\u95F4\u2014\u2014\u5907\u7528\u4FDD\u9669\u4E1D\u548C\u914D\u7535\u7BB1\u90FD\u5728\u91CC\u9762"
+    extraKey: Spawn
+    extraValue: UtilityEntry
+    doorScene: Scene_Room_Utility
+    doorSpawn: UtilityEntry
+    doorPlate: 227
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Doors
+    kind: 9
+    name: Door_228
+    x: 14.03
+    y: -0.5
+    w: 0.99
+    h: 2.68
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: -45
+    layer: Default
+    note: "228 \u53F7\u95E8\uFF1A\u9501\u7740\uFF0C\u8D70\u5ECA\u540E\u6BB5\u7684\u5C3D\u5934\uFF0C\u5236\u9020\u300C\u8FD9\u6761\u8DEF\u5230\u6B64\u4E3A\u6B62\u300D\u7684\u5C01\u95ED\u611F"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 228
+    doorLocked: 1
+    doorFlag: 
+  - scene: B
+    group: Spawns
+    kind: 10
+    name: Spawn_224
+    x: 0.882
+    y: -1.04
+    w: 0.4
+    h: 1.6
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u4ECE 224 \u5BBF\u820D\u56DE\u5230\u8D70\u5ECA\u7684\u843D\u70B9\uFF1A224
+      \u53F7\u95E8\u53E3"
+    extraKey: Spawn
+    extraValue: 224
+    doorScene: 
+    doorSpawn: 224
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Spawns
+    kind: 10
+    name: Spawn_222
+    x: 2.6
+    y: -1.04
+    w: 0.4
+    h: 1.6
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u4ECE 222 \u5BBF\u820D\u56DE\u6765\u65F6\u7684\u843D\u70B9\u3002B \u533A\u73B0\u5728\u7684\u8D70\u5ECA\u6CA1\u6709
+      222 \u53F7\u95E8\uFF08222 \u662F\u5B89\u5168\u5C4B\uFF09\uFF0C\u7559\u7740\u8FD9\u4E2A\u951A\u70B9\u53EA\u4E3A\u907F\u514D\u56DE\u7A0B\u6389\u5230\u573A\u666F\u5165\u53E3"
+    extraKey: Spawn
+    extraValue: 222
+    doorScene: 
+    doorSpawn: 222
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Spawns
+    kind: 10
+    name: Spawn_225
+    x: 4.43
+    y: -1.04
+    w: 0.4
+    h: 1.6
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u4ECE 225 \u5BBF\u820D\uFF08\u81EA\u5DF1\u5BBF\u820D\uFF09\u56DE\u5230\u8D70\u5ECA\u7684\u843D\u70B9\uFF1A225
+      \u53F7\u95E8\u53E3"
+    extraKey: Spawn
+    extraValue: 225
+    doorScene: 
+    doorSpawn: 225
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Spawns
+    kind: 10
+    name: Spawn_226
+    x: 7.885
+    y: -1.04
+    w: 0.4
+    h: 1.6
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u4ECE 226 \u5BBF\u820D\u56DE\u5230\u8D70\u5ECA\u7684\u843D\u70B9\uFF1A226
+      \u53F7\u95E8\u53E3"
+    extraKey: Spawn
+    extraValue: 226
+    doorScene: 
+    doorSpawn: 226
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Spawns
+    kind: 10
+    name: Spawn_227
+    x: 10.482
+    y: -1.04
+    w: 0.4
+    h: 1.6
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u4ECE\u8BBE\u5907\u95F4 227 \u53F7\u95E8\u56DE\u5230\u8D70\u5ECA\u7684\u843D\u70B9\uFF1A227
+      \u53F7\u95E8\u53E3\uFF08\u7F3A\u4E86\u5B83\u4ECE\u8BBE\u5907\u95F4\u51FA\u6765\u4F1A\u6389\u5230\u573A\u666F\u5165\u53E3\uFF09"
+    extraKey: Spawn
+    extraValue: 227
+    doorScene: 
+    doorSpawn: 227
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Spawns
+    kind: 10
+    name: Spawn_FromStairs
+    x: 42.7
+    y: -1.04
+    w: 0.4
+    h: 1.6
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u4ECE C \u533A\u697C\u68AF\u95F4\u56DE\u5230\u8D70\u5ECA\u7684\u843D\u70B9\uFF1A\u697C\u68AF\u95E8\u5185\u4FA7\uFF08x=27.0\uFF0C\u95E8\u5728
+      27.085\uFF09"
+    extraKey: Spawn
+    extraValue: FromStairs
+    doorScene: 
+    doorSpawn: FromStairs
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Doors
+    kind: 9
+    name: Door_Stairs3F
+    x: 32.8
+    y: -0.5
+    w: 0.99
+    h: 2.68
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: -45
+    layer: Default
+    note: "\u4E0A\u697C\u68AF\uFF1A\u901A\u5F80\u4E09\u697C\u8D70\u5ECA\uFF0C\u914D\u7535\u5BA4\u5728\u8D70\u5ECA\u5C3D\u5934"
+    extraKey: Spawn
+    extraValue: 3FEntry
+    doorScene: Scene_Floor3_Corridor
+    doorSpawn: 3FEntry
+    doorPlate: "\u4E09\u697C"
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Spawns
+    kind: 10
+    name: Spawn_From3F
+    x: 32.8
+    y: -1.04
+    w: 0.4
+    h: 1.6
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u4ECE\u4E09\u697C\u914D\u7535\u5BA4\u56DE\u5230\u8D70\u5ECA\u7684\u843D\u70B9\uFF1A\u540E\u697C\u68AF\u4E0A\u884C\u95E8\u53E3"
+    extraKey: Spawn
+    extraValue: From3F
+    doorScene: 
+    doorSpawn: From3F
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Waypoints
+    kind: 7
+    name: Patrol_WP_1
+    x: 2
+    y: -1.04
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u5DE1\u903B\u8DEF\u70B9\uFF1A\u9B3C\u602A\u5728\u8D70\u5ECA\u5168\u7A0B\u5F80\u8FD4\uFF1B\u8BBE\u5907\u95F4\uFF0815.5\uFF09\u662F\u5185\u5708\u98CE\u9669\u70B9"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Waypoints
+    kind: 7
+    name: Patrol_WP_2
+    x: 10
+    y: -1.04
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u5DE1\u903B\u8DEF\u70B9\uFF1A\u9B3C\u602A\u5728\u8D70\u5ECA\u5168\u7A0B\u5F80\u8FD4\uFF1B\u8BBE\u5907\u95F4\uFF0815.5\uFF09\u662F\u5185\u5708\u98CE\u9669\u70B9"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Waypoints
+    kind: 7
+    name: Patrol_WP_3
+    x: 15.5
+    y: -1.04
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u5DE1\u903B\u8DEF\u70B9\uFF1A\u9B3C\u602A\u5728\u8D70\u5ECA\u5168\u7A0B\u5F80\u8FD4\uFF1B\u8BBE\u5907\u95F4\uFF0815.5\uFF09\u662F\u5185\u5708\u98CE\u9669\u70B9"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Waypoints
+    kind: 7
+    name: Patrol_WP_4
+    x: 21
+    y: -1.04
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u5DE1\u903B\u8DEF\u70B9\uFF1A\u9B3C\u602A\u5728\u8D70\u5ECA\u5168\u7A0B\u5F80\u8FD4\uFF1B\u8BBE\u5907\u95F4\uFF0815.5\uFF09\u662F\u5185\u5708\u98CE\u9669\u70B9"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Waypoints
+    kind: 7
+    name: Patrol_WP_5
+    x: 27
+    y: -1.04
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u5DE1\u903B\u8DEF\u70B9\uFF1A\u9B3C\u602A\u5728\u8D70\u5ECA\u5168\u7A0B\u5F80\u8FD4\uFF1B\u8BBE\u5907\u95F4\uFF0815.5\uFF09\u662F\u5185\u5708\u98CE\u9669\u70B9"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Waypoints
+    kind: 7
+    name: Patrol_Anchor
+    x: 15.5
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u5DE1\u903B\u6839\u8282\u70B9\uFF08\u6210\u54582 \u628A\u8DEF\u70B9\u6302\u5728\u6B64\u8282\u70B9\u4E0B\uFF0C\u4FBF\u4E8E\u6574\u6761\u8DEF\u5F84\u5E73\u79FB\uFF09"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Checkpoints
+    kind: 6
+    name: CP_B_Entry
+    x: 2.6
+    y: -1.04
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u8D70\u5ECA\u5165\u53E3\u68C0\u67E5\u70B9"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Checkpoints
+    kind: 6
+    name: CP_B_Device
+    x: 11.4
+    y: -1.04
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u8BBE\u5907\u95F4\u95E8\u53E3\u68C0\u67E5\u70B9\uFF1A\u62FF\u4FDD\u9669\u4E1D\u5931\u8D25\u4E0D\u7528\u91CD\u8DD1\u6574\u6761\u8D70\u5ECA"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Checkpoints
+    kind: 6
+    name: CP_B_Mid
+    x: 19.6
+    y: -1.04
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u8BBE\u5907\u95F4\u51FA\u53E3\u540E\u65B9\u68C0\u67E5\u70B9\uFF1A\u540E\u6BB5\u8D70\u5ECA\u91CD\u65B0\u5F00\u59CB\uFF0C\u5206\u6BB5\u6BCF\u5C4F\u4E00\u4E2A\u68C0\u67E5\u70B9"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Checkpoints
+    kind: 6
+    name: CP_B_Stair
+    x: 42.7
+    y: -1.04
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u697C\u68AF\u95E8\u524D\u68C0\u67E5\u70B9\uFF1A\u6700\u540E\u4E00\u6BB5\u8FFD\u9010\u5931\u8D25\u53EA\u91CD\u8BD5\u95E8\u5385\u524D"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Hints
+    kind: 8
+    name: Hint_Corridor
+    x: 1.6
+    y: -1.04
+    w: 1.6
+    h: 2.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u8FDB\u5165\u8D70\u5ECA\u63D0\u793A\uFF1A\u706F\u5149\u4E0E\u811A\u6B65\u58F0\u662F\u4FE1\u606F"
+    extraKey: Text
+    extraValue: "\u6CE8\u610F\u706F\u5149\u548C\u811A\u6B65\u58F0\u2014\u2014\u5B83\u4EEC\u6BD4\u773C\u775B\u66F4\u65E9\u544A\u8BC9\u4F60\u9B3C\u5728\u54EA"
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Hints
+    kind: 8
+    name: Hint_Locker
+    x: 3.2
+    y: -1.04
+    w: 1.4
+    h: 2.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u7B2C\u4E00\u6B21\u9760\u8FD1\u8EB2\u85CF\u67DC\u65F6\u63D0\u793A E"
+    extraKey: Text
+    extraValue: "\u88AB\u8FFD\u65F6\u6309 E \u8EB2\u8FDB\u50A8\u7269\u67DC"
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Hints
+    kind: 8
+    name: Hint_Device
+    x: 13.4
+    y: -1.04
+    w: 1.4
+    h: 2.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u8FDB\u8BBE\u5907\u95F4\u63D0\u793A\uFF1A\u8FD9\u91CC\u66F4\u9ED1\uFF0C\u66F4\u5BB9\u6613\u88AB\u5835"
+    extraKey: Text
+    extraValue: "\u8BBE\u5907\u95F4\u5F88\u6697\u2014\u2014\u8FDB\u53BB\u524D\u60F3\u597D\u9000\u8DEF"
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: C
+    group: BG
+    kind: 0
+    name: BG_Stairs
+    x: 4.8
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 0.5
+    scaleY: 0.5
+    assetPath: Assets/Art/Level/D225_BG_Stairs_AI.png
+    sorting: -100
+    layer: Default
+    note: "\u697C\u68AF\u95F4\u80CC\u666F\uFF1A\u4ECE\u8D70\u5ECA\u697C\u68AF\u95E8\u8FDB\u6765\uFF0C\u5411\u4E0B\u8D70\u5230\u95E8\u5385"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: C
+    group: BG
+    kind: 0
+    name: BG_Lobby
+    x: 24
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 0.5
+    scaleY: 0.5
+    assetPath: Assets/Art/Level/D225_BG_Lobby_AI.png
+    sorting: -100
+    layer: Default
+    note: "\u4E00\u697C\u95E8\u5385\u80CC\u666F\uFF1A\u503C\u73ED\u53F0\u3001\u516C\u544A\u677F\u3001\u6696\u6C14\u7247\uFF0C\u53F3\u4FA7\u662F\u901A\u5230\u697C\u5916\u7684\u73BB\u7483\u5927\u95E8"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: C
+    group: Collision
+    kind: 1
+    name: Ground
+    x: 14.4
+    y: -2.74
+    w: 30
+    h: 1
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u697C\u68AF\u95F4+\u95E8\u5385\u5730\u9762\uFF0820.4 \u5BBD\uFF09\uFF1B\u6309\u7B56\u5212\u6848\u4E0D\u505A\u771F\u5B9E\u9AD8\u5EA6\u5DEE\uFF0C\u697C\u68AF\u7528\u80CC\u666F\u56FE\u8868\u73B0"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: C
+    group: Collision
+    kind: 1
+    name: Wall_Left
+    x: -0.2
+    y: 0
+    w: 0.4
+    h: 5.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u697C\u68AF\u95F4\u5165\u53E3\u5899\uFF08\u6765\u81EA B \u533A\u697C\u68AF\u95E8\uFF09"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: C
+    group: Collision
+    kind: 1
+    name: Ceiling
+    x: 12.8
+    y: 2.6
+    w: 25.6
+    h: 0.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u697C\u68AF\u95F4+\u95E8\u5385\u5929\u82B1\u677F\uFF0C\u5E95\u9762 2.40\uFF1B\u51FA\u53E3\u6BB5\uFF08x>16\uFF09\u65E0\u9876\uFF0C\u8868\u73B0\u300C\u5DF2\u5230\u697C\u5916\u300D"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: C
+    group: Collision
+    kind: 1
+    name: Wall_Far
+    x: 29
+    y: 0
+    w: 0.4
+    h: 5.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u697C\u5916\u573A\u666F\u8FB9\u754C\uFF1A\u73A9\u5BB6\u4E07\u4E00\u8D8A\u8FC7\u5B89\u5168\u533A\u4E5F\u4E0D\u81F3\u4E8E\u6389\u51FA\u753B\u9762\uFF08\u6B63\u5E38\u4F1A\u88AB\u5B89\u5168\u533A\u5148\u7ED3\u7B97\uFF09"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: C
+    group: Vision
+    kind: 5
+    name: Vision_Hall
+    x: 18.8
+    y: -0.2
+    w: 0.5
+    h: 4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: VisionBlocker
+    note: "\u697C\u68AF\u95F4\u4E0E\u95E8\u5385\u4E4B\u95F4\u7684\u5E18\u5E03\uFF1A\u672C\u533A\u6700\u5BB9\u6613\u300C\u8FC7\u5E18\u5B50\u8131\u8EAB\u300D\u7684\u4E00\u5904"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: C
+    group: Interactables
+    kind: 4
+    name: Hiding_Locker_1
+    x: 21.95
+    y: -0.8
+    w: 0
+    h: 0
+    scaleX: 0.62
+    scaleY: 1.92
+    assetPath: Assets/Prefabs/Items/D225_Hiding_Locker.prefab
+    sorting: 0
+    layer: Default
+    note: "\u503C\u73ED\u53F0\u53F3\u4FA7\u7684\u8EB2\u85CF\u67DC\uFF1A\u4ECE\u697C\u68AF\u95F4\u51B2\u8FDB\u95E8\u5385\u7684\u7B2C\u4E00\u5904\u63A9\u62A4\uFF08\u8D34\u7740\u503C\u73ED\u53F0\uFF0C\u522B\u98D8\u5728\u8FC7\u9053\u4E2D\u95F4\uFF09"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: C
+    group: Interactables
+    kind: 4
+    name: Hiding_Locker_2
+    x: 23.35
+    y: -0.8
+    w: 0
+    h: 0
+    scaleX: 0.62
+    scaleY: 1.92
+    assetPath: Assets/Prefabs/Items/D225_Hiding_Locker.prefab
+    sorting: 0
+    layer: Default
+    note: "\u6696\u6C14\u7247\u524D\u7684\u7B2C\u4E8C\u5904\u63A9\u62A4\uFF1A\u8D34\u8FD1\u5899\u6839\u3001\u4F53\u79EF\u6536\u5C0F\uFF0C\u51FA\u53E3\u524D\u7684\u6700\u540E\u4E00\u6BB5\u8FFD\u9010\u7528"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: C
+    group: Interactables
+    kind: 4
+    name: Puzzle_ExitSwitch
+    x: 25
+    y: -1
+    w: 0
+    h: 0
+    scaleX: 0.6
+    scaleY: 0.7
+    assetPath: Assets/Prefabs/Items/D225_Puzzle_ExitSwitch.prefab
+    sorting: 0
+    layer: Default
+    note: "\u51FA\u53E3\u8054\u52A8\u88C5\u7F6E\uFF1A\u7D27\u6328\u73BB\u7483\u95E8\u5DE6\u4FA7\u7684\u5899\u4E0A\uFF0C\u6700\u540E\u4E00\u6B65\u64CD\u4F5C"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: C
+    group: Triggers
+    kind: 4
+    name: Trigger_Evacuation
+    x: 27.2
+    y: -0.85
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: Assets/Prefabs/Items/D225_Trigger_Evacuation.prefab
+    sorting: 0
+    layer: Default
+    note: "\u51FA\u53E3\u5B89\u5168\u533A\uFF08\u6210\u54584 \u7684 EvacuationZone\uFF09\u538B\u5728\u73BB\u7483\u95E8\u4E2D\u95F4\uFF1A\u8D70\u51FA\u95E8\u5C31\u7ED3\u7B97"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: C
+    group: Doors
+    kind: 9
+    name: Door_ToStairs
+    x: 0.9
+    y: -0.5
+    w: 0.99
+    h: 2.68
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: -45
+    layer: Default
+    note: "\u697C\u68AF\u95E8\uFF08\u5185\u4FA7\uFF09\uFF1A\u4ECE C \u533A\u56DE
+      B \u533A\u8D70\u5ECA\uFF0C\u843D\u70B9 Spawn_FromStairs"
+    extraKey: Spawn
+    extraValue: FromStairs
+    doorScene: Scene_B_Corridor
+    doorSpawn: FromStairs
+    doorPlate: "\u697C\u68AF\u95F4"
+    doorLocked: 0
+    doorFlag: 
+  - scene: C
+    group: Spawns
+    kind: 10
+    name: Spawn_FromStairs
+    x: 1.4
+    y: -1.04
+    w: 0.4
+    h: 1.6
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u4ECE B \u533A\u697C\u68AF\u95E8\u8FDB\u5165 C \u533A\u65F6\u7684\u843D\u70B9\uFF08\u697C\u68AF\u53E3\uFF0C\u7D27\u6328
+      CP_C_Entry\uFF09"
+    extraKey: Spawn
+    extraValue: FromStairs
+    doorScene: 
+    doorSpawn: FromStairs
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: C
+    group: Waypoints
+    kind: 7
+    name: Patrol_WP_1
+    x: 4
+    y: -1.04
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u95E8\u5385\u8FFD\u9010\u8DEF\u70B9\uFF1AC \u533A\u5DE1\u903B\u95F4\u9694\u7F29\u77ED\u3001\u6298\u8FD4\u66F4\u9891\u7E41\uFF08\u6210\u54582
+      \u8C03\u53C2\uFF09"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: C
+    group: Waypoints
+    kind: 7
+    name: Patrol_WP_2
+    x: 21.6
+    y: -1.04
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u95E8\u5385\u8FFD\u9010\u8DEF\u70B9\uFF1AC \u533A\u5DE1\u903B\u95F4\u9694\u7F29\u77ED\u3001\u6298\u8FD4\u66F4\u9891\u7E41\uFF08\u6210\u54582
+      \u8C03\u53C2\uFF09"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: C
+    group: Waypoints
+    kind: 7
+    name: Patrol_WP_3
+    x: 25.6
+    y: -1.04
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u95E8\u5385\u8FFD\u9010\u8DEF\u70B9\uFF1AC \u533A\u5DE1\u903B\u95F4\u9694\u7F29\u77ED\u3001\u6298\u8FD4\u66F4\u9891\u7E41\uFF08\u6210\u54582
+      \u8C03\u53C2\uFF09"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: C
+    group: Checkpoints
+    kind: 6
+    name: CP_C_Entry
+    x: 1.4
+    y: -1.04
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u697C\u68AF\u95F4\u5165\u53E3\u68C0\u67E5\u70B9"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: C
+    group: Checkpoints
+    kind: 6
+    name: CP_C_Hall
+    x: 21.6
+    y: -1.04
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u95E8\u5385\u5165\u53E3\u68C0\u67E5\u70B9\uFF1A\u51FA\u53E3\u6BB5\u5931\u8D25\u53EA\u91CD\u8DD1\u95E8\u5385"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: C
+    group: Hints
+    kind: 8
+    name: Hint_Stair
+    x: 1.9
+    y: -1.04
+    w: 1.6
+    h: 2.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u697C\u68AF\u95F4\u63D0\u793A\uFF1A\u672C\u533A\u706F\u66F4\u6697"
+    extraKey: Text
+    extraValue: "\u697C\u68AF\u95F4\u7684\u5E94\u6025\u706F\u53EA\u4EAE\u4E00\u534A\u2014\u2014\u522B\u79BB\u67DC\u5B50\u592A\u8FDC"
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R224
+    group: BG
+    kind: 0
+    name: BG_Dorm
+    x: 4.8
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 0.5
+    scaleY: 0.5
+    assetPath: Assets/Art/Level/D225_BG_Dorm_AI.png
+    sorting: -100
+    layer: Default
+    note: "224 \u5BBF\u820D\u80CC\u666F\uFF08\u4E0E A \u533A\u540C\u4E00\u5F20\u56FE\uFF1B\u7070\u76D2\u9636\u6BB5\u590D\u7528\uFF0C\u6B63\u5F0F\u7248\u7531\u6210\u54585
+      \u51FA\u5DEE\u5F02\u5316\u56FE\uFF09"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R224
+    group: Collision
+    kind: 1
+    name: Ground
+    x: 4.8
+    y: -2.74
+    w: 10.4
+    h: 1
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "224 \u623F\u95F4\u5730\u9762"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R224
+    group: Collision
+    kind: 1
+    name: Wall_Left
+    x: -0.2
+    y: 0
+    w: 0.4
+    h: 5.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u5DE6\u5899\u5185\u8868\u9762 x=0"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R224
+    group: Collision
+    kind: 1
+    name: Wall_Right
+    x: 9.8
+    y: 0
+    w: 0.4
+    h: 5.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u53F3\u5899\u5185\u8868\u9762 x=9.6\uFF08\u56DE\u8D70\u5ECA\u7684\u95E8\uFF09"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R224
+    group: Collision
+    kind: 1
+    name: Ceiling
+    x: 4.8
+    y: 2.6
+    w: 10.4
+    h: 0.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u9632\u8DF3\u51FA\u753B\u9762"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R224
+    group: Interactables
+    kind: 4
+    name: Clue_ShiftLog
+    x: 5.6
+    y: -1.02
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: Assets/Prefabs/Items/D225_Clue_ShiftLog.prefab
+    sorting: 0
+    layer: Default
+    note: "224 \u7684\u503C\u73ED\u8BB0\u5F55\uFF1A\u522B\u7684\u5BBF\u820D\u6709\u4EBA\u8BB0\u8FC7\u300C\u4ECA\u665A\u697C\u91CC\u4E0D\u6B62\u6211\u4EEC\u300D"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R224
+    group: Doors
+    kind: 9
+    name: Door_ToCorridor
+    x: 0.49
+    y: -0.5
+    w: 0.99
+    h: 2.68
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: -45
+    layer: Default
+    note: "224 \u7684\u95E8\uFF1A\u56DE B \u533A\u8D70\u5ECA\uFF0C\u843D\u70B9 Spawn_224"
+    extraKey: Spawn
+    extraValue: 224
+    doorScene: Scene_B_Corridor
+    doorSpawn: 224
+    doorPlate: 224
+    doorLocked: 0
+    doorFlag: 
+  - scene: R224
+    group: Spawns
+    kind: 10
+    name: Spawn_RoomEntry
+    x: 1.4
+    y: -1.04
+    w: 0.4
+    h: 1.6
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u4ECE\u8D70\u5ECA 224 \u53F7\u95E8\u8FDB\u6765\u65F6\u7684\u843D\u70B9\uFF08\u95E8\u5185\u4FA7\uFF09"
+    extraKey: Spawn
+    extraValue: RoomEntry
+    doorScene: 
+    doorSpawn: RoomEntry
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R224
+    group: Checkpoints
+    kind: 6
+    name: CP_Room_224
+    x: 4.8
+    y: -1.04
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "224 \u623F\u95F4\u4E2D\u6BB5\u68C0\u67E5\u70B9"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R226
+    group: BG
+    kind: 0
+    name: BG_Dorm
+    x: 4.8
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 0.5
+    scaleY: 0.5
+    assetPath: Assets/Art/Level/D225_BG_Dorm_AI.png
+    sorting: -100
+    layer: Default
+    note: "226 \u5BBF\u820D\u80CC\u666F\uFF08\u540C A \u533A\u56FE\uFF09"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R226
+    group: Collision
+    kind: 1
+    name: Ground
+    x: 4.8
+    y: -2.74
+    w: 10.4
+    h: 1
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "226 \u623F\u95F4\u5730\u9762"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R226
+    group: Collision
+    kind: 1
+    name: Wall_Left
+    x: -0.2
+    y: 0
+    w: 0.4
+    h: 5.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u5DE6\u5899\u5185\u8868\u9762 x=0"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R226
+    group: Collision
+    kind: 1
+    name: Wall_Right
+    x: 9.8
+    y: 0
+    w: 0.4
+    h: 5.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u53F3\u5899\u5185\u8868\u9762 x=9.6\uFF08\u56DE\u8D70\u5ECA\u7684\u95E8\uFF09"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R226
+    group: Collision
+    kind: 1
+    name: Ceiling
+    x: 4.8
+    y: 2.6
+    w: 10.4
+    h: 0.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u9632\u8DF3\u51FA\u753B\u9762"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R226
+    group: Interactables
+    kind: 4
+    name: Clue_Bulletin
+    x: 3.4
+    y: -0.15
+    w: 0
+    h: 0
+    scaleX: 0.85
+    scaleY: 0.6
+    assetPath: Assets/Prefabs/Items/D225_Clue_Bulletin.prefab
+    sorting: 0
+    layer: Default
+    note: "226 \u5899\u4E0A\u7684\u516C\u544A\u680F\u6B8B\u9875\uFF1A\u8D70\u5ECA\u516C\u544A\u680F\u88AB\u6495\u8D70\u7684\u90A3\u4E00\u534A"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R226
+    group: Doors
+    kind: 9
+    name: Door_ToCorridor
+    x: 0.49
+    y: -0.5
+    w: 0.99
+    h: 2.68
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: -45
+    layer: Default
+    note: "226 \u7684\u95E8\uFF1A\u56DE B \u533A\u8D70\u5ECA\uFF0C\u843D\u70B9 Spawn_226"
+    extraKey: Spawn
+    extraValue: 226
+    doorScene: Scene_B_Corridor
+    doorSpawn: 226
+    doorPlate: 226
+    doorLocked: 0
+    doorFlag: 
+  - scene: R226
+    group: Spawns
+    kind: 10
+    name: Spawn_RoomEntry
+    x: 1.4
+    y: -1.04
+    w: 0.4
+    h: 1.6
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u4ECE\u8D70\u5ECA 226 \u53F7\u95E8\u8FDB\u6765\u65F6\u7684\u843D\u70B9"
+    extraKey: Spawn
+    extraValue: RoomEntry
+    doorScene: 
+    doorSpawn: RoomEntry
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R226
+    group: Checkpoints
+    kind: 6
+    name: CP_Room_226
+    x: 4.8
+    y: -1.04
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "226 \u623F\u95F4\u4E2D\u6BB5\u68C0\u67E5\u70B9"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R222
+    group: BG
+    kind: 0
+    name: BG_Dorm
+    x: 4.8
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 0.5
+    scaleY: 0.5
+    assetPath: Assets/Art/Level/D225_BG_Dorm_AI.png
+    sorting: -100
+    layer: Default
+    note: "222 \u5BBF\u820D\u80CC\u666F\uFF08\u540C A \u533A\u56FE\uFF09"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R222
+    group: Collision
+    kind: 1
+    name: Ground
+    x: 4.8
+    y: -2.74
+    w: 10.4
+    h: 1
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "222 \u623F\u95F4\u5730\u9762"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R222
+    group: Collision
+    kind: 1
+    name: Wall_Left
+    x: -0.2
+    y: 0
+    w: 0.4
+    h: 5.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u5DE6\u5899\u5185\u8868\u9762 x=0"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R222
+    group: Collision
+    kind: 1
+    name: Wall_Right
+    x: 9.8
+    y: 0
+    w: 0.4
+    h: 5.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u53F3\u5899\u5185\u8868\u9762 x=9.6\uFF08\u56DE\u8D70\u5ECA\u7684\u95E8\uFF09"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R222
+    group: Collision
+    kind: 1
+    name: Ceiling
+    x: 4.8
+    y: 2.6
+    w: 10.4
+    h: 0.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u9632\u8DF3\u51FA\u753B\u9762"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R222
+    group: Interactables
+    kind: 4
+    name: Clue_DormNote
+    x: 6.8
+    y: -1.02
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: Assets/Prefabs/Items/D225_Clue_DormNote.prefab
+    sorting: 0
+    layer: Default
+    note: "222 \u7684\u4FBF\u7B3A\uFF1A\u5B57\u8FF9\u548C 225 \u90A3\u5F20\u4E00\u6A21\u4E00\u6837\u2014\u2014\u6709\u4EBA\u5148\u6765\u8FC7\u8FD9\u91CC"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R222
+    group: Doors
+    kind: 9
+    name: Door_ToCorridor
+    x: 0.49
+    y: -0.5
+    w: 0.99
+    h: 2.68
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: -45
+    layer: Default
+    note: "222 \u7684\u95E8\uFF1A\u56DE B \u533A\u8D70\u5ECA\uFF0C\u843D\u70B9 Spawn_222"
+    extraKey: Spawn
+    extraValue: 222
+    doorScene: Scene_B_Corridor
+    doorSpawn: 222
+    doorPlate: 222
+    doorLocked: 0
+    doorFlag: 
+  - scene: R222
+    group: Spawns
+    kind: 10
+    name: Spawn_RoomEntry
+    x: 1.4
+    y: -1.04
+    w: 0.4
+    h: 1.6
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u4ECE\u8D70\u5ECA 222 \u53F7\u95E8\u8FDB\u6765\u65F6\u7684\u843D\u70B9"
+    extraKey: Spawn
+    extraValue: RoomEntry
+    doorScene: 
+    doorSpawn: RoomEntry
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R222
+    group: Checkpoints
+    kind: 6
+    name: CP_Room_222
+    x: 4.8
+    y: -1.04
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "222 \u623F\u95F4\u4E2D\u6BB5\u68C0\u67E5\u70B9"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: A
+    group: Quest
+    kind: 4
+    name: QuestController
+    x: 0
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: Assets/Prefabs/Items/D225_QuestController.prefab
+    sorting: 0
+    layer: Default
+    note: "\u4EFB\u52A1\u8FDB\u5EA6\u6839\u8282\u70B9\uFF08\u6210\u54584 \u7684 PuzzleObjectiveTracker\uFF09\uFF1B\u6BCF\u573A\u666F\u4E00\u4E2A"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Quest
+    kind: 4
+    name: QuestController
+    x: 0
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: Assets/Prefabs/Items/D225_QuestController.prefab
+    sorting: 0
+    layer: Default
+    note: "\u4EFB\u52A1\u8FDB\u5EA6\u6839\u8282\u70B9\uFF08\u6210\u54584 \u7684 PuzzleObjectiveTracker\uFF09\uFF1B\u6BCF\u573A\u666F\u4E00\u4E2A"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: C
+    group: Quest
+    kind: 4
+    name: QuestController
+    x: 0
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: Assets/Prefabs/Items/D225_QuestController.prefab
+    sorting: 0
+    layer: Default
+    note: "\u4EFB\u52A1\u8FDB\u5EA6\u6839\u8282\u70B9\uFF08\u6210\u54584 \u7684 PuzzleObjectiveTracker\uFF09\uFF1B\u6BCF\u573A\u666F\u4E00\u4E2A"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R224
+    group: Quest
+    kind: 4
+    name: QuestController
+    x: 0
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: Assets/Prefabs/Items/D225_QuestController.prefab
+    sorting: 0
+    layer: Default
+    note: "\u4EFB\u52A1\u8FDB\u5EA6\u6839\u8282\u70B9\uFF08\u6210\u54584 \u7684 PuzzleObjectiveTracker\uFF09\uFF1B\u6BCF\u573A\u666F\u4E00\u4E2A"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R226
+    group: Quest
+    kind: 4
+    name: QuestController
+    x: 0
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: Assets/Prefabs/Items/D225_QuestController.prefab
+    sorting: 0
+    layer: Default
+    note: "\u4EFB\u52A1\u8FDB\u5EA6\u6839\u8282\u70B9\uFF08\u6210\u54584 \u7684 PuzzleObjectiveTracker\uFF09\uFF1B\u6BCF\u573A\u666F\u4E00\u4E2A"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R222
+    group: Quest
+    kind: 4
+    name: QuestController
+    x: 0
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: Assets/Prefabs/Items/D225_QuestController.prefab
+    sorting: 0
+    layer: Default
+    note: "\u4EFB\u52A1\u8FDB\u5EA6\u6839\u8282\u70B9\uFF08\u6210\u54584 \u7684 PuzzleObjectiveTracker\uFF09\uFF1B\u6BCF\u573A\u666F\u4E00\u4E2A"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: RUTIL
+    group: Quest
+    kind: 4
+    name: QuestController
+    x: 0
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: Assets/Prefabs/Items/D225_QuestController.prefab
+    sorting: 0
+    layer: Default
+    note: "\u4EFB\u52A1\u8FDB\u5EA6\u6839\u8282\u70B9\uFF08\u6210\u54584 \u7684 PuzzleObjectiveTracker\uFF09\uFF1B\u6BCF\u573A\u666F\u4E00\u4E2A"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: A
+    group: UI
+    kind: 4
+    name: UI_Canvas
+    x: 0
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: Assets/Prefabs/UI/D225_Canvas.prefab
+    sorting: 0
+    layer: Default
+    note: "\u5168\u5C40 HUD\uFF08\u6210\u54584 \u7684 D225_Canvas.prefab\uFF09\u3002Canvas
+      \u4E3A\u5C4F\u5E55\u7A7A\u95F4\uFF0C\u4F4D\u7F6E\u4E0D\u5F71\u54CD\u663E\u793A"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: UI
+    kind: 4
+    name: UI_Canvas
+    x: 0
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: Assets/Prefabs/UI/D225_Canvas.prefab
+    sorting: 0
+    layer: Default
+    note: "\u5168\u5C40 HUD\uFF08\u6210\u54584 \u7684 D225_Canvas.prefab\uFF09\u3002Canvas
+      \u4E3A\u5C4F\u5E55\u7A7A\u95F4\uFF0C\u4F4D\u7F6E\u4E0D\u5F71\u54CD\u663E\u793A"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: C
+    group: UI
+    kind: 4
+    name: UI_Canvas
+    x: 0
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: Assets/Prefabs/UI/D225_Canvas.prefab
+    sorting: 0
+    layer: Default
+    note: "\u5168\u5C40 HUD\uFF08\u6210\u54584 \u7684 D225_Canvas.prefab\uFF09\u3002Canvas
+      \u4E3A\u5C4F\u5E55\u7A7A\u95F4\uFF0C\u4F4D\u7F6E\u4E0D\u5F71\u54CD\u663E\u793A"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R224
+    group: UI
+    kind: 4
+    name: UI_Canvas
+    x: 0
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: Assets/Prefabs/UI/D225_Canvas.prefab
+    sorting: 0
+    layer: Default
+    note: "\u5168\u5C40 HUD\uFF08\u6210\u54584 \u7684 D225_Canvas.prefab\uFF09\u3002Canvas
+      \u4E3A\u5C4F\u5E55\u7A7A\u95F4\uFF0C\u4F4D\u7F6E\u4E0D\u5F71\u54CD\u663E\u793A"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R226
+    group: UI
+    kind: 4
+    name: UI_Canvas
+    x: 0
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: Assets/Prefabs/UI/D225_Canvas.prefab
+    sorting: 0
+    layer: Default
+    note: "\u5168\u5C40 HUD\uFF08\u6210\u54584 \u7684 D225_Canvas.prefab\uFF09\u3002Canvas
+      \u4E3A\u5C4F\u5E55\u7A7A\u95F4\uFF0C\u4F4D\u7F6E\u4E0D\u5F71\u54CD\u663E\u793A"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R222
+    group: UI
+    kind: 4
+    name: UI_Canvas
+    x: 0
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: Assets/Prefabs/UI/D225_Canvas.prefab
+    sorting: 0
+    layer: Default
+    note: "\u5168\u5C40 HUD\uFF08\u6210\u54584 \u7684 D225_Canvas.prefab\uFF09\u3002Canvas
+      \u4E3A\u5C4F\u5E55\u7A7A\u95F4\uFF0C\u4F4D\u7F6E\u4E0D\u5F71\u54CD\u663E\u793A"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: RUTIL
+    group: UI
+    kind: 4
+    name: UI_Canvas
+    x: 0
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: Assets/Prefabs/UI/D225_Canvas.prefab
+    sorting: 0
+    layer: Default
+    note: "\u5168\u5C40 HUD\uFF08\u6210\u54584 \u7684 D225_Canvas.prefab\uFF09\u3002Canvas
+      \u4E3A\u5C4F\u5E55\u7A7A\u95F4\uFF0C\u4F4D\u7F6E\u4E0D\u5F71\u54CD\u663E\u793A"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Interactables
+    kind: 4
+    name: Enemy_Patrol
+    x: 20
+    y: -1.04
+    w: 0
+    h: 0
+    scaleX: 0.8
+    scaleY: 1.6
+    assetPath: Assets/Prefabs/Enemy/D225_Enemy.prefab
+    sorting: 0
+    layer: Default
+    note: "\u6210\u54582 \u7684\u9B3C\u602A\uFF08D225_Enemy.prefab\uFF09\uFF0C\u6446\u5728\u8BBE\u5907\u95F4\u4E0E\u503C\u73ED\u53F0\u4E4B\u95F4\uFF1B\u5DE1\u903B\u8DEF\u70B9\u89C1
+      Patrol_WP_3 / WP_4"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: RUTIL
+    group: BG
+    kind: 0
+    name: BG_Utility
+    x: 4.8
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 0.5
+    scaleY: 0.5
+    assetPath: Assets/Art/Level/D225_BG_Utility_AI.png
+    sorting: -100
+    layer: Default
+    note: "\u8BBE\u5907\u95F4\u80CC\u666F\uFF1A\u914D\u7535\u7BB1\u3001\u7BA1\u9053\u3001\u5E94\u6025\u706F\u6CE1\u90FD\u753B\u5728\u56FE\u91CC"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: RUTIL
+    group: Collision
+    kind: 1
+    name: Ground
+    x: 4.8
+    y: -2.74
+    w: 10.4
+    h: 1
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u8BBE\u5907\u95F4\u5730\u9762"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: RUTIL
+    group: Collision
+    kind: 1
+    name: Wall_Left
+    x: -0.2
+    y: 0
+    w: 0.4
+    h: 5.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u8BBE\u5907\u95F4\u5DE6\u5899\uFF08227 \u53F7\u95E8\u6240\u5728\uFF09"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: RUTIL
+    group: Collision
+    kind: 1
+    name: Wall_Right
+    x: 9.8
+    y: 0
+    w: 0.4
+    h: 5.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u8BBE\u5907\u95F4\u53F3\u5899"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: RUTIL
+    group: Collision
+    kind: 1
+    name: Ceiling
+    x: 4.8
+    y: 2.6
+    w: 10.4
+    h: 0.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u8BBE\u5907\u95F4\u5929\u82B1\u677F\uFF1B\u5E95\u9762 2.40"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: RUTIL
+    group: Interactables
+    kind: 4
+    name: Hiding_Locker
+    x: 7.6
+    y: -0.74
+    w: 0
+    h: 0
+    scaleX: 0.75
+    scaleY: 2.2
+    assetPath: Assets/Prefabs/Items/D225_Hiding_Locker.prefab
+    sorting: 0
+    layer: Default
+    note: "\u8BBE\u5907\u95F4\u89D2\u843D\u7684\u50A8\u7269\u67DC\uFF1A\u95E8\u88AB\u5835\u4F4F\u65F6\u53EF\u4EE5\u8EB2\u4E00\u4E0B"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: RUTIL
+    group: Doors
+    kind: 9
+    name: Door_ToCorridor
+    x: 0.975
+    y: -0.5
+    w: 0.99
+    h: 2.68
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: -45
+    layer: Default
+    note: "\u56DE\u8D70\u5ECA\u7684\u95E8\uFF08\u4E0E B \u533A 227 \u53F7\u95E8\u6210\u5BF9\uFF09"
+    extraKey: Spawn
+    extraValue: 227
+    doorScene: Scene_B_Corridor
+    doorSpawn: 227
+    doorPlate: 227
+    doorLocked: 0
+    doorFlag: 
+  - scene: RUTIL
+    group: Spawns
+    kind: 10
+    name: Spawn_UtilityEntry
+    x: 1.4
+    y: -1.04
+    w: 0.4
+    h: 1.6
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u4ECE\u8D70\u5ECA 227 \u53F7\u95E8\u8FDB\u6765\u65F6\u7684\u843D\u70B9"
+    extraKey: Spawn
+    extraValue: UtilityEntry
+    doorScene: 
+    doorSpawn: UtilityEntry
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: RUTIL
+    group: Checkpoints
+    kind: 6
+    name: CP_Utility
+    x: 2.2
+    y: -1.04
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u8BBE\u5907\u95F4\u68C0\u67E5\u70B9\uFF1A\u4FEE\u7535\u5931\u8D25\u4E0D\u7528\u518D\u7A7F\u4E00\u6B21\u8D70\u5ECA"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: RUTIL
+    group: Hints
+    kind: 8
+    name: Hint_Utility
+    x: 2.9
+    y: -1.04
+    w: 1.6
+    h: 2.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u8FDB\u8BBE\u5907\u95F4\u63D0\u793A\uFF08\u914D\u7535\u7BB1\u4E0E\u4FDD\u9669\u4E1D\u5DF2\u79FB\u8D70\uFF09"
+    extraKey: Text
+    extraValue: "\u8FD9\u95F4\u8BBE\u5907\u95F4\u5DF2\u7ECF\u7A7A\u4E86\uFF1A\u914D\u7535\u7BB1\u642C\u53BB\u4E09\u697C\uFF0C\u4FDD\u9669\u4E1D\u653E\u5728\u4E00\u697C\u820D\u7BA1\u5BA4"
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: F3
+    group: BG
+    kind: 0
+    name: BG_Utility
+    x: 4.8
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 0.5
+    scaleY: 0.5
+    assetPath: Assets/Art/Level/D225_BG_Utility_AI.png
+    sorting: -100
+    layer: Default
+    note: "\u4E09\u697C\u914D\u7535\u5BA4\uFF1A\u590D\u7528\u8BBE\u5907\u95F4\u80CC\u666F\uFF08\u914D\u7535\u7BB1\u3001\u7BA1\u9053\u3001\u5E94\u6025\u706F\u6CE1\u90FD\u753B\u5728\u56FE\u91CC\uFF09"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: F3
+    group: Collision
+    kind: 1
+    name: Ground
+    x: 4.8
+    y: -2.74
+    w: 10.4
+    h: 1
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u914D\u7535\u5BA4\u5730\u9762"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: F3
+    group: Collision
+    kind: 1
+    name: Wall_Left
+    x: -0.2
+    y: 0
+    w: 0.4
+    h: 5.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u5DE6\u5899\u5185\u8868\u9762 x=0\uFF0C\u623F\u95F4\u8FB9\u754C"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: F3
+    group: Collision
+    kind: 1
+    name: Wall_Right
+    x: 9.8
+    y: 0
+    w: 0.4
+    h: 5.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u53F3\u5899\u5185\u8868\u9762 x=9.6"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: F3
+    group: Collision
+    kind: 1
+    name: Ceiling
+    x: 4.8
+    y: 2.6
+    w: 10.4
+    h: 0.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u9632\u610F\u5916\u8DF3\u51FA\u753B\u9762\uFF1B\u5E95\u9762 2.40"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: F3
+    group: Interactables
+    kind: 4
+    name: Puzzle_FuseBox
+    x: 4.325
+    y: -0.65
+    w: 0
+    h: 0
+    scaleX: 0.6
+    scaleY: 0.7
+    assetPath: Assets/Prefabs/Items/D225_Puzzle_FuseBox.prefab
+    sorting: 0
+    layer: Default
+    note: "\u5899\u4E0A\u7684\u914D\u7535\u7BB1\uFF1A\u62FF\u4E00\u697C\u820D\u7BA1\u5BA4\u7684\u4FDD\u9669\u4E1D\u6765\u88C5\u8FDB\u53BB\uFF0C\u6062\u590D\u6574\u680B\u697C\u7684\u5C40\u90E8\u4F9B\u7535"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: F3
+    group: Interactables
+    kind: 4
+    name: Hiding_Locker
+    x: 7.6
+    y: -0.74
+    w: 0
+    h: 0
+    scaleX: 0.75
+    scaleY: 2.2
+    assetPath: Assets/Prefabs/Items/D225_Hiding_Locker.prefab
+    sorting: 0
+    layer: Default
+    note: "\u914D\u7535\u5BA4\u89D2\u843D\u7684\u50A8\u7269\u67DC\uFF1A\u4E0A\u4E0B\u697C\u88AB\u5835\u65F6\u53EF\u4EE5\u8EB2\u4E00\u4E0B"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: F3
+    group: Doors
+    kind: 9
+    name: Door_ToCorridor
+    x: 0.975
+    y: -0.5
+    w: 0.99
+    h: 2.68
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: -45
+    layer: Default
+    note: "\u51FA\u95E8\u56DE\u4E09\u697C\u8D70\u5ECA"
+    extraKey: Spawn
+    extraValue: From3F
+    doorScene: Scene_Floor3_Corridor
+    doorSpawn: FromPower
+    doorPlate: "\u4E09\u697C"
+    doorLocked: 0
+    doorFlag: 
+  - scene: F3
+    group: Spawns
+    kind: 10
+    name: Spawn_3FEntry
+    x: 1.4
+    y: -1.04
+    w: 0.4
+    h: 1.6
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u4ECE\u4E8C\u697C\u8D70\u5ECA\u540E\u697C\u68AF\u4E0A\u6765\u65F6\u7684\u843D\u70B9"
+    extraKey: Spawn
+    extraValue: 3FEntry
+    doorScene: 
+    doorSpawn: 3FEntry
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: F3
+    group: Checkpoints
+    kind: 6
+    name: CP_F3_Entry
+    x: 2.2
+    y: -1.04
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u914D\u7535\u5BA4\u5165\u53E3\u951A\u70B9\uFF08\u623F\u95F4\u573A\u666F\u4E0D\u53C2\u4E0E\u533A\u57DF\u5B58\u6863\uFF0C\u4EC5\u4F5C\u6446\u4F4D\u53C2\u8003\uFF09"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: F3
+    group: Hints
+    kind: 8
+    name: Hint_Power
+    x: 2.9
+    y: -1.04
+    w: 1.6
+    h: 2.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u8FDB\u914D\u7535\u5BA4\u63D0\u793A"
+    extraKey: Text
+    extraValue: "\u628A\u4FDD\u9669\u4E1D\u88C5\u8FDB\u914D\u7535\u7BB1\uFF0C\u8D70\u5ECA\u7684\u706F\u548C\u95E8\u7981\u5C31\u4F1A\u6765\u7535"
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: F3
+    group: Quest
+    kind: 4
+    name: QuestController
+    x: 0
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: Assets/Prefabs/Items/D225_QuestController.prefab
+    sorting: 0
+    layer: Default
+    note: "\u4EFB\u52A1\u8FDB\u5EA6\u6839\u8282\u70B9\uFF08\u6210\u54584 \u7684 PuzzleObjectiveTracker\uFF09\uFF1B\u6BCF\u573A\u666F\u4E00\u4E2A"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: F3
+    group: UI
+    kind: 4
+    name: UI_Canvas
+    x: 0
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: Assets/Prefabs/UI/D225_Canvas.prefab
+    sorting: 0
+    layer: Default
+    note: "\u5168\u5C40 HUD\uFF08\u6210\u54584 \u7684 D225_Canvas.prefab\uFF09\u3002Canvas
+      \u4E3A\u5C4F\u5E55\u7A7A\u95F4\uFF0C\u4F4D\u7F6E\u4E0D\u5F71\u54CD\u663E\u793A"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: F1K
+    group: Collision
+    kind: 1
+    name: Ground
+    x: 4.8
+    y: -2.74
+    w: 10.4
+    h: 1
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u820D\u7BA1\u5BA4\u5730\u9762"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: F1K
+    group: Collision
+    kind: 1
+    name: Wall_Left
+    x: -0.2
+    y: 0
+    w: 0.4
+    h: 5.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u5DE6\u5899\u5185\u8868\u9762 x=0\uFF0C\u623F\u95F4\u8FB9\u754C"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: F1K
+    group: Collision
+    kind: 1
+    name: Wall_Right
+    x: 9.8
+    y: 0
+    w: 0.4
+    h: 5.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u53F3\u5899\u5185\u8868\u9762 x=9.6"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: F1K
+    group: Collision
+    kind: 1
+    name: Ceiling
+    x: 4.8
+    y: 2.6
+    w: 10.4
+    h: 0.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u9632\u610F\u5916\u8DF3\u51FA\u753B\u9762\uFF1B\u5E95\u9762 2.40"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: F1K
+    group: Interactables
+    kind: 4
+    name: Item_Fuse
+    x: 4.6
+    y: -0.15
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: Assets/Prefabs/Items/D225_Item_Fuse.prefab
+    sorting: 0
+    layer: Default
+    note: "\u5907\u7528\u4FDD\u9669\u4E1D\u653E\u5728\u820D\u7BA1\u5BA4\u4E66\u684C\u4E0A\uFF1A\u62FF\u7740\u5B83\u53BB\u4E09\u697C\u914D\u7535\u5BA4\u88C5\u4E0A"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: F1K
+    group: Doors
+    kind: 9
+    name: Door_ToCorridor
+    x: 1.05
+    y: -0.5
+    w: 0.99
+    h: 2.68
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: -45
+    layer: Default
+    note: "\u51FA\u95E8\u56DE\u4E00\u697C\u8D70\u5ECA\uFF08\u820D\u7BA1\u5BA4\u95E8\u6D1E\uFF09"
+    extraKey: Spawn
+    extraValue: FromKeeper
+    doorScene: Scene_C_Hall
+    doorSpawn: FromKeeper
+    doorPlate: "\u4E00\u697C\u8D70\u5ECA"
+    doorLocked: 0
+    doorFlag: 
+  - scene: F1K
+    group: Spawns
+    kind: 10
+    name: Spawn_KeeperEntry
+    x: 1.8
+    y: -1.04
+    w: 0.4
+    h: 1.6
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u4ECE\u4E8C\u697C\u8D70\u5ECA\u540E\u697C\u68AF\u4E0B\u6765\u65F6\u7684\u843D\u70B9"
+    extraKey: Spawn
+    extraValue: KeeperEntry
+    doorScene: 
+    doorSpawn: KeeperEntry
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: F1K
+    group: Checkpoints
+    kind: 6
+    name: CP_F1K_Entry
+    x: 4.8
+    y: -1.04
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u820D\u7BA1\u5BA4\u4E2D\u6BB5\u951A\u70B9\uFF08\u623F\u95F4\u573A\u666F\u4E0D\u53C2\u4E0E\u533A\u57DF\u5B58\u6863\uFF0C\u4EC5\u4F5C\u6446\u4F4D\u53C2\u8003\uFF09"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: F1K
+    group: Hints
+    kind: 8
+    name: Hint_Fuse
+    x: 2.6
+    y: -1.04
+    w: 1.6
+    h: 2.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u8FDB\u820D\u7BA1\u5BA4\u63D0\u793A"
+    extraKey: Text
+    extraValue: "\u503C\u73ED\u53F0\u4E0A\u6709\u5907\u7528\u4FDD\u9669\u4E1D\u2014\u2014\u62FF\u8D70\u5B83\uFF0C\u53BB\u4E09\u697C\u914D\u7535\u5BA4\u88C5\u4E0A"
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: F1K
+    group: Quest
+    kind: 4
+    name: QuestController
+    x: 0
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: Assets/Prefabs/Items/D225_QuestController.prefab
+    sorting: 0
+    layer: Default
+    note: "\u4EFB\u52A1\u8FDB\u5EA6\u6839\u8282\u70B9\uFF08\u6210\u54584 \u7684 PuzzleObjectiveTracker\uFF09\uFF1B\u6BCF\u573A\u666F\u4E00\u4E2A"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: F1K
+    group: UI
+    kind: 4
+    name: UI_Canvas
+    x: 0
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: Assets/Prefabs/UI/D225_Canvas.prefab
+    sorting: 0
+    layer: Default
+    note: "\u5168\u5C40 HUD\uFF08\u6210\u54584 \u7684 D225_Canvas.prefab\uFF09\u3002Canvas
+      \u4E3A\u5C4F\u5E55\u7A7A\u95F4\uFF0C\u4F4D\u7F6E\u4E0D\u5F71\u54CD\u663E\u793A"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: BG
+    kind: 0
+    name: BG_StairsUp
+    x: 33.6
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 0.5
+    scaleY: 0.5
+    assetPath: Assets/Art/Level/D225_BG_StairsUp_AI.png
+    sorting: -100
+    layer: Default
+    note: "\u8D70\u5ECA\u7B2C 4 \u5C4F\uFF1A\u4E0A\u697C\u68AF\uFF0C\u901A\u5F80\u4E09\u697C\u914D\u7535\u5BA4"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: BG
+    kind: 0
+    name: BG_StairsDown
+    x: 43.2
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 0.5
+    scaleY: 0.5
+    assetPath: Assets/Art/Level/D225_BG_Stairs_AI.png
+    sorting: -100
+    layer: Default
+    note: "\u8D70\u5ECA\u7B2C 5 \u5C4F\uFF1A\u4E0B\u697C\u68AF\uFF0C\u901A\u5F80\u4E00\u697C\u820D\u7BA1\u5BA4\uFF1B\u6700\u53F3\u7AEF\u662F\u901A\u5F80\u4E00\u697C\u95E8\u5385\u7684\u4E3B\u697C\u68AF\u95E8"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Hints
+    kind: 8
+    name: Hint_StairsUp
+    x: 30.4
+    y: -1.04
+    w: 1.6
+    h: 2.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u8DEF\u724C\u63D0\u793A"
+    extraKey: Text
+    extraValue: "\u4E0A\u697C\u68AF\uFF1A\u4E09\u697C\u8D70\u5ECA\u3002\u914D\u7535\u5BA4\u5728\u8D70\u5ECA\u5C3D\u5934\u3002"
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Hints
+    kind: 8
+    name: Hint_StairsDown
+    x: 40.4
+    y: -1.04
+    w: 1.6
+    h: 2.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u8DEF\u724C\u63D0\u793A"
+    extraKey: Text
+    extraValue: "\u4E0B\u697C\u68AF\uFF1A\u4E00\u697C\u5927\u5385\u3002\u820D\u7BA1\u5BA4\u5728\u4E00\u697C\uFF0C\u95E8\u8981\u5148\u7528\u94A5\u5319\u5F00\u3002"
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: B
+    group: Doors
+    kind: 9
+    name: Door_DownHall
+    x: 42.7
+    y: -0.5
+    w: 0.99
+    h: 2.68
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: -45
+    layer: Default
+    note: "\u4E0B\u697C\u68AF\uFF1A\u76F4\u63A5\u901A\u5F80\u4E00\u697C\u5927\u5385\uFF08C
+      \u533A\u697C\u68AF\u95F4\uFF09"
+    extraKey: 
+    extraValue: 
+    doorScene: Scene_C_Hall
+    doorSpawn: FromStairs
+    doorPlate: "\u4E00\u697C\u5927\u5385"
+    doorLocked: 0
+    doorFlag: 
+  - scene: C
+    group: Doors
+    kind: 9
+    name: Door_Keeper
+    x: 17.4
+    y: -0.5
+    w: 0.99
+    h: 2.68
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: -45
+    layer: Default
+    note: "\u820D\u7BA1\u5BA4\uFF1A\u95E8\u7981\u94A5\u5319\u624D\u80FD\u5F00\uFF1B\u4FDD\u9669\u4E1D\u5728\u91CC\u9762\u7684\u684C\u4E0A"
+    extraKey: 
+    extraValue: 
+    doorScene: Scene_Floor1_Keeper
+    doorSpawn: KeeperEntry
+    doorPlate: "\u820D\u7BA1\u5BA4"
+    doorLocked: 0
+    doorFlag: StairKeyAcquired
+  - scene: C
+    group: Spawns
+    kind: 10
+    name: Spawn_FromKeeper
+    x: 17.4
+    y: -1.04
+    w: 0.4
+    h: 1.6
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u4ECE\u820D\u7BA1\u5BA4\u56DE\u5230\u4E00\u697C\u8D70\u5ECA\u7684\u843D\u70B9"
+    extraKey: Spawn
+    extraValue: FromKeeper
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: C
+    group: Hints
+    kind: 8
+    name: Hint_Keeper
+    x: 15.6
+    y: -1.04
+    w: 1.6
+    h: 2.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u8DEF\u724C\u63D0\u793A"
+    extraKey: Text
+    extraValue: "\u820D\u7BA1\u5BA4\u7684\u95E8\u9501\u7740\u2014\u2014\u95E8\u7981\u94A5\u5319\u5728\u4E8C\u697C\u503C\u73ED\u53F0\u3002"
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: F3C
+    group: BG
+    kind: 0
+    name: BG_StairsDown
+    x: 4.8
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 0.5
+    scaleY: 0.5
+    assetPath: Assets/Art/Level/D225_BG_Stairs_AI.png
+    sorting: -100
+    layer: Default
+    note: "\u4E09\u697C\u697C\u68AF\u53E3\uFF1A\u4E0B\u697C\u7684\u697C\u68AF\uFF0C\u56DE\u4E8C\u697C"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: F3C
+    group: BG
+    kind: 0
+    name: BG_Corridor
+    x: 14.4
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 0.5
+    scaleY: 0.5
+    assetPath: Assets/Art/Level/D225_BG_Corridor_AI.png
+    sorting: -100
+    layer: Default
+    note: "\u4E09\u697C\u8D70\u5ECA\uFF1A\u914D\u7535\u5BA4\u548C\u4E24\u95F4\u9501\u7740\u7684\u623F\u95E8"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: F3C
+    group: Collision
+    kind: 1
+    name: Ground
+    x: 9.6
+    y: -2.74
+    w: 20.4
+    h: 1
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u4E09\u697C\u5730\u9762"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: F3C
+    group: Collision
+    kind: 1
+    name: Wall_Left
+    x: -0.2
+    y: 0
+    w: 0.4
+    h: 5.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u5DE6\u5899"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: F3C
+    group: Collision
+    kind: 1
+    name: Wall_Right
+    x: 19.4
+    y: 0
+    w: 0.4
+    h: 5.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u53F3\u5899\uFF0C\u5185\u8868\u9762 19.2"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: F3C
+    group: Collision
+    kind: 1
+    name: Ceiling
+    x: 9.6
+    y: 2.6
+    w: 20.4
+    h: 0.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u5929\u82B1\u677F"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: F3C
+    group: Doors
+    kind: 9
+    name: Door_Down2F
+    x: 4.3
+    y: -0.5
+    w: 0.99
+    h: 2.68
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: -45
+    layer: Default
+    note: "\u4E0B\u697C\u56DE\u4E8C\u697C\u8D70\u5ECA\uFF08\u540E\u697C\u68AF\uFF09"
+    extraKey: 
+    extraValue: 
+    doorScene: Scene_B_Corridor
+    doorSpawn: From3F
+    doorPlate: 2F
+    doorLocked: 0
+    doorFlag: 
+  - scene: F3C
+    group: Doors
+    kind: 9
+    name: Door_Power
+    x: 14.4
+    y: -0.5
+    w: 0.99
+    h: 2.68
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: -45
+    layer: Default
+    note: "\u914D\u7535\u5BA4\uFF1A\u4FDD\u9669\u4E1D\u88C5\u8FDB\u914D\u7535\u7BB1\u7684\u5730\u65B9"
+    extraKey: 
+    extraValue: 
+    doorScene: Scene_Floor3_Power
+    doorSpawn: 3FEntry
+    doorPlate: "\u914D\u7535\u5BA4"
+    doorLocked: 0
+    doorFlag: 
+  - scene: F3C
+    group: Doors
+    kind: 9
+    name: Door_301
+    x: 11.8
+    y: -0.5
+    w: 0.99
+    h: 2.68
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: -45
+    layer: Default
+    note: "301\uFF1A\u9501\u7740\uFF0C\u6253\u4E0D\u5F00\uFF08\u5360\u4F4D\uFF0C\u5236\u9020\u8D70\u5ECA\u7EB5\u6DF1\u611F\uFF09"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 301
+    doorLocked: 1
+    doorFlag: 
+  - scene: F3C
+    group: Doors
+    kind: 9
+    name: Door_302
+    x: 17.2
+    y: -0.5
+    w: 0.99
+    h: 2.68
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: -45
+    layer: Default
+    note: "302\uFF1A\u9501\u7740\uFF0C\u6253\u4E0D\u5F00\uFF08\u5360\u4F4D\uFF09"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 302
+    doorLocked: 1
+    doorFlag: 
+  - scene: F3C
+    group: Spawns
+    kind: 10
+    name: Spawn_3FEntry
+    x: 1.4
+    y: -1.04
+    w: 0.4
+    h: 1.6
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u4ECE\u4E8C\u697C\u540E\u697C\u68AF\u4E0A\u6765\u65F6\u7684\u843D\u70B9"
+    extraKey: Spawn
+    extraValue: 3FEntry
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: F3C
+    group: Spawns
+    kind: 10
+    name: Spawn_FromPower
+    x: 14.4
+    y: -1.04
+    w: 0.4
+    h: 1.6
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u4ECE\u914D\u7535\u5BA4\u56DE\u5230\u4E09\u697C\u8D70\u5ECA\u7684\u843D\u70B9"
+    extraKey: Spawn
+    extraValue: FromPower
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: F3C
+    group: Hints
+    kind: 8
+    name: Hint_3F
+    x: 2.4
+    y: -1.04
+    w: 1.6
+    h: 2.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u8DEF\u724C\u63D0\u793A"
+    extraKey: Text
+    extraValue: "\u914D\u7535\u5BA4\u5728\u8D70\u5ECA\u5C3D\u5934\uFF1B\u4FDD\u9669\u4E1D\u8981\u5148\u53BB\u4E00\u697C\u820D\u7BA1\u5BA4\u62FF\u3002"
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: F3C
+    group: Quest
+    kind: 4
+    name: QuestController
+    x: 0
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: Assets/Prefabs/Items/D225_QuestController.prefab
+    sorting: 0
+    layer: Default
+    note: "\u4EFB\u52A1\u8FDB\u5EA6\u6839\u8282\u70B9\uFF1B\u6BCF\u573A\u666F\u4E00\u4E2A"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: F3C
+    group: UI
+    kind: 4
+    name: UI_Canvas
+    x: 0
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: Assets/Prefabs/UI/D225_Canvas.prefab
+    sorting: 0
+    layer: Default
+    note: "\u5168\u5C40 HUD\uFF1B\u6BCF\u573A\u666F\u4E00\u4E2A"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: C
+    group: BG
+    kind: 0
+    name: BG_Corridor1F
+    x: 14.4
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 0.5
+    scaleY: 0.5
+    assetPath: Assets/Art/Level/D225_BG_Corridor_AI.png
+    sorting: -100
+    layer: Default
+    note: "\u4E00\u697C\u8D70\u5ECA\uFF1A\u590D\u7528\u4E8C\u697C\u8D70\u5ECA\u56FE\uFF1B\u6700\u53F3\u8FB9\u90A3\u6247\u95E8\u5C31\u662F\u820D\u7BA1\u5BA4"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: F1K
+    group: BG
+    kind: 0
+    name: BG_KeeperRoom
+    x: 4.8
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 0.5
+    scaleY: 0.5
+    assetPath: Assets/Art/Level/D225_BG_KeeperRoom_AI.png
+    sorting: -100
+    layer: Default
+    note: "\u820D\u7BA1\u5BA4\uFF1A\u5DE6\u8FB9\u662F\u95E8\uFF0C\u4E2D\u95F4\u503C\u73ED\u53F0\uFF0C\u53F3\u8FB9\u80FD\u5750\u7684\u5E8A"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 

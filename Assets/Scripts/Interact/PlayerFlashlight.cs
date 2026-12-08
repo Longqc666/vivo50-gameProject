@@ -38,7 +38,7 @@ namespace D225.Interact
         [SerializeField, Range(0f, 1f)] private float falloffIntensity = 0.45f;
 
         [Tooltip("光锥起点：相对玩家脚底（根节点）的偏移。x 会按朝向左右翻转。")]
-        [SerializeField] private Vector2 shoulderOffset = new Vector2(0.2f, 0.95f);
+        [SerializeField] private Vector2 shoulderOffset = new Vector2(0.2f, 1.4f);
 
         [Header("开关反馈")]
         [SerializeField] private AudioClip toggleClip;

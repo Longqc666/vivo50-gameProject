@@ -106,4 +106,4 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   requirePower: 1
-  requireStairDoor: 1
+  requireStairDoor: 0

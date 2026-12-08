@@ -48,6 +48,39 @@ def detect_floor_line(img: Image.Image) -> tuple[float, float]:
     return idx / 270.0, float(grad[idx - 1])
 
 
+def fill_bottom(img: Image.Image, shift: int, line: float) -> Image.Image:
+    """在地板线以下补 shift 像素。
+
+    用「地板区域镜像平铺」而不是拉伸最后几行：拉伸会把地砖网格横向拉长，
+    在网格明显的场景里一眼能看出来；镜像平铺能保持砖缝的比例，接缝也基本无感。
+    """
+    w, h = img.size
+    floor_top = max(0, int(line * h))
+    floor = img.crop((0, floor_top, w, h))
+    filler = Image.new("RGBA", (w, shift), (0, 0, 0, 0))
+
+    if floor.height < 8:
+        strip = img.crop((0, h - 4, w, h)).resize((w, shift), Image.LANCZOS)
+        filler.paste(strip, (0, 0))
+        return filler
+
+    mirrored = floor.transpose(Image.FLIP_TOP_BOTTOM)
+    y = 0
+    flip = True
+    while y < shift:
+        piece = mirrored if flip else floor
+        take = min(piece.height, shift - y)
+        filler.paste(piece.crop((0, 0, w, take)), (0, y))
+        y += take
+        flip = not flip
+
+    # 轻微压暗，像地板往画面外继续延伸、被暗角吃掉一点
+    arr = np.asarray(filler.convert("RGB"), dtype=np.float32)
+    fade = np.linspace(0.99, 0.86, shift, dtype=np.float32).reshape(shift, 1, 1)
+    arr = arr * fade
+    return Image.fromarray(arr.clip(0, 255).astype(np.uint8), "RGB").convert("RGBA")
+
+
 def align(img: Image.Image, target: float = TARGET, line_override: float | None = None):
     if line_override is not None:
         line, strength = line_override, -1.0
@@ -63,13 +96,8 @@ def align(img: Image.Image, target: float = TARGET, line_override: float | None 
     out = Image.new("RGBA", img.size, (0, 0, 0, 0))
     # 内容上移：丢掉顶部 shift 行
     out.paste(img.crop((0, shift, img.width, h)), (0, 0))
-    # 底部用原图最后 8 行拉伸填补，再压暗一点，视觉上像地板继续延伸
-    strip = img.crop((0, h - 8, img.width, h)).resize((img.width, shift), Image.LANCZOS)
-    arr = np.asarray(strip.convert("RGB"), dtype=np.float32)
-    fade = np.linspace(0.96, 0.72, shift, dtype=np.float32).reshape(shift, 1, 1)
-    arr = arr * fade
-    filled = Image.fromarray(arr.clip(0, 255).astype(np.uint8), "RGB").convert("RGBA")
-    out.paste(filled, (0, h - shift))
+    # 地板区域镜像平铺补底部（比拉伸最后几行干净，地砖网格不会变形）
+    out.paste(fill_bottom(img, shift, line), (0, h - shift))
     return out, line, shift
 
 
