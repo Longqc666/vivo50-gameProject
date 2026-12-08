@@ -100,6 +100,13 @@ public sealed class EnemyAI : MonoBehaviour
 
     private void OnEnable() => PlayerNoise.NoiseEmitted += OnNoiseEmitted;
 
+    private void Start()
+    {
+        // 真正激活后再判定一次：实例化时父节点未激活，Awake 那次判断可能不准，
+        // 紫色调试方块和朝向白点会叠在美术帧上（B 区前段那只的"粉块"）。
+        InitializeCharacterVisual();
+    }
+
     private void OnDisable()
     {
         PlayerNoise.NoiseEmitted -= OnNoiseEmitted;
@@ -407,8 +414,10 @@ public sealed class EnemyAI : MonoBehaviour
         CharacterSpriteAnimator animator = candidate != null
             ? candidate.GetComponentInChildren<CharacterSpriteAnimator>(true) : null;
         CharacterFrameSet frames = animator != null ? animator.FrameSet : null;
-        bool ready = candidate != null && candidate.isActiveAndEnabled
-            && animator != null && animator.isActiveAndEnabled && frames != null
+        // 只看数据有没有，不看 isActiveAndEnabled：EnemySceneLayout 在未激活的父节点下实例化鬼怪，
+        // Awake 阶段组件的 active 状态可能还是 false，会误判成"没有美术"而启用调试方块。
+        bool ready = candidate != null
+            && animator != null && frames != null
             && HasVisualClip(frames, CharacterPose.Idle)
             && HasVisualClip(frames, CharacterPose.Walk)
             && HasVisualClip(frames, CharacterPose.Chase)

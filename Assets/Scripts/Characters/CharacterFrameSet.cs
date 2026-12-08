@@ -27,6 +27,12 @@ namespace D225.Characters
         [SerializeField]
         private CharacterClip lunge = new CharacterClip();
 
+        [SerializeField]
+        private CharacterClip alert = new CharacterClip();
+
+        [SerializeField]
+        private CharacterClip special = new CharacterClip();
+
         public string CharacterName => characterName;
 
         /// <summary>取某个姿势的帧组；该角色没有这个姿势时返回 null。</summary>
@@ -49,6 +55,12 @@ namespace D225.Characters
                     break;
                 case CharacterPose.Lunge:
                     clip = lunge;
+                    break;
+                case CharacterPose.Alert:
+                    clip = alert;
+                    break;
+                case CharacterPose.Special:
+                    clip = special;
                     break;
                 default:
                     return null;
@@ -77,6 +89,16 @@ namespace D225.Characters
             run = runClip ?? new CharacterClip();
             chase = chaseClip ?? new CharacterClip();
             lunge = lungeClip ?? new CharacterClip();
+        }
+
+        /// <summary>
+        /// 可选的两种扩展姿势：警觉（Alert）和专属一次性动作（Special）。
+        /// 不填时 Get 返回 null，播放器会自动退回 Idle，所以老资产不用改。
+        /// </summary>
+        public void SetOptionalClips(CharacterClip alertClip, CharacterClip specialClip)
+        {
+            alert = alertClip ?? new CharacterClip();
+            special = specialClip ?? new CharacterClip();
         }
     }
 }

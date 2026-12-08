@@ -2526,28 +2526,6 @@ MonoBehaviour:
     doorPlate: 
     doorLocked: 0
     doorFlag: 
-  - scene: B
-    group: Interactables
-    kind: 4
-    name: Enemy_Patrol
-    x: 20
-    y: -1.04
-    w: 0
-    h: 0
-    scaleX: 0.8
-    scaleY: 1.6
-    assetPath: Assets/Prefabs/Enemy/D225_Enemy.prefab
-    sorting: 0
-    layer: Default
-    note: "\u6210\u54582 \u7684\u9B3C\u602A\uFF08D225_Enemy.prefab\uFF09\uFF0C\u6446\u5728\u8BBE\u5907\u95F4\u4E0E\u503C\u73ED\u53F0\u4E4B\u95F4\uFF1B\u5DE1\u903B\u8DEF\u70B9\u89C1
-      Patrol_WP_3 / WP_4"
-    extraKey: 
-    extraValue: 
-    doorScene: 
-    doorSpawn: 
-    doorPlate: 
-    doorLocked: 0
-    doorFlag: 
   - scene: RUTIL
     group: BG
     kind: 0
