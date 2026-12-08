@@ -46,12 +46,17 @@ namespace D225.Level
                 return;
             }
 
-            player.transform.position = transform.position;
+            // 落点 y 是关卡手填的（一直是 -1.04），地面碰撞体却会被单独调整（现在是 -2.24）。
+            // 不贴地的话玩家会被放到离地 1.2 米的位置，然后自由落体约 0.5 秒，看起来像从天上掉下来。
+            // 这里和 GameManager 走区域切换时共用同一套贴地规则。
+            Vector2 stand = D225.Core.GroundSnap.Snap(transform.position, player.transform);
+
+            player.transform.position = stand;
 
             Rigidbody2D body = player.GetComponent<Rigidbody2D>();
             if (body != null)
             {
-                body.position = transform.position;
+                body.position = stand;
                 body.velocity = Vector2.zero;
             }
 
