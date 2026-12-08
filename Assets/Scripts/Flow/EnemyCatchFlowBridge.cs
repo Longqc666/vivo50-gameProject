@@ -116,7 +116,12 @@ namespace D225.Flow
                 if (!manager.NotifyPlayerCaught("EnemyCatch"))
                 {
                     Debug.LogWarning("[D225.流程] 抓捕已发生，但流程没有进入失败态（可能正在暂停/加载/已结算）。", this);
+                    return;
                 }
+
+                // 结算成功后再盖突脸：层序在失败页之上，淡出后自然露出失败页；
+                // 走的是同一帧，中间不会露出失败页。
+                JumpScareOverlay.Play();
             }
         }
     }
