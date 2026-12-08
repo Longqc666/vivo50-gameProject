@@ -113,16 +113,19 @@ namespace D225.Flow
                     return;
                 }
 
-                if (!manager.NotifyPlayerCaught("EnemyCatch"))
+                // 注意：EnemyCatch.TryCatch 内部已经用 "EnemyAI" 调过一次 NotifyPlayerCaught
+                // 并完成了结算，成功后才发这个事件。所以这里再调一次必然被状态机忽略
+                // （日志里那条「抓捕结算被忽略（来源 EnemyCatch）」就是这么来的）。
+                // 事件本身已经代表「这次抓捕成立、玩家已锁定」，直接看流程状态即可。
+                if (manager.State != D225.Core.GameStateId.Failed)
                 {
-                    Debug.LogWarning("[D225.流程] 抓捕已发生，但流程没有进入失败态（可能正在暂停/加载/已结算）。", this);
+                    Debug.LogWarning("[D225.流程] 抓捕事件到达，但流程不在失败态（可能暂停/加载中），不播突脸。", this);
                     return;
                 }
 
-                // 结算成功后再盖突脸：层序在失败页之上，淡出后自然露出失败页；
-                // 走的是同一帧，中间不会露出失败页。
+                // 结算已经完成，突脸盖在失败页之上，淡出后露出失败页。
                 bool played = JumpScareOverlay.Play();
-                Debug.Log("[D225.流程] 抓捕结算成功（来源 EnemyCatch），突脸播放=" + played + "。", this);
+                Debug.Log("[D225.流程] 抓捕已结算，突脸播放=" + played + "。", this);
             }
         }
     }

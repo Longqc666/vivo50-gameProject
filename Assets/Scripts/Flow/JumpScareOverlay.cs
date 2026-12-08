@@ -47,6 +47,12 @@ namespace D225.Flow
         /// </summary>
         public static bool Play()
         {
+            // 同一帧内可能被多个来源触发（EnemyCatch 自己 + 桥接层），正在播就不重来
+            if (instance != null && instance.playing)
+            {
+                return true;
+            }
+
             Sprite frame = LoadFrame();
             if (frame == null)
             {
