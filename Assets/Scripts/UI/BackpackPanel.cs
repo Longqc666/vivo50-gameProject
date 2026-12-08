@@ -124,6 +124,15 @@ namespace D225.UI
         /// <summary>暂停、转场、主菜单、被冻结时都不允许打开背包。</summary>
         private bool CanOpen()
         {
+            // 便签纸这类模态界面开着时不要叠上来。
+            // 眼下 Time.timeScale > 0f 这条已经间接挡住了（便签会把 timeScale 冻到 0），
+            // 但那是副作用、不是契约：哪天便签改成不冻时间，两层模态就会叠着，
+            // 而背包关闭时会把 timeScale 强制拉回 1，纸还挡在屏幕上、游戏却已经解冻了。
+            if (CluePaperView.IsOpen)
+            {
+                return false;
+            }
+
             if (router == null)
             {
                 router = FindObjectOfType<UiRouter>(true);
