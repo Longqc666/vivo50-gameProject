@@ -56,10 +56,16 @@ public sealed class EnemyAI : MonoBehaviour
     private bool canPassPlayer;
     private float minimumNoiseRadius;
     private float hearingSensitivity = 1f;
+    private const float HearingWarningSeconds = 0.3f;
+    private Transform hearingBeastModel;
+    private SpriteRenderer hearingBeastEar;
+    private float hearingWarningRemaining;
+    private bool heardSprint;
     private Vector2 territory = new Vector2(float.NegativeInfinity, float.PositiveInfinity);
 
     public EnemyState State => currentState;
     public Vector2 InvestigationPoint => investigationPoint;
+    public bool IsListeningWarning => hearingWarningRemaining > 0f;
     internal bool CanCatch => playerDetectionEnabled && (pursueUntilHidden || currentState == EnemyState.Chase
         || (senses == Senses.Hearing && currentState == EnemyState.Investigate));
 
@@ -119,6 +125,20 @@ public sealed class EnemyAI : MonoBehaviour
         if (!CanAct || catcher.HasCaught || target == null || target.IsCatchLocked)
         {
             StopMoving();
+            return;
+        }
+
+        if (hearingBeastModel != null && !EnemyCatch.CanEncounterAct(target))
+        {
+            StopMoving();
+            return;
+        }
+
+        if (IsListeningWarning)
+        {
+            StopMoving();
+            hearingWarningRemaining = Mathf.Max(0f, hearingWarningRemaining - Time.fixedDeltaTime);
+            if (!IsListeningWarning) RespondToNoise(investigationPoint, heardSprint);
             return;
         }
 
@@ -193,7 +213,24 @@ public sealed class EnemyAI : MonoBehaviour
         if ((body.position - position).sqrMagnitude > heardRadius * heardRadius)
             return;
 
-        if (senses == Senses.Hearing && (radius >= 3f || currentState == EnemyState.Chase))
+        bool sprint = radius >= 3f;
+        if (hearingBeastModel != null && (IsListeningWarning ||
+            currentState == EnemyState.Patrol || currentState == EnemyState.Return))
+        {
+            if (!EnemyCatch.CanEncounterAct(target)) return;
+            if (!IsListeningWarning) hearingWarningRemaining = HearingWarningSeconds;
+            investigationPoint = position;
+            heardSprint = sprint;
+            facingDirection = position.x < body.position.x ? -1 : 1;
+            return;
+        }
+
+        RespondToNoise(position, sprint);
+    }
+
+    private void RespondToNoise(Vector2 position, bool sprint)
+    {
+        if (senses == Senses.Hearing && (sprint || currentState == EnemyState.Chase))
         {
             lastSeenPosition = position;
             ChangeState(EnemyState.Chase);
@@ -357,6 +394,16 @@ public sealed class EnemyAI : MonoBehaviour
 
     internal void SetHearingSensitivity(float multiplier) => hearingSensitivity = multiplier;
 
+    internal void UseHearingBeastModel(EncounterGeometry geometry)
+    {
+        hearingBeastModel = geometry.Beast(transform, out hearingBeastEar);
+        BoxCollider2D box = GetComponent<BoxCollider2D>();
+        hearingBeastModel.localPosition = Vector3.up * (box.offset.y - box.size.y * 0.5f);
+        searchDuration = 1f;
+        canPassPlayer = true;
+        InitializeCharacterVisual();
+    }
+
     internal void SetPlayerDetectionEnabled(bool enabled) => playerDetectionEnabled = enabled;
 
     internal void ActivateAndPursue()
@@ -395,6 +442,7 @@ public sealed class EnemyAI : MonoBehaviour
         noProgressTimer = 0f;
         previousInvestigationDistance = 0f;
         patrolWaitRemaining = 0f;
+        hearingWarningRemaining = 0f;
         lastSeenPosition = spawnPosition;
         investigationPoint = spawnPosition;
         patrolIndex = Mathf.Clamp(initialPatrolIndex, 0, patrolPoints.Length - 1);
@@ -416,7 +464,7 @@ public sealed class EnemyAI : MonoBehaviour
         CharacterFrameSet frames = animator != null ? animator.FrameSet : null;
         // 只看数据有没有，不看 isActiveAndEnabled：EnemySceneLayout 在未激活的父节点下实例化鬼怪，
         // Awake 阶段组件的 active 状态可能还是 false，会误判成"没有美术"而启用调试方块。
-        bool ready = candidate != null
+        bool ready = hearingBeastModel == null && candidate != null
             && animator != null && frames != null
             && HasVisualClip(frames, CharacterPose.Idle)
             && HasVisualClip(frames, CharacterPose.Walk)
@@ -425,11 +473,11 @@ public sealed class EnemyAI : MonoBehaviour
 
         characterVisual = ready ? candidate : null;
         // 帧集缺失时保留原有彩色调试形象，避免鬼怪变成不可见的碰撞体。
-        if (visual != null) visual.enabled = !ready;
+        if (visual != null) visual.enabled = !ready && hearingBeastModel == null;
         if (facingMarker != null)
         {
             SpriteRenderer marker = facingMarker.GetComponent<SpriteRenderer>();
-            if (marker != null) marker.enabled = !ready;
+            if (marker != null) marker.enabled = !ready && hearingBeastModel == null;
         }
         if (animator != null)
         {
@@ -447,7 +495,17 @@ public sealed class EnemyAI : MonoBehaviour
         return true;
     }
 
-    private void LateUpdate() => RefreshCharacterVisual(false);
+    private void LateUpdate()
+    {
+        RefreshCharacterVisual(false);
+        if (hearingBeastModel == null) return;
+
+        hearingBeastModel.localScale = new Vector3(facingDirection, 1f, 1f);
+        hearingBeastEar.transform.localRotation = Quaternion.Euler(0f, 0f, IsListeningWarning ? 3f : 40f);
+        hearingBeastEar.color = IsListeningWarning
+            ? new Color(0.97f, 0.72f, 0.35f)
+            : new Color(0.60f, 0.70f, 0.67f);
+    }
 
     private void RefreshCharacterVisual(bool restart)
     {

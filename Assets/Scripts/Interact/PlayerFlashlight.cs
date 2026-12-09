@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
@@ -60,6 +61,7 @@ namespace D225.Interact
         private bool isOn;
         private bool initialized;
         private string lastFeedback;
+        private readonly List<RaycastHit2D> illuminationHits = new List<RaycastHit2D>();
 
         /// <summary>手电当前是否打开（不代表一定看得见：躲藏时会被压暗）。</summary>
         public bool IsOn => isOn;
@@ -101,6 +103,32 @@ namespace D225.Interact
 
         /// <summary>需要弹给玩家看的文字（没有手电、开关成功）。</summary>
         public event Action<string> Feedback;
+
+        /// <summary>判定目标是否在当前光锥内，并检查实体墙与视线遮挡物。</summary>
+        public bool Illuminates(Vector2 point)
+        {
+            if (beam == null || !beam.enabled || IsBeamBlocked) return false;
+
+            Vector2 origin = beam.transform.position;
+            Vector2 offset = point - origin;
+            float distance = offset.magnitude;
+            if (distance < 0.001f) return true;
+            if (distance > outerRadius || Vector2.Angle(beam.transform.up, offset) > outerAngle * 0.5f)
+                return false;
+
+            int curtainLayer = LayerMask.NameToLayer("VisionBlocker");
+            var filter = new ContactFilter2D { useTriggers = true };
+            filter.SetLayerMask(LayerMask.GetMask("Default", "VisionBlocker"));
+            Physics2D.Raycast(origin, offset / distance, filter, illuminationHits, distance);
+            foreach (RaycastHit2D hit in illuminationHits)
+            {
+                Collider2D collider = hit.collider;
+                if (!collider.transform.IsChildOf(transform) &&
+                    (!collider.isTrigger || collider.gameObject.layer == curtainLayer))
+                    return false;
+            }
+            return true;
+        }
 
         /// <summary>
         /// 现在能否切换：暂停（timeScale = 0）、躲藏、被抓或控制锁定时都不行。

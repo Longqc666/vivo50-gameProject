@@ -1,5 +1,6 @@
 using System;
 using D225.Core;
+using D225.UI;
 using UnityEngine;
 
 [DisallowMultipleComponent]
@@ -30,15 +31,39 @@ public sealed class EnemyCatch : MonoBehaviour
         if (!contact.isValid || contact.distance > contactTolerance || !enemy.HasCapturePath(player.transform))
             return false;
 
-        // 正式流程必须接受抓捕才锁定玩家；没有流程单例时保留独立场景行为。
-        GameManager manager = GameManager.Instance;
-        if (manager != null && !manager.NotifyPlayerCaught("EnemyAI"))
+        if (!TryLockPlayer(player, nameof(EnemyAI)))
             return false;
 
         HasCaught = true;
-        player.SetCatchLocked(true);
         // 同一轮只发出一次本地抓捕事件，事件订阅者看到的玩家已锁定。
         PlayerCaught?.Invoke(player);
+        return true;
+    }
+
+    internal static bool CanEncounterAct(PlayerHiding player)
+    {
+        GameManager manager = GameManager.Instance;
+        return player != null && player.isActiveAndEnabled && !player.IsCatchLocked &&
+            Time.timeScale > 0f && !SceneTransitioner.IsBusy &&
+            (manager == null || (manager.State == GameStateId.Explore && !manager.IsBusy));
+    }
+
+    internal static bool TryCaptureInArea(PlayerHiding player, Collider2D collider,
+        Vector2 center, Vector2 size, string source)
+    {
+        if (player.IsHidden || collider == null || !collider.enabled) return false;
+
+        Bounds attack = new Bounds(center, new Vector3(size.x, size.y, 1f));
+        return attack.Intersects(collider.bounds) && TryLockPlayer(player, source);
+    }
+
+    private static bool TryLockPlayer(PlayerHiding player, string source)
+    {
+        // 正式流程接受抓捕后才锁定玩家；独立场景也能调试抓捕。
+        if (player.IsHidden || player.IsCatchLocked) return false;
+        GameManager manager = GameManager.Instance;
+        if (manager != null && !manager.NotifyPlayerCaught(source)) return false;
+        player.SetCatchLocked(true);
         return true;
     }
 
