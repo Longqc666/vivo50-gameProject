@@ -36,8 +36,21 @@ namespace D225.Audio
         [SerializeField] private string corridorAmbience = "amb.corridor";
         [SerializeField] private string hallAmbience = "amb.hall";
 
+        /// <summary>切场景后多少秒内不响应任务标记（存档恢复灌进来的那批）。</summary>
+        private const float RestoreGuardSeconds = 0.9f;
+
         private IQuestLog log;
         private Coroutine bindRoutine;
+
+        /// <summary>
+        /// 刚切完场景的一小段静默期：这段时间内收到的任务标记一律不配音。
+        ///
+        /// 存档恢复是「把携带的标记逐个 SetFlag 灌进新场景」，会触发 FlagRaised。
+        /// 这些不是玩家当下做的事，配了音就是「人已经进屋了，门才响」——
+        /// 因为恢复发生在加载后第 2~3 帧，晚于 <see cref="BindAfterRestore"/> 的绑定。
+        /// 玩家在淡入的 0.5 秒内动不了、也做不成任何解锁动作，所以这段时间静音是安全的。
+        /// </summary>
+        private float restoreGuardUntil;
 
         private void OnEnable()
         {
@@ -62,6 +75,9 @@ namespace D225.Audio
         /// </summary>
         private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
         {
+            // 恢复型标记会在加载后几帧才灌进来，晚于绑定；用一段静默期把它们挡掉
+            restoreGuardUntil = Time.unscaledTime + RestoreGuardSeconds;
+
             Unbind();
             StopBindRoutine();
             bindRoutine = StartCoroutine(BindAfterRestore());
@@ -146,6 +162,12 @@ namespace D225.Audio
 
         private void OnFlag(PuzzleFlag flag)
         {
+            // 切场景后的恢复期：这些标记是从存档里灌回来的，不是玩家刚做的
+            if (Time.unscaledTime < restoreGuardUntil)
+            {
+                return;
+            }
+
             switch (flag)
             {
                 case PuzzleFlag.PowerRestored:
