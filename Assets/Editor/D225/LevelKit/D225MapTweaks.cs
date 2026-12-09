@@ -264,7 +264,7 @@ namespace D225.Level.EditorTools
                 backgroundCount = 2,
                 entryX = 1.4f,
                 goal = "穿过三楼走廊，进配电室把保险丝装进配电箱",
-                threat = "无（三楼只有一条走廊，跑动声会传到楼下）",
+                threat = "墙脚有爬行种，可用手电照退",
             });
 
             Upsert(definition, new LevelEntryData
@@ -286,6 +286,16 @@ namespace D225.Level.EditorTools
             Upsert(definition, Collider("F3C", "Wall_Left", -0.2f, 0f, 0.4f, 5.4f, "左墙"));
             Upsert(definition, Collider("F3C", "Wall_Right", 19.4f, 0f, 0.4f, 5.4f, "右墙，内表面 19.2"));
             Upsert(definition, Collider("F3C", "Ceiling", 9.6f, 2.6f, 20.4f, 0.4f, "天花板"));
+
+            if (!definition.entries.Exists(e => e != null && e.scene == "F3C" && e.name == "Encounter_CrawlerCrack"))
+            {
+                Upsert(definition, new LevelEntryData
+                {
+                    scene = "F3C", group = "Waypoints", kind = LevelEntryKind.Waypoint,
+                    name = "Encounter_CrawlerCrack", x = 8.6f, y = -2.24f,
+                    note = "墙脚裂缝与爬行种起点，在楼梯和配电室门之间。",
+                });
+            }
 
             Upsert(definition, Door("F3C", "Door_Down2F", 4.3f,
                 "Scene_B_Corridor", "From3F", "2F", false, string.Empty,

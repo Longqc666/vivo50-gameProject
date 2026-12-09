@@ -48,7 +48,7 @@ MonoBehaviour:
     backgroundCount: 3
     entryX: 1.4
     goal: "\u5728\u66F4\u6697\u7684\u95E8\u5385\u542F\u52A8\u51FA\u53E3\u8054\u52A8\u88C5\u7F6E\u5E76\u64A4\u79BB"
-    threat: "\u9AD8\u538B\u8FFD\u9010 + \u89C6\u7EBF\u5207\u65AD\u70B9\uFF08\u5E18\u5E03\uFF09"
+    threat: "前段巡逻，门厅后段有吊顶伏击"
   - key: R224
     title: "\u90BB\u5BA4 224 \u5BBF\u820D"
     scenePath: Assets/Scenes/Scene_Room_224.unity
@@ -66,7 +66,7 @@ MonoBehaviour:
     backgroundCount: 1
     entryX: 1.4
     goal: "\u63A2\u7D22\u90BB\u5BA4\uFF0C\u516C\u544A\u680F\u88AB\u4EBA\u6495\u8FC7\u4E00\u89D2"
-    threat: "\u65E0\uFF08\u5B89\u5168\u63A2\u7D22\uFF09"
+    threat: "听声兽只在收到有效脚步时行动"
   - key: R222
     title: "\u90BB\u5BA4 222 \u5BBF\u820D"
     scenePath: Assets/Scenes/Scene_Room_222.unity
@@ -102,7 +102,7 @@ MonoBehaviour:
     backgroundCount: 2
     entryX: 1.4
     goal: "\u7A7F\u8FC7\u4E09\u697C\u8D70\u5ECA\uFF0C\u8FDB\u914D\u7535\u5BA4\u628A\u4FDD\u9669\u4E1D\u88C5\u8FDB\u914D\u7535\u7BB1"
-    threat: "\u65E0\uFF08\u4E09\u697C\u53EA\u6709\u4E00\u6761\u8D70\u5ECA\uFF0C\u8DD1\u52A8\u58F0\u4F1A\u4F20\u5230\u697C\u4E0B\uFF09"
+    threat: "墙脚有爬行种，可用手电照退"
   entries:
   - scene: A
     group: BG
@@ -3768,3 +3768,87 @@ MonoBehaviour:
     doorPlate: 
     doorLocked: 0
     doorFlag: 
+  - scene: R226
+    group: Waypoints
+    kind: 7
+    name: Encounter_HearingBeastHome
+    x: 7
+    y: -1.44
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath:
+    sorting: 0
+    layer: Default
+    note: "听声兽起点，放在公告栏和右墙之间。"
+    extraKey:
+    extraValue:
+    doorScene:
+    doorSpawn:
+    doorPlate:
+    doorLocked: 0
+    doorFlag:
+  - scene: F3C
+    group: Waypoints
+    kind: 7
+    name: Encounter_CrawlerCrack
+    x: 8.6
+    y: -2.24
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath:
+    sorting: 0
+    layer: Default
+    note: "墙脚裂缝与爬行种起点，在楼梯和配电室门之间。"
+    extraKey:
+    extraValue:
+    doorScene:
+    doorSpawn:
+    doorPlate:
+    doorLocked: 0
+    doorFlag:
+  - scene: C
+    group: Waypoints
+    kind: 7
+    name: Encounter_AmbusherCeiling
+    x: 22
+    y: 2.4
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath:
+    sorting: 0
+    layer: Default
+    note: "吊顶伏击种挂点，沿梁底移动。"
+    extraKey:
+    extraValue:
+    doorScene:
+    doorSpawn:
+    doorPlate:
+    doorLocked: 0
+    doorFlag:
+  - scene: C
+    group: Waypoints
+    kind: 7
+    name: Encounter_AmbusherLanding
+    x: 22
+    y: -2.24
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath:
+    sorting: 0
+    layer: Default
+    note: "吊顶伏击种影子和捕获范围的固定落点。"
+    extraKey:
+    extraValue:
+    doorScene:
+    doorSpawn:
+    doorPlate:
+    doorLocked: 0
+    doorFlag:
