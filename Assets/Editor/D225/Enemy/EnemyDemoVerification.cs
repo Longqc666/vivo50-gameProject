@@ -100,10 +100,11 @@ public static class EnemyDemoVerification
     {
         VerifyLevelLayout("Scene_A_Dorm", 1, 0.375f);
         VerifyLevelLayout("Scene_B_Corridor", 2, 2.7f, 9.35f, 15.65f, 22.1f);
-        VerifyLevelLayout("Scene_C_Hall", 1, 8f, 13.75f);
+        VerifyLevelLayout("Scene_C_Hall", 2, 8f, 13.75f);
         VerifyLevelLayout("Scene_Room_222", 1, 4.2f);
         VerifyLevelLayout("Scene_Room_224", 0);
         VerifyLevelLayout("Scene_Room_226", 1);
+        VerifyLevelLayout("Scene_Floor3_Corridor", 1);
         VerifyLevelLayout("Scene_Room_Utility", 1, 7.6f);
     }
 
@@ -287,7 +288,7 @@ public static class EnemyDemoVerification
         yield return WaitFor(() => SceneManager.GetActiveScene().name == "Scene_Room_226", 10, "enter the hearing-only room");
         EnemyAI listener = UnityEngine.Object.FindObjectOfType<EnemyAI>();
         player = UnityEngine.Object.FindObjectOfType<PlayerHiding>();
-        Vector2 walkingOrigin = new Vector2(3.45f, -1.04f);
+        Vector2 walkingOrigin = new Vector2(5.45f, -2.23f);
         Warp(player.transform, walkingOrigin);
         float silenceUntil = Time.time + 0.5f;
         yield return WaitFor(() => Time.time >= silenceUntil, 3, "wait silently in front of the listener");
@@ -301,11 +302,13 @@ public static class EnemyDemoVerification
         running.SetValue(controller, false);
         body.velocity = Vector2.right;
         emitNoise.Invoke(noise, null);
+        Check(listener.IsListeningWarning && !player.IsCatchLocked, "226 raises its ears before acting on a footstep");
+        yield return WaitFor(() => listener.State == EnemyAI.EnemyState.Investigate, 3, "226 ends its listening warning");
         Check(listener.State == EnemyAI.EnemyState.Investigate
             && Vector2.Distance(listener.InvestigationPoint, walkingOrigin) < 0.1f,
             "226 hears walking near the noticeboard before the player reaches the ghost");
 
-        Vector2 soundOrigin = new Vector2(1.9f, -1.04f);
+        Vector2 soundOrigin = new Vector2(2.45f, -2.23f);
         Warp(player.transform, soundOrigin);
         body.velocity = Vector2.zero;
         emitNoise.Invoke(noise, null);
