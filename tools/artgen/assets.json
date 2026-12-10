@@ -199,6 +199,35 @@
       "negative": "no padlock, no chain, no lock hanging on the door, no open door, no person, no text, no label, no number plate, no bright colour",
       "notes": "走廊躲藏点：老式铁皮储物柜（可交互 Sprite，透明底）"
     },
+    {
+      "id": "prop_lockbox",
+      "category": "icon",
+      "enabled": true,
+      "profile": "square",
+      "fit": "none",
+      "size": [1024, 1024],
+      "transparent": true,
+      "style_override": "Game prop sprite drawn as clean ink line art with flat colour, one single box centred, whole object visible, crisp edges, a soft drop shadow beneath it, no background scenery, no text",
+      "output": "Assets/Art/Props/D225_Prop_Lockbox.png",
+      "prompt": "An old steel cash box seen from a three-quarter front angle, dark green-grey chipped paint with rust along the edges and corners, a worn leather handle on top, the front face carries a four-digit combination lock: four small numbered metal wheels in a row inside a recessed slot, with a small turn handle beside them, the lid closed, the box standing on a surface",
+      "negative": "no open lid, no exposed money, no banknotes, no label, no number plate, no bright colour",
+      "notes": "密码箱（四位数字锁的谜题机关，锁轮数字不需要可读）"
+    },
+    {
+      "id": "prop_note_2026",
+      "category": "icon",
+      "enabled": true,
+      "profile": "square",
+      "fit": "none",
+      "size": [1024, 1024],
+      "transparent": true,
+      "negative_mode": "replace",
+      "style_override": "Game prop sprite drawn as clean ink line art with flat colour, one single piece of paper centred, whole object visible, crisp edges, a soft drop shadow beneath it, no background greenery no scenery",
+      "output": "Assets/Art/Props/D225_Prop_Note2026.png",
+      "prompt": "A small torn page from a pocket notebook, aged off-white paper with faint ruled lines, a round coffee stain in one corner, a fold crease down the middle, and the four digits 2026 handwritten across the middle in slightly smudged blue ballpoint pen, the handwriting a little shaky, the rest of the page blank, lying flat and seen from a slight angle",
+      "negative": "no printed text, no printed labels, no watermark, no logo, no signature, no extra writing, no other numbers, only the handwritten number 2026, no photorealistic 3D render, no glossy CGI lighting, no oversaturated colours",
+      "notes": "线索：写着 2026 的纸条（密码箱密码提示，数字需人工核对）"
+    },
 
     {
       "id": "char_player_side",
