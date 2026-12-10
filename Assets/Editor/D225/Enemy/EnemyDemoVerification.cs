@@ -288,17 +288,24 @@ public static class EnemyDemoVerification
         yield return WaitFor(() => SceneManager.GetActiveScene().name == "Scene_Room_226", 10, "enter the hearing-only room");
         EnemyAI listener = UnityEngine.Object.FindObjectOfType<EnemyAI>();
         player = UnityEngine.Object.FindObjectOfType<PlayerHiding>();
-        Vector2 walkingOrigin = new Vector2(5.45f, -2.23f);
-        Warp(player.transform, walkingOrigin);
-        float silenceUntil = Time.time + 0.5f;
-        yield return WaitFor(() => Time.time >= silenceUntil, 3, "wait silently in front of the listener");
-        Check(listener.State == EnemyAI.EnemyState.Patrol && !player.IsCatchLocked, "226 remains idle in clear view without sound");
+        Vector2 entrance = new Vector2(1.4f, -2.23f);
+        Warp(player.transform, entrance);
+        float deskX = GameObject.Find("Clue_Bulletin").transform.position.x;
+        float homeX = GameObject.Find("Encounter_HearingBeastHome").transform.position.x;
+        yield return WaitFor(() => Mathf.Abs(listener.transform.position.x - deskX) < 0.15f,
+            6, "226 patrol reaches the desk clue");
+        yield return WaitFor(() => Mathf.Abs(listener.transform.position.x - homeX) < 0.15f,
+            6, "226 patrol turns and returns to its home point");
+        Check(listener.State == EnemyAI.EnemyState.Patrol && !player.IsCatchLocked,
+            "226 patrols past the clue while a silent player remains undetected");
         const BindingFlags privateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
         var controller = player.GetComponent<PlayerController>();
         var body = player.GetComponent<Rigidbody2D>();
         var running = typeof(PlayerController).GetField("isRunning", privateInstance);
         var noise = player.GetComponent<PlayerNoise>();
         var emitNoise = typeof(PlayerNoise).GetMethod("Update", privateInstance);
+        Vector2 walkingOrigin = new Vector2(homeX - 2.8f, -2.23f);
+        Warp(player.transform, walkingOrigin);
         running.SetValue(controller, false);
         body.velocity = Vector2.right;
         emitNoise.Invoke(noise, null);
@@ -306,29 +313,45 @@ public static class EnemyDemoVerification
         yield return WaitFor(() => listener.State == EnemyAI.EnemyState.Investigate, 3, "226 ends its listening warning");
         Check(listener.State == EnemyAI.EnemyState.Investigate
             && Vector2.Distance(listener.InvestigationPoint, walkingOrigin) < 0.1f,
-            "226 hears walking near the noticeboard before the player reaches the ghost");
+            "226 hears walking outside the old two-unit range");
 
-        Vector2 soundOrigin = new Vector2(2.45f, -2.23f);
-        Warp(player.transform, soundOrigin);
-        body.velocity = Vector2.zero;
-        emitNoise.Invoke(noise, null);
+        listener.ResetToSpawn();
+        Warp(player.transform, entrance);
+        controller.enabled = false; // Keep the test's input and velocity stable across physics ticks.
         running.SetValue(controller, true);
-        body.velocity = Vector2.right;
-        emitNoise.Invoke(noise, null);
-        Check(listener.State == EnemyAI.EnemyState.Chase, "226 hears sprinting near the room entrance");
-        Warp(player.transform, new Vector2(0.9f, -1.04f));
-        yield return WaitFor(() => listener.State != EnemyAI.EnemyState.Chase, 6, "226 reaches the previous sound origin");
-        Check(!player.IsCatchLocked && Vector2.Distance(listener.InvestigationPoint, soundOrigin) < 0.1f,
-            "226 searches the last sound position without tracking the silent player");
+        body.velocity = Vector2.left;
+        yield return WaitFor(() => listener.State == EnemyAI.EnemyState.Chase,
+            2, "226 immediately hears a sprint at the room entrance");
+        Rigidbody2D listenerBody = listener.GetComponent<Rigidbody2D>();
+        float initialSpeed = Mathf.Abs(listenerBody.velocity.x);
+        yield return WaitFor(() => Mathf.Abs(listenerBody.velocity.x) > initialSpeed + 0.4f,
+            2, "226 accelerates while the player keeps running");
+        running.SetValue(controller, false);
+        float keepChasingUntil = Time.time + 0.20f;
+        yield return WaitFor(() => Time.time >= keepChasingUntil, 2, "release Shift while still moving");
+        Check(listener.State == EnemyAI.EnemyState.Chase && !player.IsCatchLocked,
+            "226 keeps chasing while the player is still walking");
+        body.velocity = Vector2.zero;
+        yield return WaitFor(() => listener.State == EnemyAI.EnemyState.Return ||
+            listener.State == EnemyAI.EnemyState.Patrol, 2, "226 resumes its route after the player stops");
+        Check(!player.IsCatchLocked && Mathf.Abs(listenerBody.velocity.x) <= 1.91f,
+            "226 returns to patrol speed after losing the player's footsteps");
 
         string roomRetrySpawn = manager.CurrentCheckpoint.SpawnId;
         Warp(player.transform, listener.transform.position);
+        running.SetValue(controller, true);
+        body.velocity = Vector2.right;
         yield return WaitFor(() => manager.State == GameStateId.Failed, 5, "real hearing ghost contact fails the side-room encounter");
-        Check(UnityEngine.Object.FindObjectsOfType<UiRouter>(true).Any(ui =>
-            ((new SerializedObject(ui).FindProperty("failOverlay").objectReferenceValue as GameObject)?.activeInHierarchy ?? false)),
-            "side-room capture has a visible retry panel");
+        GameObject roomFailPanel = UnityEngine.Object.FindObjectsOfType<UiRouter>()
+            .Where(ui => ui.gameObject.scene == SceneManager.GetActiveScene())
+            .Select(ui => new SerializedObject(ui).FindProperty("failOverlay").objectReferenceValue as GameObject)
+            .FirstOrDefault(panel => panel != null && panel.activeInHierarchy);
+        Check(roomFailPanel != null, "side-room capture has a visible retry panel");
         Check(manager.CurrentCheckpoint.SpawnId == roomRetrySpawn, "side-room capture keeps the regional checkpoint");
-        Check(manager.RetryFromCheckpoint(), "side-room capture can retry");
+        UnityEngine.UI.Button roomRetry = roomFailPanel.GetComponentsInChildren<UnityEngine.UI.Button>()
+            .SingleOrDefault(button => button.name == "Continuebtn");
+        Check(roomRetry != null && roomRetry.IsInteractable(), "side-room retry button is interactable");
+        roomRetry.onClick.Invoke();
         yield return WaitFor(() => SceneManager.GetActiveScene().name == "Scene_B_Corridor"
             && manager.State == GameStateId.Explore && !manager.IsBusy, 20, "side-room retry returns to B");
         Check(manager.Quest.HasFlag(PuzzleFlag.PowerRestored), "side-room retry preserves restored power");
