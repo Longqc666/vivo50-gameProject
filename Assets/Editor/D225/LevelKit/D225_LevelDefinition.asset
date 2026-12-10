@@ -681,27 +681,6 @@ MonoBehaviour:
     doorLocked: 0
     doorFlag: 
   - scene: B
-    group: Interactables
-    kind: 4
-    name: Hiding_Locker_3
-    x: 25.4
-    y: -0.74
-    w: 0
-    h: 0
-    scaleX: 0.75
-    scaleY: 2.2
-    assetPath: Assets/Prefabs/Items/D225_Hiding_Locker.prefab
-    sorting: 0
-    layer: Default
-    note: "\u697C\u68AF\u95E8\u524D\u6700\u540E\u4E00\u4E2A\u8EB2\u85CF\u67DC\uFF0C\u914D\u5408\u95E8\u7981\u4EA4\u4E92\u7684\u7B49\u5F85\u7A97\u53E3"
-    extraKey: 
-    extraValue: 
-    doorScene: 
-    doorSpawn: 
-    doorPlate: 
-    doorLocked: 0
-    doorFlag: 
-  - scene: B
     group: Doors
     kind: 9
     name: Door_224
@@ -1404,7 +1383,7 @@ MonoBehaviour:
     group: Interactables
     kind: 4
     name: Hiding_Locker_1
-    x: 21.95
+    x: 7.25
     y: -0.8
     w: 0
     h: 0
@@ -1413,28 +1392,7 @@ MonoBehaviour:
     assetPath: Assets/Prefabs/Items/D225_Hiding_Locker.prefab
     sorting: 0
     layer: Default
-    note: "\u503C\u73ED\u53F0\u53F3\u4FA7\u7684\u8EB2\u85CF\u67DC\uFF1A\u4ECE\u697C\u68AF\u95F4\u51B2\u8FDB\u95E8\u5385\u7684\u7B2C\u4E00\u5904\u63A9\u62A4\uFF08\u8D34\u7740\u503C\u73ED\u53F0\uFF0C\u522B\u98D8\u5728\u8FC7\u9053\u4E2D\u95F4\uFF09"
-    extraKey: 
-    extraValue: 
-    doorScene: 
-    doorSpawn: 
-    doorPlate: 
-    doorLocked: 0
-    doorFlag: 
-  - scene: C
-    group: Interactables
-    kind: 4
-    name: Hiding_Locker_2
-    x: 23.35
-    y: -0.8
-    w: 0
-    h: 0
-    scaleX: 0.62
-    scaleY: 1.92
-    assetPath: Assets/Prefabs/Items/D225_Hiding_Locker.prefab
-    sorting: 0
-    layer: Default
-    note: "\u6696\u6C14\u7247\u524D\u7684\u7B2C\u4E8C\u5904\u63A9\u62A4\uFF1A\u8D34\u8FD1\u5899\u6839\u3001\u4F53\u79EF\u6536\u5C0F\uFF0C\u51FA\u53E3\u524D\u7684\u6700\u540E\u4E00\u6BB5\u8FFD\u9010\u7528"
+    note: "\u697C\u68AF\u5F00\u53E3\u53F3\u4FA7\u7684\u50A8\u7269\u67DC\uFF1A\u7B49\u5973\u9B3C\u7ECF\u8FC7\u540E\u518D\u8FDB\u5165\u4E00\u697C\u8D70\u5ECA"
     extraKey: 
     extraValue: 
     doorScene: 

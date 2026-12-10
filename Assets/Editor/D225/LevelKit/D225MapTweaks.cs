@@ -216,8 +216,6 @@ namespace D225.Level.EditorTools
 
             // 门厅那一屏（原 9.6–19.2）整体右移 9.6，变成 19.2–28.8
             Shift(definition, "C", "BG_Lobby", 9.6f);
-            Shift(definition, "C", "Hiding_Locker_1", 9.6f);
-            Shift(definition, "C", "Hiding_Locker_2", 9.6f);
             Shift(definition, "C", "Puzzle_ExitSwitch", 9.6f);
             Shift(definition, "C", "Trigger_Evacuation", 9.6f);
             Shift(definition, "C", "CP_C_Hall", 9.6f);
