@@ -119,7 +119,8 @@ public sealed class EnemySceneLayout : MonoBehaviour
                 encounter = Place(player, "Enemy_Hall", 12.75f, 1, 1, EnemyAI.Senses.SightAndHearing,
                     2f, 4.3f, 4.5f, new Vector2(5.1f, 17f), true, new[] { 5.75f, 16.4f },
                     new Vector2(1.08f, 1.18f), new Color(0.89f, 0.78f, 0.83f));
-                encounter.ConfigureCorridorPatrol(2.2f);
+                encounter.ConfigureCorridorPatrol(2.2f, catchOnContact: true, sightRecognitionTime: 0.22f);
+                encounter.GetComponent<EnemyCatch>().SetContactTolerance(0.26f);
                 if (TryGetPoint(AmbusherCeilingPoint, out Vector2 ceiling) &&
                     TryGetPoint(AmbusherLandingPoint, out Vector2 landing))
                 {
@@ -148,12 +149,13 @@ public sealed class EnemySceneLayout : MonoBehaviour
                 }
                 break;
             case "Scene_Room_226":
-                if (TryGetPoint(BeastHomePoint, out Vector2 home))
+                if (TryGetPoint(BeastHomePoint, out Vector2 home) &&
+                    TryGetPoint("Clue_Bulletin", out Vector2 deskClue))
                 {
                     var beast = Place(player, "Enemy_Room226", home.x, 0, -1, EnemyAI.Senses.Hearing,
-                        1.9f, 3.6f, 0f, new Vector2(home.x - 5.2f, home.x + 1.7f), true, new[] { home.x },
+                        1.9f, 4.2f, 0f, new Vector2(0f, 9.6f), true, new[] { deskClue.x, home.x },
                         Vector2.one, Color.white, hitboxScale: new Vector2(1.18f, 0.58f), spawnY: home.y);
-                    beast.UseHearingBeastModel(CreateGeometry());
+                    beast.ConfigureHearingBeast(player.GetComponent<PlayerController>(), CreateGeometry());
                 }
                 break;
             case "Scene_Floor3_Corridor":

@@ -52,21 +52,27 @@ public sealed class EnemyAI : MonoBehaviour
     private bool triggeredPursuit;
     private bool playerDetectionEnabled = true;
     private bool pursueUntilHidden;
+    private bool catchOnContact;
     private Senses senses;
     private bool canPassPlayer;
     private float minimumNoiseRadius;
     private float hearingSensitivity = 1f;
     private const float HearingWarningSeconds = 0.3f;
+    private const float BeastChaseAcceleration = 2.4f;
+    private const float BeastChaseSpeedLimit = 6.8f;
+    private const float BeastStopGraceSeconds = 0.16f;
+    private PlayerController hearingBeastController;
     private Transform hearingBeastModel;
     private SpriteRenderer hearingBeastEar;
     private float hearingWarningRemaining;
-    private bool heardSprint;
+    private float hearingBeastChaseTime;
+    private float hearingBeastQuietTime;
     private Vector2 territory = new Vector2(float.NegativeInfinity, float.PositiveInfinity);
 
     public EnemyState State => currentState;
     public Vector2 InvestigationPoint => investigationPoint;
     public bool IsListeningWarning => hearingWarningRemaining > 0f;
-    internal bool CanCatch => playerDetectionEnabled && (pursueUntilHidden || currentState == EnemyState.Chase
+    internal bool CanCatch => playerDetectionEnabled && (pursueUntilHidden || catchOnContact || currentState == EnemyState.Chase
         || (senses == Senses.Hearing && currentState == EnemyState.Investigate));
 
     private bool PursuesBeyondTerritory => pursueUntilHidden
@@ -128,17 +134,22 @@ public sealed class EnemyAI : MonoBehaviour
             return;
         }
 
-        if (hearingBeastModel != null && !EnemyCatch.CanEncounterAct(target))
+        if (hearingBeastController != null)
         {
-            StopMoving();
-            return;
+            if (!EnemyCatch.CanEncounterAct(target))
+            {
+                StopMoving();
+                return;
+            }
+
+            UpdateHearingBeastPursuit();
         }
 
         if (IsListeningWarning)
         {
             StopMoving();
             hearingWarningRemaining = Mathf.Max(0f, hearingWarningRemaining - Time.fixedDeltaTime);
-            if (!IsListeningWarning) RespondToNoise(investigationPoint, heardSprint);
+            if (!IsListeningWarning) BeginInvestigation(investigationPoint);
             return;
         }
 
@@ -176,7 +187,16 @@ public sealed class EnemyAI : MonoBehaviour
                 Investigate();
                 break;
             case EnemyState.Chase:
-                if (senses == Senses.Hearing && (HorizontalDistance(lastSeenPosition) <= arrivalDistance
+                if (hearingBeastController != null)
+                {
+                    float speed = Mathf.Min(BeastChaseSpeedLimit,
+                        chaseSpeed + hearingBeastChaseTime * BeastChaseAcceleration);
+                    if (perception.HasFreePathTo(lastSeenPosition.x, target.transform))
+                        MoveTo(lastSeenPosition, speed);
+                    else
+                        StopMoving();
+                }
+                else if (senses == Senses.Hearing && (HorizontalDistance(lastSeenPosition) <= arrivalDistance
                     || !perception.HasFreePathTo(lastSeenPosition.x, target.transform)))
                     BeginInvestigation(lastSeenPosition);
                 else
@@ -189,6 +209,36 @@ public sealed class EnemyAI : MonoBehaviour
                 MoveTo(routePoint, patrolSpeed);
                 break;
         }
+    }
+
+    private void UpdateHearingBeastPursuit()
+    {
+        Vector2 playerPosition = target.transform.position;
+        bool canHearPlayer = playerDetectionEnabled && !target.IsHidden &&
+            target.gameObject.scene == gameObject.scene && ContainsX(playerPosition.x);
+        bool moving = canHearPlayer && !hearingBeastController.IsControlLocked && hearingBeastController.IsMoving;
+
+        // 奔跑声在本房间内即时触发，开始追击后持续移动的脚步都会更新声源。
+        if (moving && (hearingBeastController.IsRunning || currentState == EnemyState.Chase))
+        {
+            hearingWarningRemaining = 0f;
+            lastSeenPosition = playerPosition;
+            ChangeState(EnemyState.Chase);
+        }
+
+        if (currentState != EnemyState.Chase) return;
+
+        hearingBeastQuietTime = moving ? 0f : hearingBeastQuietTime + Time.fixedDeltaTime;
+        if (!canHearPlayer || hearingBeastQuietTime >= BeastStopGraceSeconds)
+        {
+            // 去最近的路点恢复往返，免得掉头时又从原路线的另一端重新走。
+            patrolIndex = HorizontalDistance(patrolPoints[0].position) <= HorizontalDistance(patrolPoints[1].position)
+                ? 0 : 1;
+            ChangeState(EnemyState.Return);
+            return;
+        }
+
+        hearingBeastChaseTime += Time.fixedDeltaTime;
     }
 
     private bool CanTrackTarget(float targetX)
@@ -209,18 +259,20 @@ public sealed class EnemyAI : MonoBehaviour
             || radius <= 0f || radius < minimumNoiseRadius || !ContainsX(position.x))
             return;
 
+        bool sprint = radius >= 3f;
+        if (hearingBeastController != null && (sprint || currentState == EnemyState.Chase ||
+            !EnemyCatch.CanEncounterAct(target)))
+            return;
+
         float heardRadius = radius * hearingSensitivity;
         if ((body.position - position).sqrMagnitude > heardRadius * heardRadius)
             return;
 
-        bool sprint = radius >= 3f;
-        if (hearingBeastModel != null && (IsListeningWarning ||
+        if (hearingBeastController != null && (IsListeningWarning ||
             currentState == EnemyState.Patrol || currentState == EnemyState.Return))
         {
-            if (!EnemyCatch.CanEncounterAct(target)) return;
             if (!IsListeningWarning) hearingWarningRemaining = HearingWarningSeconds;
             investigationPoint = position;
-            heardSprint = sprint;
             facingDirection = position.x < body.position.x ? -1 : 1;
             return;
         }
@@ -364,7 +416,9 @@ public sealed class EnemyAI : MonoBehaviour
     private bool ContainsX(float x) => x >= territory.x && x <= territory.y;
 
     internal bool HasCapturePath(Transform player) => (PursuesBeyondTerritory || ContainsX(player.position.x))
-        && (pursueUntilHidden ? perception.HasFreePathTo(player.position.x, player) : perception.HasClearLineTo(player));
+        && (pursueUntilHidden || catchOnContact
+            ? perception.HasFreePathTo(player.position.x, player)
+            : perception.HasClearLineTo(player));
 
     // 场景装配在激活实例之前调用，确保 Awake 读到各自的路线与感知配置。
     internal void ConfigureEncounter(PlayerHiding player, Transform[] route, int firstPoint,
@@ -383,19 +437,24 @@ public sealed class EnemyAI : MonoBehaviour
         patrolPauseDuration = 0.25f;
     }
 
-    internal void ConfigureCorridorPatrol(float turnaroundPause, float noiseThreshold = 0f, bool chaseUntilHidden = false)
+    internal void ConfigureCorridorPatrol(float turnaroundPause, float noiseThreshold = 0f, bool chaseUntilHidden = false,
+        bool catchOnContact = false, float sightRecognitionTime = 0.7f)
     {
         patrolPauseDuration = turnaroundPause;
-        recognitionTime = 0.7f;
+        recognitionTime = sightRecognitionTime;
         minimumNoiseRadius = noiseThreshold;
         pursueUntilHidden = chaseUntilHidden;
-        canPassPlayer = !chaseUntilHidden;
+        this.catchOnContact = catchOnContact;
+        canPassPlayer = !chaseUntilHidden && !catchOnContact;
     }
 
     internal void SetHearingSensitivity(float multiplier) => hearingSensitivity = multiplier;
 
-    internal void UseHearingBeastModel(EncounterGeometry geometry)
+    internal void ConfigureHearingBeast(PlayerController controller, EncounterGeometry geometry)
     {
+        hearingBeastController = controller;
+        SetHearingSensitivity(1.6f);
+        arrivalDistance = 0.07f;
         hearingBeastModel = geometry.Beast(transform, out hearingBeastEar);
         BoxCollider2D box = GetComponent<BoxCollider2D>();
         hearingBeastModel.localPosition = Vector3.up * (box.offset.y - box.size.y * 0.5f);
@@ -443,6 +502,8 @@ public sealed class EnemyAI : MonoBehaviour
         previousInvestigationDistance = 0f;
         patrolWaitRemaining = 0f;
         hearingWarningRemaining = 0f;
+        hearingBeastChaseTime = 0f;
+        hearingBeastQuietTime = 0f;
         lastSeenPosition = spawnPosition;
         investigationPoint = spawnPosition;
         patrolIndex = Mathf.Clamp(initialPatrolIndex, 0, patrolPoints.Length - 1);
@@ -529,6 +590,8 @@ public sealed class EnemyAI : MonoBehaviour
         if (currentState == next) return;
         currentState = next;
         patrolWaitRemaining = 0f;
+        hearingBeastChaseTime = 0f;
+        hearingBeastQuietTime = 0f;
         RefreshColor();
         if (next == EnemyState.Chase && targetDetection != null)
             targetDetection.NotifyDetected();
