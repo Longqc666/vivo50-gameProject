@@ -67,6 +67,7 @@ namespace D225.UI
 
         // 失败/结局界面亮着时，Esc 不应该把玩家「救」回游戏
         private bool escLocked;
+        private GameManager roomFlow;
 
         private void Awake()
         {
@@ -107,6 +108,15 @@ namespace D225.UI
             if (manager != null && IsGameplayState(manager.State))
             {
                 ShowGameplayImmediate();
+                // 邻室使用自己的 Canvas，GameManager 不会给这份界面创建流程适配器。
+                string sceneName = gameObject.scene.name;
+                if (sceneName != RegionCatalog.BootSceneName && RegionCatalog.GetBySceneName(sceneName) == null)
+                {
+                    roomFlow = manager;
+                    roomFlow.StateChanged += HandleRoomStateChanged;
+                    if (roomFlow.State == GameStateId.Failed)
+                        ShowFail();
+                }
                 return;
             }
 
@@ -118,6 +128,18 @@ namespace D225.UI
             {
                 StartGame();
             }
+        }
+
+        private void OnDestroy()
+        {
+            if (roomFlow != null)
+                roomFlow.StateChanged -= HandleRoomStateChanged;
+        }
+
+        private void HandleRoomStateChanged(GameStateId previous, GameStateId next)
+        {
+            if (next == GameStateId.Failed && isActiveAndEnabled)
+                ShowFail();
         }
 
         /// <summary>
@@ -321,6 +343,12 @@ namespace D225.UI
         /// <summary>失败界面的「重试检查点」按钮绑这个。</summary>
         public void RequestRetry()
         {
+            if (roomFlow != null && roomFlow.State == GameStateId.Failed)
+            {
+                roomFlow.RetryFromCheckpoint();
+                return;
+            }
+
             SetActive(failOverlay, false);
             SetActive(endingOverlay, false);
             escLocked = false;
