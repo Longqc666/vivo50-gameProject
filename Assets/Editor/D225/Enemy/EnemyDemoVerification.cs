@@ -105,7 +105,7 @@ public static class EnemyDemoVerification
         VerifyLevelLayout("Scene_Room_224", 0);
         VerifyLevelLayout("Scene_Room_226", 1);
         VerifyLevelLayout("Scene_Floor3_Corridor", 1);
-        VerifyLevelLayout("Scene_Room_Utility", 1, 7.6f);
+        VerifyLevelLayout("Scene_Room_Utility", 1, 2.0f);
     }
 
     private static void VerifyLevelLayout(string sceneName, int expectedEnemies, params float[] expectedLockers)

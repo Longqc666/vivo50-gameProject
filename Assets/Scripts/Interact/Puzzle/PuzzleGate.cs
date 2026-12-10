@@ -35,6 +35,12 @@ namespace D225.Interact
         /// <summary>是否已完成；完成后不再接受操作。</summary>
         public bool IsSolved => solved;
 
+        /// <summary>
+        /// Apply 成功后是否立刻算完成。密码箱这类需要玩家在界面里继续操作的机关返回 false，
+        /// 由外部在正确输入后调用 <see cref="CompleteSolved"/>。
+        /// </summary>
+        protected virtual bool CompletesOnApply => true;
+
         /// <summary>完成后写入的标记。</summary>
         public PuzzleFlag FlagToRaise => flagToRaise;
 
@@ -84,6 +90,25 @@ namespace D225.Interact
                 return applied;
             }
 
+            if (!CompletesOnApply)
+            {
+                return applied;
+            }
+
+            return CompleteSolved(context, applied.Message);
+        }
+
+        /// <summary>
+        /// 把机关标记为完成、写任务标记并触发表现。
+        /// 普通机关在 <see cref="Execute"/> 里自动调用；需要二次界面确认的机关由外部调用。
+        /// </summary>
+        protected InteractionResult CompleteSolved(InteractionContext context, string message)
+        {
+            if (solved)
+            {
+                return InteractionResult.Rejected(completedMessage);
+            }
+
             solved = true;
 
             if (flagToRaise != PuzzleFlag.None)
@@ -101,8 +126,8 @@ namespace D225.Interact
             onSolved?.Invoke();
             Solved?.Invoke(flagToRaise);
 
-            string message = string.IsNullOrWhiteSpace(applied.Message) ? solvedMessage : applied.Message;
-            return InteractionResult.Ok(message);
+            string finalMessage = string.IsNullOrWhiteSpace(message) ? solvedMessage : message;
+            return InteractionResult.Ok(finalMessage);
         }
 
         /// <summary>返回 true 表示当前不可用，<paramref name="reason"/> 是给玩家的具体原因。</summary>

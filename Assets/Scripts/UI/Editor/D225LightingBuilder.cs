@@ -42,6 +42,7 @@ namespace D225.UI.EditorTools
             "Assets/Scenes/Scene_Room_222.unity",
             "Assets/Scenes/Scene_Room_224.unity",
             "Assets/Scenes/Scene_Room_226.unity",
+            "Assets/Scenes/Scene_Room_227.unity",
             "Assets/Scenes/Scene_Room_Utility.unity"
         };
 

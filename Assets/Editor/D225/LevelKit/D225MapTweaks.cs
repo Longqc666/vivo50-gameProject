@@ -193,7 +193,7 @@ namespace D225.Level.EditorTools
             Upsert(definition, Hint("B", "Hint_StairsUp", 30.4f,
                 "上楼梯：三楼走廊。配电室在走廊尽头。"));
             Upsert(definition, Hint("B", "Hint_StairsDown", 40.4f,
-                "下楼梯：一楼大厅。舍管室在一楼，门要先用钥匙开。"));
+                "下楼梯：一楼大厅。舍管室在一楼，钥匙在二楼楼长室的密码箱里。"));
         }
 
         // ------------------------------------------------------------------ 一楼
@@ -216,6 +216,8 @@ namespace D225.Level.EditorTools
 
             // 门厅那一屏（原 9.6–19.2）整体右移 9.6，变成 19.2–28.8
             Shift(definition, "C", "BG_Lobby", 9.6f);
+            Shift(definition, "C", "Hiding_Locker_1", 9.6f);
+            Shift(definition, "C", "Hiding_Locker_2", 9.6f);
             Shift(definition, "C", "Puzzle_ExitSwitch", 9.6f);
             Shift(definition, "C", "Trigger_Evacuation", 9.6f);
             Shift(definition, "C", "CP_C_Hall", 9.6f);
@@ -227,14 +229,14 @@ namespace D225.Level.EditorTools
             Set(definition, "C", "Wall_Far", e => e.x = 29.0f);
             Set(definition, "C", "Vision_Hall", e => e.x = 18.8f);
 
-            // 舍管室的门：开在一楼走廊右侧门洞，需要门禁钥匙
+            // 舍管室的门：开在一楼走廊右侧门洞，需要楼长室密码箱里的钥匙
             Upsert(definition, Door("C", "Door_Keeper", 17.4f,
                 "Scene_Floor1_Keeper", "KeeperEntry", "舍管室", false, "StairKeyAcquired",
-                "舍管室：门禁钥匙才能开；保险丝在里面的桌上"));
+                "舍管室：用楼长室密码箱里的钥匙开；保险丝在里面的桌上"));
             Upsert(definition, Spawn("C", "Spawn_FromKeeper", 17.4f, "FromKeeper",
                 "从舍管室回到一楼走廊的落点"));
             Upsert(definition, Hint("C", "Hint_Keeper", 15.6f,
-                "舍管室的门锁着——门禁钥匙在二楼值班台。"));
+                "舍管室的门锁着——钥匙在二楼楼长室的密码箱里。"));
         }
 
         static void ApplyKeeperRoom(D225LevelDefinition definition)

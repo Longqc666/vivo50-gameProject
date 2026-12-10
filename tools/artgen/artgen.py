@@ -485,8 +485,14 @@ def build_prompt(assets: dict, entry: dict) -> str:
     parts.append(entry.get("prompt", "").strip())
     if entry.get("transparent") and entry.get("_chroma"):
         parts.append(CHROMA_HINT)
-    neg = ", ".join(x for x in [assets.get("global_negative", "").strip(),
-                               (entry.get("negative") or "").strip()] if x)
+    entry_neg = (entry.get("negative") or "").strip()
+    # negative_mode = "replace"：允许条目自带文字（比如写着数字的纸条），
+    # 不再叠加全局的 no text 限制
+    if entry.get("negative_mode") == "replace":
+        neg = entry_neg
+    else:
+        neg = ", ".join(x for x in [assets.get("global_negative", "").strip(),
+                                    entry_neg] if x)
     if neg:
         parts.append("Avoid: " + neg + ".")
     return ". ".join(p for p in parts if p)

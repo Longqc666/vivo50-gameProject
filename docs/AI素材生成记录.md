@@ -4,10 +4,10 @@
 > 课程要求「AI 生成素材需说明使用方式和人工复核」（策划案 §13），本表用于登记。
 > 复核人一栏仍需成员5 / 美术负责人人工填写，并核对画面内容与提示词一致。
 
-- 最近更新：2026-12-08 15:59:31
+- 最近更新：2026-12-10 23:50:49
 - 生成模型：`gpt-image-2.5`
 - 接口地址：`https://task.65536.space`
-- 资产条数：39
+- 资产条数：41
 
 ## 1. 汇总
 
@@ -52,6 +52,8 @@
 | 37 | `prop_locker` | `Assets/Art/Props/D225_Prop_Locker.png` | icon | 1024×1536 | 2026-12-07 23:39:15 | `f2f1a94eb73d` |
 | 38 | `ui_jumpscare` | `Assets/Art/UI/D225_UI_JumpScare.png` | ui | 1920×1080 | 2026-12-07 23:57:48 | `7b7bc8d78c72` |
 | 39 | `bg_keeper_room` | `Assets/Art/Level/D225_BG_KeeperRoom_AI.png` | scene | 1920×1080 | 2026-12-08 15:59:31 | `8745210511de` |
+| 40 | `prop_lockbox` | `Assets/Art/Props/D225_Prop_Lockbox.png` | icon | 1024×1024 | 2026-12-10 23:50:20 | `0d74cd85daea` |
+| 41 | `prop_note_2026` | `Assets/Art/Props/D225_Prop_Note2026.png` | icon | 1024×1024 | 2026-12-10 23:50:49 | `7a089382b168` |
 
 ## 2. 提示词全文
 
@@ -636,6 +638,36 @@
 
 ```text
 2D hand-drawn animation background art for a Chinese university dormitory horror game, set in a late-2000s campus building at night. Comic ink line art with clean thin dark outlines, flat cel-shaded colour fills, cross-hatching and screentone shading, muted desaturated palette limited to off-white, pale gray-green and dusty beige, strong graphic shadow shapes, quiet oppressive atmosphere, clean uncluttered composition, graphic novel illustration quality, no photorealistic rendering. Flat orthographic side elevation as a 2D side-scrolling stage background, camera at eye level looking straight at the wall, no perspective convergence, no vanishing point, everything arranged left to right across the frame, a horizontal walkable floor strip along the bottom edge for the character to stand on, nothing important cropped at the frame edges. Flat orthographic side elevation of a small dormitory caretaker's office on the ground floor of an old university dormitory at night, camera looking straight at one flat wall parallel to the picture plane. A continuous worn tile floor runs along the whole bottom sixth of the frame from the left edge to the right edge, drawn level and wide enough for a person to walk along. Left of centre stands a heavy wooden duty desk facing the viewer, on it a small desk lamp glowing warm amber, a stack of register books, a covered enamel mug, a bakelite radio and a small old CCTV monitor showing grey static. Behind the desk the wall carries a wooden key board with two rows of metal keys on hooks and blank paper tags. To the right a tall metal filing cabinet and a narrow single bed with a folded grey blanket and a pillow. On the left wall a door with a small wired-glass window and a round wall clock above it. A dark window on the right looks out into the dim lobby. Peeling paint, damp stains and cables running along the skirting. No people, no text. Everything stays flat and frontal, only the floor strip has slight depth. The floor surface line sits at about 84 percent of the image height, measured from the top. Avoid: no text, no letters, no watermark, no logo, no signature, no gore, no blood, no chibi, no oversaturated colours, no photorealistic 3D render, no glossy CGI lighting, no lens flare, no bokeh, no daytime sunlight, no people, no text, no deep perspective, no wall reaching the bottom edge, no floor filling the frame, no bright daylight.
+```
+
+- 人工复核：待填（复核人：____；是否可用于当前场景：是/否；修改说明：____）
+
+### `prop_lockbox`
+
+- 文件：`Assets/Art/Props/D225_Prop_Lockbox.png`
+- 请求尺寸：1024x1024 → 输出：1024×1024
+- 模型：`gpt-image-2.5`
+- 生成时间：2026-12-10 23:50:20
+- 用途：密码箱（四位数字锁的谜题机关，锁轮数字不需要可读）
+- 提示词：
+
+```text
+2D hand-drawn animation background art for a Chinese university dormitory horror game, set in a late-2000s campus building at night. Comic ink line art with clean thin dark outlines, flat cel-shaded colour fills, cross-hatching and screentone shading, muted desaturated palette limited to off-white, pale gray-green and dusty beige, strong graphic shadow shapes, quiet oppressive atmosphere, clean uncluttered composition, graphic novel illustration quality, no photorealistic rendering. Game prop sprite drawn as clean ink line art with flat colour, one single box centred, whole object visible, crisp edges, a soft drop shadow beneath it, no background scenery, no text. An old steel cash box seen from a three-quarter front angle, dark green-grey chipped paint with rust along the edges and corners, a worn leather handle on top, the front face carries a four-digit combination lock: four small numbered metal wheels in a row inside a recessed slot, with a small turn handle beside them, the lid closed, the box standing on a surface. Avoid: no text, no letters, no watermark, no logo, no signature, no gore, no blood, no chibi, no oversaturated colours, no photorealistic 3D render, no glossy CGI lighting, no lens flare, no bokeh, no daytime sunlight, no open lid, no exposed money, no banknotes, no label, no number plate, no bright colour.
+```
+
+- 人工复核：待填（复核人：____；是否可用于当前场景：是/否；修改说明：____）
+
+### `prop_note_2026`
+
+- 文件：`Assets/Art/Props/D225_Prop_Note2026.png`
+- 请求尺寸：1024x1024 → 输出：1024×1024
+- 模型：`gpt-image-2.5`
+- 生成时间：2026-12-10 23:50:49
+- 用途：线索：写着 2026 的纸条（密码箱密码提示，数字需人工核对）
+- 提示词：
+
+```text
+2D hand-drawn animation background art for a Chinese university dormitory horror game, set in a late-2000s campus building at night. Comic ink line art with clean thin dark outlines, flat cel-shaded colour fills, cross-hatching and screentone shading, muted desaturated palette limited to off-white, pale gray-green and dusty beige, strong graphic shadow shapes, quiet oppressive atmosphere, clean uncluttered composition, graphic novel illustration quality, no photorealistic rendering. Game prop sprite drawn as clean ink line art with flat colour, one single piece of paper centred, whole object visible, crisp edges, a soft drop shadow beneath it, no background greenery no scenery. A small torn page from a pocket notebook, aged off-white paper with faint ruled lines, a round coffee stain in one corner, a fold crease down the middle, and the four digits 2026 handwritten across the middle in slightly smudged blue ballpoint pen, the handwriting a little shaky, the rest of the page blank, lying flat and seen from a slight angle. Avoid: no printed text, no printed labels, no watermark, no logo, no signature, no extra writing, no other numbers, only the handwritten number 2026, no photorealistic 3D render, no glossy CGI lighting, no oversaturated colours.
 ```
 
 - 人工复核：待填（复核人：____；是否可用于当前场景：是/否；修改说明：____）

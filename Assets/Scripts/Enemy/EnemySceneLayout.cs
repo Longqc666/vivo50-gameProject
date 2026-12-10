@@ -11,8 +11,9 @@ using UnityEngine;
 public sealed class EnemySceneLayout : MonoBehaviour
 {
     private const float GroundedY = -1.04f;
-    private const float UtilityDoorX = 1.4f;
-    private const float UtilityLockerX = 7.6f;
+    // 二楼楼长室（原设备间）已改成门在右、储物柜在左的镜像布局；沿用旧常量名保持遭遇数据稳定。
+    private const float UtilityDoorX = 8.55f;
+    private const float UtilityLockerX = 2.0f;
     private const string BeastHomePoint = "Encounter_HearingBeastHome";
     private const string CrawlerCrackPoint = "Encounter_CrawlerCrack";
     private const string AmbusherCeilingPoint = "Encounter_AmbusherCeiling";
