@@ -14,14 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   scenes:
   - key: RUTIL
-    title: "\u8BBE\u5907\u95F4"
+    title: "\u4E8C\u697C\u697C\u957F\u5BA4"
     scenePath: Assets/Scenes/Scene_Room_Utility.unity
-    backgroundPath: Assets/Art/Level/D225_BG_Utility_AI.png
+    backgroundPath: Assets/Art/Level/D225_BG_LeaderRoom_AI.png
     width: 9.6
     backgroundCount: 1
     entryX: 1.4
-    goal: "\u5728\u8BBE\u5907\u95F4\u627E\u5230\u5907\u7528\u4FDD\u9669\u4E1D\uFF0C\u88C5\u56DE\u5899\u4E0A\u7684\u914D\u7535\u7BB1\u6062\u590D\u4F9B\u7535"
-    threat: "\u65E0\uFF08\u95E8\u53E3\u5C31\u662F\u8D70\u5ECA\uFF0C\u968F\u65F6\u53EF\u80FD\u6709\u4EBA\u8FC7\u6765\uFF09"
+    goal: "\u5728\u697C\u957F\u5BA4\u6253\u5F00\u5BC6\u7801\u7BB1\uFF0C\u62FF\u5230\u4E00\u697C\u5927\u5385\u820D\u7BA1\u5BA4\u7684\u94A5\u5319"
+    threat: "\u65E0\uFF08\u697C\u957F\u5BA4\u95E8\u6CA1\u9501\uFF0C\u4F46\u8D70\u5ECA\u91CC\u6709\u5DE1\u903B\uFF09"
   - key: A
     title: "\u533A\u57DFA 225\u5BBF\u820D"
     scenePath: Assets/Scenes/Scene_A_Dorm.unity
@@ -38,8 +38,8 @@ MonoBehaviour:
     width: 48
     backgroundCount: 5
     entryX: 1.2
-    goal: "\u8EB2\u8FC7\u5DE1\u903B\uFF0C\u53D6\u4FDD\u9669\u4E1D\u4FEE\u914D\u7535\u7BB1\uFF0C\u62FF\u94A5\u5319\u5F00\u697C\u68AF\u95E8"
-    threat: "\u5DE1\u903B\u2014\u8C03\u67E5\u2014\u8FFD\u9010\uFF08\u9996\u6B21\u51FA\u73B0\u5A01\u80C1\uFF09"
+    goal: "\u53BB 227 \u5BBF\u820D\u627E\u5BC6\u7801\u7EB8\u6761\uFF0C\u5728\u697C\u957F\u5BA4\u6253\u5F00\u5BC6\u7801\u7BB1\uFF0C\u62FF\u5230\u820D\u7BA1\u5BA4\u94A5\u5319"
+    threat: "\u5DE1\u903B\u2014\u8C03\u67E5\u2014\u8FFD\u9010\uFF08\u4E8C\u697C\u8D70\u5ECA\uFF09"
   - key: C
     title: "\u533A\u57DFC \u4E00\u697C\u697C\u68AF\u95F4\u3001\u8D70\u5ECA\u4E0E\u95E8\u5385"
     scenePath: Assets/Scenes/Scene_C_Hall.unity
@@ -47,8 +47,8 @@ MonoBehaviour:
     width: 28.8
     backgroundCount: 3
     entryX: 1.4
-    goal: "\u5728\u66F4\u6697\u7684\u95E8\u5385\u542F\u52A8\u51FA\u53E3\u8054\u52A8\u88C5\u7F6E\u5E76\u64A4\u79BB"
-    threat: "前段巡逻，门厅后段有吊顶伏击"
+    goal: "\u7528\u697C\u957F\u5BA4\u7684\u94A5\u5319\u6253\u5F00\u820D\u7BA1\u5BA4\u62FF\u4FDD\u9669\u4E1D\uFF0C\u518D\u5230\u95E8\u5385\u542F\u52A8\u51FA\u53E3\u8054\u52A8\u88C5\u7F6E\u5E76\u64A4\u79BB"
+    threat: "\u524D\u6BB5\u5DE1\u903B\uFF0C\u95E8\u5385\u540E\u6BB5\u6709\u540A\u9876\u4F0F\u51FB"
   - key: R224
     title: "\u90BB\u5BA4 224 \u5BBF\u820D"
     scenePath: Assets/Scenes/Scene_Room_224.unity
@@ -66,7 +66,7 @@ MonoBehaviour:
     backgroundCount: 1
     entryX: 1.4
     goal: "\u63A2\u7D22\u90BB\u5BA4\uFF0C\u516C\u544A\u680F\u88AB\u4EBA\u6495\u8FC7\u4E00\u89D2"
-    threat: "听声兽只在收到有效脚步时行动"
+    threat: "\u542C\u58F0\u517D\u53EA\u5728\u6536\u5230\u6709\u6548\u811A\u6B65\u65F6\u884C\u52A8"
   - key: R222
     title: "\u90BB\u5BA4 222 \u5BBF\u820D"
     scenePath: Assets/Scenes/Scene_Room_222.unity
@@ -102,7 +102,16 @@ MonoBehaviour:
     backgroundCount: 2
     entryX: 1.4
     goal: "\u7A7F\u8FC7\u4E09\u697C\u8D70\u5ECA\uFF0C\u8FDB\u914D\u7535\u5BA4\u628A\u4FDD\u9669\u4E1D\u88C5\u8FDB\u914D\u7535\u7BB1"
-    threat: "墙脚有爬行种，可用手电照退"
+    threat: "\u5899\u811A\u6709\u722C\u884C\u79CD\uFF0C\u53EF\u7528\u624B\u7535\u7167\u9000"
+  - key: R227
+    title: "227 \u5BBF\u820D"
+    scenePath: Assets/Scenes/Scene_Room_227.unity
+    backgroundPath: Assets/Art/Level/D225_BG_Dorm_AI.png
+    width: 9.6
+    backgroundCount: 1
+    entryX: 1.4
+    goal: "\u5728 227 \u5BBF\u820D\u627E\u5230\u5199\u7740\u56DB\u4F4D\u6570\u5B57\u7684\u7EB8\u6761"
+    threat: "\u65E0\uFF08\u5B89\u5168\u63A2\u7D22\uFF09"
   entries:
   - scene: A
     group: BG
@@ -662,27 +671,6 @@ MonoBehaviour:
   - scene: B
     group: Interactables
     kind: 4
-    name: Item_StairKey
-    x: 26.4
-    y: -1.4
-    w: 0
-    h: 0
-    scaleX: 1
-    scaleY: 1
-    assetPath: Assets/Prefabs/Items/D225_Item_StairKey.prefab
-    sorting: 0
-    layer: Default
-    note: "\u95E8\u7981\u94A5\u5319\u5728\u503C\u73ED\u53F0\uFF1A\u5FC5\u987B\u5148\u4FEE\u7535\u518D\u62FF\u94A5\u5319\uFF0C\u6700\u540E\u624D\u5F00\u697C\u68AF\u95E8"
-    extraKey: 
-    extraValue: 
-    doorScene: 
-    doorSpawn: 
-    doorPlate: 
-    doorLocked: 0
-    doorFlag: 
-  - scene: B
-    group: Interactables
-    kind: 4
     name: Hiding_Locker_3
     x: 25.4
     y: -0.74
@@ -777,11 +765,12 @@ MonoBehaviour:
     assetPath: 
     sorting: -45
     layer: Default
-    note: "227 \u53F7\u95E8\uFF1A\u5176\u5B9E\u901A\u8BBE\u5907\u95F4\u2014\u2014\u5907\u7528\u4FDD\u9669\u4E1D\u548C\u914D\u7535\u7BB1\u90FD\u5728\u91CC\u9762"
+    note: "227 \u5BBF\u820D\uFF1A\u95E8\u6CA1\u9501\uFF0C\u684C\u4E0A\u6709\u4E00\u5F20\u5199\u7740
+      2026 \u7684\u7EB8\u6761"
     extraKey: Spawn
     extraValue: UtilityEntry
-    doorScene: Scene_Room_Utility
-    doorSpawn: UtilityEntry
+    doorScene: Scene_Room_227
+    doorSpawn: RoomEntry
     doorPlate: 227
     doorLocked: 0
     doorFlag: 
@@ -798,13 +787,13 @@ MonoBehaviour:
     assetPath: 
     sorting: -45
     layer: Default
-    note: "228 \u53F7\u95E8\uFF1A\u9501\u7740\uFF0C\u8D70\u5ECA\u540E\u6BB5\u7684\u5C3D\u5934\uFF0C\u5236\u9020\u300C\u8FD9\u6761\u8DEF\u5230\u6B64\u4E3A\u6B62\u300D\u7684\u5C01\u95ED\u611F"
+    note: "\u697C\u957F\u5BA4\uFF1A\u539F\u4E8C\u697C\u591A\u4F59\u7684\u914D\u7535\u5BA4\uFF0C\u684C\u4E0A\u6709\u5BC6\u7801\u7BB1"
     extraKey: 
     extraValue: 
-    doorScene: 
-    doorSpawn: 
-    doorPlate: 228
-    doorLocked: 1
+    doorScene: Scene_Room_Utility
+    doorSpawn: UtilityEntry
+    doorPlate: "\u697C\u957F\u5BA4"
+    doorLocked: 0
     doorFlag: 
   - scene: B
     group: Spawns
@@ -1236,7 +1225,7 @@ MonoBehaviour:
     group: Hints
     kind: 8
     name: Hint_Device
-    x: 13.4
+    x: 12.8
     y: -1.04
     w: 1.4
     h: 2.4
@@ -1247,7 +1236,8 @@ MonoBehaviour:
     layer: Default
     note: "\u8FDB\u8BBE\u5907\u95F4\u63D0\u793A\uFF1A\u8FD9\u91CC\u66F4\u9ED1\uFF0C\u66F4\u5BB9\u6613\u88AB\u5835"
     extraKey: Text
-    extraValue: "\u8BBE\u5907\u95F4\u5F88\u6697\u2014\u2014\u8FDB\u53BB\u524D\u60F3\u597D\u9000\u8DEF"
+    extraValue: "227 \u5BBF\u820D\u518D\u5F80\u91CC\u662F\u697C\u957F\u5BA4\u2014\u2014\u5BC6\u7801\u7BB1\u8981\u56DB\u4F4D\u6570\u5B57\uFF0C\u5BC6\u7801\u5728
+      227 \u7684\u7EB8\u6761\u4E0A\u3002"
     doorScene: 
     doorSpawn: 
     doorPlate: 
@@ -2527,27 +2517,6 @@ MonoBehaviour:
     doorLocked: 0
     doorFlag: 
   - scene: RUTIL
-    group: BG
-    kind: 0
-    name: BG_Utility
-    x: 4.8
-    y: 0
-    w: 0
-    h: 0
-    scaleX: 0.5
-    scaleY: 0.5
-    assetPath: Assets/Art/Level/D225_BG_Utility_AI.png
-    sorting: -100
-    layer: Default
-    note: "\u8BBE\u5907\u95F4\u80CC\u666F\uFF1A\u914D\u7535\u7BB1\u3001\u7BA1\u9053\u3001\u5E94\u6025\u706F\u6CE1\u90FD\u753B\u5728\u56FE\u91CC"
-    extraKey: 
-    extraValue: 
-    doorScene: 
-    doorSpawn: 
-    doorPlate: 
-    doorLocked: 0
-    doorFlag: 
-  - scene: RUTIL
     group: Collision
     kind: 1
     name: Ground
@@ -2560,7 +2529,7 @@ MonoBehaviour:
     assetPath: 
     sorting: 0
     layer: Default
-    note: "\u8BBE\u5907\u95F4\u5730\u9762"
+    note: "\u697C\u957F\u5BA4\u5730\u9762"
     extraKey: 
     extraValue: 
     doorScene: 
@@ -2581,7 +2550,7 @@ MonoBehaviour:
     assetPath: 
     sorting: 0
     layer: Default
-    note: "\u8BBE\u5907\u95F4\u5DE6\u5899\uFF08227 \u53F7\u95E8\u6240\u5728\uFF09"
+    note: "\u697C\u957F\u5BA4\u5DE6\u5899"
     extraKey: 
     extraValue: 
     doorScene: 
@@ -2602,7 +2571,7 @@ MonoBehaviour:
     assetPath: 
     sorting: 0
     layer: Default
-    note: "\u8BBE\u5907\u95F4\u53F3\u5899"
+    note: "\u697C\u957F\u5BA4\u53F3\u5899\uFF08\u56DE\u8D70\u5ECA\u7684\u95E8\uFF09"
     extraKey: 
     extraValue: 
     doorScene: 
@@ -2623,7 +2592,7 @@ MonoBehaviour:
     assetPath: 
     sorting: 0
     layer: Default
-    note: "\u8BBE\u5907\u95F4\u5929\u82B1\u677F\uFF1B\u5E95\u9762 2.40"
+    note: "\u697C\u957F\u5BA4\u5929\u82B1\u677F"
     extraKey: 
     extraValue: 
     doorScene: 
@@ -2635,7 +2604,7 @@ MonoBehaviour:
     group: Interactables
     kind: 4
     name: Hiding_Locker
-    x: 7.6
+    x: 2
     y: -0.74
     w: 0
     h: 0
@@ -2644,7 +2613,7 @@ MonoBehaviour:
     assetPath: Assets/Prefabs/Items/D225_Hiding_Locker.prefab
     sorting: 0
     layer: Default
-    note: "\u8BBE\u5907\u95F4\u89D2\u843D\u7684\u50A8\u7269\u67DC\uFF1A\u95E8\u88AB\u5835\u4F4F\u65F6\u53EF\u4EE5\u8EB2\u4E00\u4E0B"
+    note: "\u697C\u957F\u5BA4\u5899\u89D2\u7684\u50A8\u7269\u67DC\uFF1A\u8D70\u5ECA\u6765\u4EBA\u65F6\u53EF\u4EE5\u8EB2\u4E00\u4E0B"
     extraKey: 
     extraValue: 
     doorScene: 
@@ -2656,7 +2625,7 @@ MonoBehaviour:
     group: Doors
     kind: 9
     name: Door_ToCorridor
-    x: 0.975
+    x: 8.55
     y: -0.5
     w: 0.99
     h: 2.68
@@ -2665,19 +2634,19 @@ MonoBehaviour:
     assetPath: 
     sorting: -45
     layer: Default
-    note: "\u56DE\u8D70\u5ECA\u7684\u95E8\uFF08\u4E0E B \u533A 227 \u53F7\u95E8\u6210\u5BF9\uFF09"
+    note: "\u56DE\u4E8C\u697C\u8D70\u5ECA\u7684\u95E8\uFF08\u4E0E B \u533A 228 \u95E8\u6210\u5BF9\uFF09"
     extraKey: Spawn
     extraValue: 227
     doorScene: Scene_B_Corridor
-    doorSpawn: 227
-    doorPlate: 227
+    doorSpawn: 228
+    doorPlate: "\u697C\u957F\u5BA4"
     doorLocked: 0
     doorFlag: 
   - scene: RUTIL
     group: Spawns
     kind: 10
     name: Spawn_UtilityEntry
-    x: 1.4
+    x: 7.8
     y: -1.04
     w: 0.4
     h: 1.6
@@ -2686,7 +2655,7 @@ MonoBehaviour:
     assetPath: 
     sorting: 0
     layer: Default
-    note: "\u4ECE\u8D70\u5ECA 227 \u53F7\u95E8\u8FDB\u6765\u65F6\u7684\u843D\u70B9"
+    note: "\u4ECE\u8D70\u5ECA 228 \u53F7\u95E8\uFF08\u697C\u957F\u5BA4\uFF09\u8FDB\u6765\u65F6\u7684\u843D\u70B9"
     extraKey: Spawn
     extraValue: UtilityEntry
     doorScene: 
@@ -2698,7 +2667,7 @@ MonoBehaviour:
     group: Checkpoints
     kind: 6
     name: CP_Utility
-    x: 2.2
+    x: 6.9
     y: -1.04
     w: 0
     h: 0
@@ -2719,7 +2688,7 @@ MonoBehaviour:
     group: Hints
     kind: 8
     name: Hint_Utility
-    x: 2.9
+    x: 3.2
     y: -1.04
     w: 1.6
     h: 2.4
@@ -2730,7 +2699,7 @@ MonoBehaviour:
     layer: Default
     note: "\u8FDB\u8BBE\u5907\u95F4\u63D0\u793A\uFF08\u914D\u7535\u7BB1\u4E0E\u4FDD\u9669\u4E1D\u5DF2\u79FB\u8D70\uFF09"
     extraKey: Text
-    extraValue: "\u8FD9\u95F4\u8BBE\u5907\u95F4\u5DF2\u7ECF\u7A7A\u4E86\uFF1A\u914D\u7535\u7BB1\u642C\u53BB\u4E09\u697C\uFF0C\u4FDD\u9669\u4E1D\u653E\u5728\u4E00\u697C\u820D\u7BA1\u5BA4"
+    extraValue: "\u8FD9\u91CC\u539F\u6765\u662F\u4E8C\u697C\u7684\u914D\u7535\u5BA4\uFF0C\u914D\u7535\u7BB1\u642C\u53BB\u4E09\u697C\u540E\u6539\u6210\u4E86\u697C\u957F\u5BA4\u3002"
     doorScene: 
     doorSpawn: 
     doorPlate: 
@@ -3361,7 +3330,7 @@ MonoBehaviour:
     assetPath: 
     sorting: -45
     layer: Default
-    note: "\u820D\u7BA1\u5BA4\uFF1A\u95E8\u7981\u94A5\u5319\u624D\u80FD\u5F00\uFF1B\u4FDD\u9669\u4E1D\u5728\u91CC\u9762\u7684\u684C\u4E0A"
+    note: "\u820D\u7BA1\u5BA4\uFF1A\u7528\u697C\u957F\u5BA4\u5BC6\u7801\u7BB1\u91CC\u7684\u94A5\u5319\u5F00\uFF1B\u4FDD\u9669\u4E1D\u5728\u91CC\u9762"
     extraKey: 
     extraValue: 
     doorScene: Scene_Floor1_Keeper
@@ -3405,7 +3374,7 @@ MonoBehaviour:
     layer: Default
     note: "\u8DEF\u724C\u63D0\u793A"
     extraKey: Text
-    extraValue: "\u820D\u7BA1\u5BA4\u7684\u95E8\u9501\u7740\u2014\u2014\u95E8\u7981\u94A5\u5319\u5728\u4E8C\u697C\u503C\u73ED\u53F0\u3002"
+    extraValue: "\u820D\u7BA1\u5BA4\u7684\u95E8\u9501\u7740\u2014\u2014\u94A5\u5319\u5728\u4E8C\u697C\u697C\u957F\u5BA4\u7684\u5BC6\u7801\u7BB1\u91CC\u3002"
     doorScene: 
     doorSpawn: 
     doorPlate: 
@@ -3778,17 +3747,17 @@ MonoBehaviour:
     h: 0
     scaleX: 1
     scaleY: 1
-    assetPath:
+    assetPath: 
     sorting: 0
     layer: Default
-    note: "听声兽起点，放在公告栏和右墙之间。"
-    extraKey:
-    extraValue:
-    doorScene:
-    doorSpawn:
-    doorPlate:
+    note: "\u542C\u58F0\u517D\u8D77\u70B9\uFF0C\u653E\u5728\u516C\u544A\u680F\u548C\u53F3\u5899\u4E4B\u95F4\u3002"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
     doorLocked: 0
-    doorFlag:
+    doorFlag: 
   - scene: F3C
     group: Waypoints
     kind: 7
@@ -3799,17 +3768,17 @@ MonoBehaviour:
     h: 0
     scaleX: 1
     scaleY: 1
-    assetPath:
+    assetPath: 
     sorting: 0
     layer: Default
-    note: "墙脚裂缝与爬行种起点，在楼梯和配电室门之间。"
-    extraKey:
-    extraValue:
-    doorScene:
-    doorSpawn:
-    doorPlate:
+    note: "\u5899\u811A\u88C2\u7F1D\u4E0E\u722C\u884C\u79CD\u8D77\u70B9\uFF0C\u5728\u697C\u68AF\u548C\u914D\u7535\u5BA4\u95E8\u4E4B\u95F4\u3002"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
     doorLocked: 0
-    doorFlag:
+    doorFlag: 
   - scene: C
     group: Waypoints
     kind: 7
@@ -3820,17 +3789,17 @@ MonoBehaviour:
     h: 0
     scaleX: 1
     scaleY: 1
-    assetPath:
+    assetPath: 
     sorting: 0
     layer: Default
-    note: "吊顶伏击种挂点，沿梁底移动。"
-    extraKey:
-    extraValue:
-    doorScene:
-    doorSpawn:
-    doorPlate:
+    note: "\u540A\u9876\u4F0F\u51FB\u79CD\u6302\u70B9\uFF0C\u6CBF\u6881\u5E95\u79FB\u52A8\u3002"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
     doorLocked: 0
-    doorFlag:
+    doorFlag: 
   - scene: C
     group: Waypoints
     kind: 7
@@ -3841,14 +3810,373 @@ MonoBehaviour:
     h: 0
     scaleX: 1
     scaleY: 1
-    assetPath:
+    assetPath: 
     sorting: 0
     layer: Default
-    note: "吊顶伏击种影子和捕获范围的固定落点。"
-    extraKey:
-    extraValue:
-    doorScene:
-    doorSpawn:
-    doorPlate:
+    note: "\u540A\u9876\u4F0F\u51FB\u79CD\u5F71\u5B50\u548C\u6355\u83B7\u8303\u56F4\u7684\u56FA\u5B9A\u843D\u70B9\u3002"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
     doorLocked: 0
-    doorFlag:
+    doorFlag: 
+  - scene: B
+    group: Spawns
+    kind: 10
+    name: Spawn_228
+    x: 14.03
+    y: -1.04
+    w: 0.4
+    h: 1.6
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u4ECE\u697C\u957F\u5BA4\u56DE\u5230\u4E8C\u697C\u8D70\u5ECA\u7684\u843D\u70B9\uFF1A\u697C\u957F\u5BA4\u95E8\u53E3"
+    extraKey: Spawn
+    extraValue: 228
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: RUTIL
+    group: BG
+    kind: 0
+    name: BG_LeaderRoom
+    x: 4.8
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 0.5
+    scaleY: 0.5
+    assetPath: Assets/Art/Level/D225_BG_LeaderRoom_AI.png
+    sorting: -100
+    layer: Default
+    note: "\u697C\u957F\u5BA4\uFF1A\u503C\u73ED\u684C\u3001\u94A5\u5319\u677F\u3001\u6587\u4EF6\u67DC\uFF1B\u684C\u4E0A\u6446\u5BC6\u7801\u7BB1"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: RUTIL
+    group: Interactables
+    kind: 4
+    name: Puzzle_Lockbox
+    x: 6.6
+    y: -0.05
+    w: 0
+    h: 0
+    scaleX: 0.35
+    scaleY: 0.35
+    assetPath: Assets/Prefabs/Items/D225_Puzzle_Lockbox.prefab
+    sorting: 0
+    layer: Default
+    note: "\u697C\u957F\u5BA4\u684C\u4E0A\u7684\u56DB\u4F4D\u6570\u5B57\u5BC6\u7801\u7BB1\uFF1A\u8BFB
+      227 \u7EB8\u6761\u540E\u6253\u5F00\uFF0C\u7ED9\u820D\u7BA1\u5BA4\u94A5\u5319"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: RUTIL
+    group: Hints
+    kind: 8
+    name: Hint_Leader
+    x: 4
+    y: -1.04
+    w: 1.6
+    h: 2.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u8DEF\u724C\u63D0\u793A"
+    extraKey: Text
+    extraValue: "\u697C\u957F\u5BA4\u7684\u684C\u4E0A\u653E\u7740\u4E00\u53EA\u5BC6\u7801\u7BB1\u2014\u2014\u56DB\u4F4D\u6570\u5B57\uFF0C\u5F97\u5148\u627E\u5230\u5BC6\u7801\u3002"
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: RUTIL
+    group: Hints
+    kind: 8
+    name: Hint_Lockbox
+    x: 6.4
+    y: -1.04
+    w: 1.6
+    h: 2.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u8DEF\u724C\u63D0\u793A"
+    extraKey: Text
+    extraValue: "\u62E8\u8F6E\u505C\u5728 0000\u3002\u5BC6\u7801\u4F1A\u4E0D\u4F1A\u5199\u5728
+      227 \u5BBF\u820D\u7684\u7EB8\u6761\u4E0A\uFF1F"
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R227
+    group: BG
+    kind: 0
+    name: BG_Dorm
+    x: 4.8
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 0.5
+    scaleY: 0.5
+    assetPath: Assets/Art/Level/D225_BG_Dorm_AI.png
+    sorting: -100
+    layer: Default
+    note: "227 \u5BBF\u820D\u80CC\u666F\uFF08\u540C A \u533A\u56FE\uFF09"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R227
+    group: Collision
+    kind: 1
+    name: Ground
+    x: 4.8
+    y: -2.74
+    w: 10.4
+    h: 1
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "227 \u623F\u95F4\u5730\u9762"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R227
+    group: Collision
+    kind: 1
+    name: Wall_Left
+    x: -0.2
+    y: 0
+    w: 0.4
+    h: 5.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u5DE6\u5899\u5185\u8868\u9762 x=0"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R227
+    group: Collision
+    kind: 1
+    name: Wall_Right
+    x: 9.8
+    y: 0
+    w: 0.4
+    h: 5.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u53F3\u5899\u5185\u8868\u9762 x=9.6"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R227
+    group: Collision
+    kind: 1
+    name: Ceiling
+    x: 4.8
+    y: 2.6
+    w: 10.4
+    h: 0.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u9632\u8DF3\u51FA\u753B\u9762"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R227
+    group: Interactables
+    kind: 4
+    name: Clue_Note2026
+    x: 6.8
+    y: -0.5
+    w: 0
+    h: 0
+    scaleX: 0.4
+    scaleY: 0.4
+    assetPath: Assets/Prefabs/Items/D225_Clue_Note2026.prefab
+    sorting: 0
+    layer: Default
+    note: "227 \u5BBF\u820D\u684C\u4E0A\u7684\u7EB8\u6761\uFF1A\u5199\u7740 2026\uFF0C\u662F\u697C\u957F\u5BA4\u5BC6\u7801\u7BB1\u7684\u5BC6\u7801"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R227
+    group: Doors
+    kind: 9
+    name: Door_ToCorridor
+    x: 0.49
+    y: -0.5
+    w: 0.99
+    h: 2.68
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: -45
+    layer: Default
+    note: "227 \u7684\u95E8\uFF1A\u56DE B \u533A\u8D70\u5ECA\uFF0C\u843D\u70B9 Spawn_227"
+    extraKey: 
+    extraValue: 
+    doorScene: Scene_B_Corridor
+    doorSpawn: 227
+    doorPlate: 227
+    doorLocked: 0
+    doorFlag: 
+  - scene: R227
+    group: Spawns
+    kind: 10
+    name: Spawn_RoomEntry
+    x: 1.4
+    y: -1.04
+    w: 0.4
+    h: 1.6
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u4ECE\u8D70\u5ECA 227 \u53F7\u95E8\u8FDB\u6765\u65F6\u7684\u843D\u70B9"
+    extraKey: Spawn
+    extraValue: RoomEntry
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R227
+    group: Checkpoints
+    kind: 6
+    name: CP_Room_227
+    x: 4.8
+    y: -1.04
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "227 \u623F\u95F4\u4E2D\u6BB5\u68C0\u67E5\u70B9"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R227
+    group: Hints
+    kind: 8
+    name: Hint_Note
+    x: 2.4
+    y: -1.04
+    w: 1.6
+    h: 2.4
+    scaleX: 1
+    scaleY: 1
+    assetPath: 
+    sorting: 0
+    layer: Default
+    note: "\u8DEF\u724C\u63D0\u793A"
+    extraKey: Text
+    extraValue: "\u9760\u7A97\u7684\u684C\u4E0A\u538B\u7740\u4E00\u5F20\u4ECE\u7B14\u8BB0\u672C\u4E0A\u6495\u4E0B\u6765\u7684\u7EB8\u6761\u3002"
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R227
+    group: Quest
+    kind: 4
+    name: QuestController
+    x: 0
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: Assets/Prefabs/Items/D225_QuestController.prefab
+    sorting: 0
+    layer: Default
+    note: "\u4EFB\u52A1\u8FDB\u5EA6\u6839\u8282\u70B9\uFF1B\u6BCF\u573A\u666F\u4E00\u4E2A"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 
+  - scene: R227
+    group: UI
+    kind: 4
+    name: UI_Canvas
+    x: 0
+    y: 0
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath: Assets/Prefabs/UI/D225_Canvas.prefab
+    sorting: 0
+    layer: Default
+    note: "\u5168\u5C40 HUD\uFF1B\u6BCF\u573A\u666F\u4E00\u4E2A"
+    extraKey: 
+    extraValue: 
+    doorScene: 
+    doorSpawn: 
+    doorPlate: 
+    doorLocked: 0
+    doorFlag: 

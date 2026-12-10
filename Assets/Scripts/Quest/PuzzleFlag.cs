@@ -44,6 +44,9 @@ namespace D225.Quest
         FirstHiding = 10,
 
         /// <summary>222 的一次性伏击已触发。</summary>
-        Room222AmbushStarted = 11
+        Room222AmbushStarted = 11,
+
+        /// <summary>读过 227 宿舍桌上写着 2026 的纸条（楼长室密码箱的密码线索）。</summary>
+        Note2026Read = 12
     }
 }

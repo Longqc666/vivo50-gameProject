@@ -27,13 +27,13 @@ namespace D225.Level.EditorTools
     {
         const string QuestControllerPath = "Assets/Prefabs/Items/D225_QuestController.prefab";
 
-        // 依赖顺序：手电 → 便笺 → 钥匙 → 舍管室保险丝 → 三楼供电 → 一楼大厅出口。
-        // 楼梯门已被楼梯取代，钥匙改为开一楼舍管室的门；出口联动装置只要求供电。
+        // 依赖顺序：手电 → 便笺 → 227 密码纸条 → 楼长室密码箱取钥匙 → 舍管室保险丝 → 三楼供电 → 一楼大厅出口。
         static readonly (PuzzleFlag flag, string text)[] Objectives =
         {
             (PuzzleFlag.FlashlightAcquired, "调查 225 宿舍桌面，找到手电筒"),
             (PuzzleFlag.DutyNoteRead, "读一下桌面便笺，确认配电室已经搬到三楼"),
-            (PuzzleFlag.StairKeyAcquired, "在二楼走廊值班台找到门禁钥匙"),
+            (PuzzleFlag.Note2026Read, "去 227 宿舍，找到写着四位数字的纸条"),
+            (PuzzleFlag.StairKeyAcquired, "打开二楼楼长室的密码箱，拿到舍管室钥匙"),
             (PuzzleFlag.FuseAcquired, "下一楼，用钥匙打开舍管室，找到备用保险丝"),
             (PuzzleFlag.PowerRestored, "上三楼配电室，把保险丝装进配电箱恢复供电"),
             (PuzzleFlag.ExitUnlocked, "到一楼大厅启动出口联动装置"),

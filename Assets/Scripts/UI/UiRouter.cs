@@ -196,9 +196,9 @@ namespace D225.UI
                 return; // 确认框开着时，Esc 交给确认框自己处理
             }
 
-            if (CluePaperView.IsOpen || CluePaperView.ClosedThisFrame)
+            if (CluePaperView.IsOpen || CluePaperView.ClosedThisFrame || LockboxDialView.IsOpen)
             {
-                // 便签纸开着时 Esc 归它关；刚关掉的那一帧也不该顺手把游戏暂停了
+                // 便签纸 / 密码箱拨盘开着时 Esc 归它们关；刚关掉的那一帧也不该顺手把游戏暂停了
                 return;
             }
 

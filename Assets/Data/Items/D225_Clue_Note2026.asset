@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec070700593eee74085e08b399d3cded, type: 3}
+  m_Name: D225_Clue_Note2026
+  m_EditorClassIdentifier: 
+  itemId: clue.note_2026
+  displayName: "\u5199\u7740 2026 \u7684\u7EB8\u6761"
+  description: "\u4ECE\u7B14\u8BB0\u672C\u4E0A\u6495\u4E0B\u6765\u7684\u6A2A\u7EBF\u7EB8\uFF0C\u8FB9\u89D2\u6709\u5496\u5561\u6E0D\u3002\n\u4E0A\u9762\u53EA\u6709\u4E00\u884C\u84DD\u5706\u73E0\u7B14\u5B57\uFF1A2026\u3002"
+  icon: {fileID: 21300000, guid: 80b60d36df82ac1da7756f95b71c86be, type: 3}
+  category: 3
+  stackable: 0
+  pickupFlag: 0
+  inspectFlag: 12

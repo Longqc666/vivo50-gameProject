@@ -56,6 +56,19 @@ namespace D225.Interact.Tests
             Assert.AreEqual("clue.dorm_note", LoadComponent<InspectableClue>("D225_Clue_DormNote").Clue.ItemId);
             Assert.AreEqual("clue.bulletin", LoadComponent<InspectableClue>("D225_Clue_Bulletin").Clue.ItemId);
             Assert.AreEqual("clue.shift_log", LoadComponent<InspectableClue>("D225_Clue_ShiftLog").Clue.ItemId);
+            Assert.AreEqual("clue.note_2026", LoadComponent<InspectableClue>("D225_Clue_Note2026").Clue.ItemId);
+        }
+
+        [Test]
+        public void LockboxPrefab_Requires2026NoteAndGivesKeeperKey()
+        {
+            LockboxPuzzle lockbox = LoadComponent<LockboxPuzzle>("D225_Puzzle_Lockbox");
+            Assert.AreEqual(PuzzleFlag.Note2026Read, lockbox.RequiredClueFlag);
+            Assert.AreEqual("2026", lockbox.Code);
+            Assert.AreEqual(PuzzleFlag.StairKeyAcquired, lockbox.FlagToRaise);
+            Assert.IsNotNull(lockbox.RewardItem, "密码箱没有配置奖励物品");
+            Assert.AreEqual("item.stair_key", lockbox.RewardItem.ItemId);
+            Assert.AreEqual("舍管室钥匙", lockbox.RewardItem.DisplayName);
         }
 
         [Test]
