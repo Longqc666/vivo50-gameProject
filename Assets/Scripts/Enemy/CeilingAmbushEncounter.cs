@@ -4,16 +4,17 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public sealed class CeilingAmbushEncounter : MonoBehaviour
 {
-    private enum Phase { Hanging, Warning, Falling, Landed, Chase, Return, WaitForExit }
+    private enum Phase { Hanging, Warning, Falling, Chase, Return, Cooldown }
 
-    private const float WarningSeconds = 1.1f;
-    private const float FallSeconds = 0.26f;
+    private const float WarningSeconds = 0.2f;
+    private const float FallSeconds = 0.16f;
     private const float LandingWidth = 1.8f;
     private const float ActivationRadius = 2.0f;
-    private const float ChaseSeconds = 1f;
-    private const float ChaseSpeed = 1.8f;
+    private const float ChaseSeconds = 0.55f;
+    private const float ChaseSpeed = 2.6f;
     private const float ChaseLimit = 2.1f;
-    private const float ReturnSeconds = 0.62f;
+    private const float ReturnSeconds = 0.42f;
+    private const float CooldownSeconds = 2.8f;
     private static readonly Vector2 ContactSize = new Vector2(0.78f, 0.83f);
 
     private PlayerHiding player;
@@ -53,6 +54,7 @@ public sealed class CeilingAmbushEncounter : MonoBehaviour
                 if (inside && !player.IsHidden)
                 {
                     AudioManager.Play("enemy.222.creak");
+                    shadow.color = new Color(0.62f, 0.30f, 0.35f, 0.73f);
                     shadow.enabled = true;
                     SetPhase(Phase.Warning);
                 }
@@ -70,14 +72,11 @@ public sealed class CeilingAmbushEncounter : MonoBehaviour
                 model.position = Vector2.Lerp(transform.position, landing, elapsed / FallSeconds);
                 if (elapsed >= FallSeconds)
                 {
-                    SetPhase(Phase.Landed);
+                    shadow.enabled = false;
+                    SetPhase(Phase.Chase);
                     EnemyCatch.TryCaptureInArea(player, playerCollider, landing + Vector2.up * 0.45f,
                         new Vector2(LandingWidth, 0.9f), nameof(CeilingAmbushEncounter));
                 }
-                break;
-            case Phase.Landed:
-                shadow.enabled = false;
-                SetPhase(Phase.Chase);
                 break;
             case Phase.Chase:
                 if (player.IsHidden || elapsed >= ChaseSeconds)
@@ -98,11 +97,17 @@ public sealed class CeilingAmbushEncounter : MonoBehaviour
                 if (elapsed >= ReturnSeconds)
                 {
                     model.localScale = new Vector3(1f, -1f, 1f);
-                    SetPhase(Phase.WaitForExit);
+                    shadow.color = new Color(0.6f, 0.81f, 0.68f, 0.65f);
+                    shadow.enabled = true;
+                    SetPhase(Phase.Cooldown);
                 }
                 break;
-            case Phase.WaitForExit:
-                if (!inside) SetPhase(Phase.Hanging);
+            case Phase.Cooldown:
+                if (elapsed >= CooldownSeconds)
+                {
+                    shadow.enabled = false;
+                    SetPhase(Phase.Hanging);
+                }
                 break;
         }
     }
