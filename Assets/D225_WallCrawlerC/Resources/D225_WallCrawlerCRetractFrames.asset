@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9f710864823a7f48b47cfaab3e69055, type: 3}
+  m_Name: D225_WallCrawlerCRetractFrames
+  m_EditorClassIdentifier: 
+  characterName: 墙缝爬行种 C
+  idle:
+    displayName: 
+    frames: []
+    fps: 8
+    loop: 0
+  walk:
+    displayName: 
+    frames: []
+    fps: 8
+    loop: 0
+  run:
+    displayName: 
+    frames: []
+    fps: 8
+    loop: 0
+  chase:
+    displayName: 
+    frames: []
+    fps: 8
+    loop: 0
+  lunge:
+    displayName: 
+    frames: []
+    fps: 8
+    loop: 0
+  alert:
+    displayName: 
+    frames: []
+    fps: 8
+    loop: 0
+  special:
+    displayName: 向下缩回
+    frames:
+    - {fileID: 21300000, guid: 7f660d3fd31a516dc1a9d6b44c53052e, type: 3}
+    - {fileID: 21300000, guid: 31f64209199a2d3fec02d218380a8b10, type: 3}
+    - {fileID: 21300000, guid: 020af0adec1bf63c8ebe2602b21fb814, type: 3}
+    - {fileID: 21300000, guid: 4c3aafe5d7cb17772afb9ebcd01cec42, type: 3}
+    - {fileID: 21300000, guid: bcec11afb5e0c98e12de20af13564763, type: 3}
+    - {fileID: 21300000, guid: 74d093f0cb23b7b8ee6934c6eaad061f, type: 3}
+    fps: 18
+    loop: 0

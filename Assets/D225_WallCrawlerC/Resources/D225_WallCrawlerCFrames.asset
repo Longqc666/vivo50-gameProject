@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9f710864823a7f48b47cfaab3e69055, type: 3}
+  m_Name: D225_WallCrawlerCFrames
+  m_EditorClassIdentifier: 
+  characterName: 墙缝爬行种 C
+  idle:
+    displayName: 
+    frames: []
+    fps: 8
+    loop: 0
+  walk:
+    displayName: 
+    frames: []
+    fps: 8
+    loop: 0
+  run:
+    displayName: 
+    frames: []
+    fps: 8
+    loop: 0
+  chase:
+    displayName: 爬行
+    frames:
+    - {fileID: 21300000, guid: baa3edfa10b511ff41e72806e08bcc0c, type: 3}
+    - {fileID: 21300000, guid: e23fb77e5d200ef08d88aeb5de6fe112, type: 3}
+    - {fileID: 21300000, guid: b03c8f5d1ddfbde6e08874e3ab8db270, type: 3}
+    - {fileID: 21300000, guid: cab44dce5f96fa7e22183d86f6fb0b8c, type: 3}
+    - {fileID: 21300000, guid: 283cde72944739274be9f5884cf0912d, type: 3}
+    - {fileID: 21300000, guid: e75ba0d869faaa9b52ef253914f3fa05, type: 3}
+    - {fileID: 21300000, guid: a15839b53b3935058a6af442f16be5a0, type: 3}
+    - {fileID: 21300000, guid: 24b9f5c86c94ff9672df286dd31f4c33, type: 3}
+    fps: 9
+    loop: 1
+  lunge:
+    displayName: 捕获
+    frames:
+    - {fileID: 21300000, guid: 9288c60d637eef568b49c603ff99d262, type: 3}
+    fps: 6
+    loop: 0
+  alert:
+    displayName: 受光
+    frames:
+    - {fileID: 21300000, guid: 59ae0d4465b6b8ddb4b797f726ebecba, type: 3}
+    - {fileID: 21300000, guid: b2f91e434302d30f09af092f54c90001, type: 3}
+    - {fileID: 21300000, guid: 1b7a54466f9b923971052d3739ce4cff, type: 3}
+    fps: 8
+    loop: 0
+  special:
+    displayName: 从缝底冒出
+    frames:
+    - {fileID: 21300000, guid: 3a098e4db6deee845349dd9711d6c3bd, type: 3}
+    - {fileID: 21300000, guid: 121357fcc03e66bd3e2e31ee25492a7d, type: 3}
+    - {fileID: 21300000, guid: c120abbfd53a2605c32ce33e85f0f1f6, type: 3}
+    - {fileID: 21300000, guid: 687e2dc3f4a08e129f14e99b48f1c586, type: 3}
+    - {fileID: 21300000, guid: 5bfc77e67aa84f1d935b04bdf8a2b374, type: 3}
+    - {fileID: 21300000, guid: 52fa766ef69648f8a9a0fdebd6c7b7aa, type: 3}
+    fps: 9
+    loop: 0

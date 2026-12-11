@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9f710864823a7f48b47cfaab3e69055, type: 3}
+  m_Name: D225_CeilingAmbusherReturnFrames
+  m_EditorClassIdentifier: 
+  characterName: 吊顶伏击种
+  idle:
+    displayName: 
+    frames: []
+    fps: 8
+    loop: 0
+  walk:
+    displayName: 
+    frames: []
+    fps: 8
+    loop: 0
+  run:
+    displayName: 
+    frames: []
+    fps: 8
+    loop: 0
+  chase:
+    displayName: 
+    frames: []
+    fps: 8
+    loop: 0
+  lunge:
+    displayName: 
+    frames: []
+    fps: 8
+    loop: 0
+  alert:
+    displayName: 
+    frames: []
+    fps: 8
+    loop: 0
+  special:
+    displayName: 回吊顶
+    frames:
+    - {fileID: 21300000, guid: 4ec405318edad49f8f59ef98dcfd789b, type: 3}
+    - {fileID: 21300000, guid: 48d701bd82315c03ad65d901057d1d88, type: 3}
+    - {fileID: 21300000, guid: 426ded830e0248d8adacd29dda0ef828, type: 3}
+    - {fileID: 21300000, guid: d6aae2d773e13c478e0e8acf240420bc, type: 3}
+    fps: 7
+    loop: 0
