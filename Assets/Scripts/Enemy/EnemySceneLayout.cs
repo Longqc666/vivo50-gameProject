@@ -3,6 +3,7 @@ using System.Collections;
 using System.Linq;
 using D225.Audio;
 using D225.Characters;
+using D225.Flow;
 using D225.Interact;
 using D225.Quest;
 using D225.UI;
@@ -138,7 +139,8 @@ public sealed class EnemySceneLayout : MonoBehaviour
                     var beast = Place(player, "Enemy_Room226", home.x, 0, -1, EnemyAI.Senses.Hearing,
                         1.9f, 4.2f, 0f, new Vector2(0f, 9.6f), true, new[] { deskClue.x, home.x },
                         Vector2.one, Color.white, hitboxScale: new Vector2(1.18f, 0.58f), spawnY: home.y);
-                    beast.ConfigureHearingBeast(player.GetComponent<PlayerController>(), CreateGeometry());
+                    beast.ConfigureHearingBeast(player.GetComponent<PlayerController>(), CreateGeometry(player));
+                    beast.GetComponent<EnemyCatch>().SetJumpScare(EnemyJumpScare.HearingBeast);
                 }
                 break;
             case "Scene_Room_227":
@@ -146,7 +148,7 @@ public sealed class EnemySceneLayout : MonoBehaviour
                 if (TryGetPoint(CrawlerCrackPoint, out Vector2 crack))
                 {
                     AddEncounter<WallCrawlerEncounter>("Enemy_WallCrawler", crack)
-                        .Configure(player, CreateGeometry());
+                        .Configure(player, CreateGeometry(player));
                 }
                 break;
             case "Scene_Floor3_Power":
@@ -163,7 +165,7 @@ public sealed class EnemySceneLayout : MonoBehaviour
             TryGetPoint(AmbusherLandingPoint, out Vector2 landing))
         {
             AddEncounter<CeilingAmbushEncounter>("Enemy_CeilingAmbusher", ceiling)
-                .Configure(player, landing, CreateGeometry(), powerRoomDoor);
+                .Configure(player, landing, CreateGeometry(player), powerRoomDoor);
         }
     }
 
@@ -176,7 +178,9 @@ public sealed class EnemySceneLayout : MonoBehaviour
             hitboxScale: new Vector2(1.13f, 0.96f));
         leader.ConfigureCorridorPatrol(0.9f, noiseThreshold: 2f, chaseUntilHidden: inRoom,
             catchOnContact: true, sightRecognitionTime: 0.18f);
-        leader.GetComponent<EnemyCatch>().SetContactTolerance(0.32f);
+        EnemyCatch leaderCatch = leader.GetComponent<EnemyCatch>();
+        leaderCatch.SetContactTolerance(0.32f);
+        leaderCatch.SetJumpScare(EnemyJumpScare.FloorLeader);
 
         var playerArt = player.GetComponentInChildren<CharacterSpriteAnimator>(true);
         var leaderArt = leader.GetComponentInChildren<CharacterSpriteAnimator>(true);
@@ -215,7 +219,12 @@ public sealed class EnemySceneLayout : MonoBehaviour
         return actor.AddComponent<T>();
     }
 
-    private EncounterGeometry CreateGeometry() => new EncounterGeometry(enemyPrefab.GetComponent<SpriteRenderer>());
+    private EncounterGeometry CreateGeometry(PlayerHiding player)
+    {
+        var playerArt = player.GetComponentInChildren<CharacterSpriteAnimator>(true);
+        return new EncounterGeometry(enemyPrefab.GetComponent<SpriteRenderer>(),
+            playerArt != null ? playerArt.GetComponent<SpriteRenderer>() : null);
+    }
 
     private bool TryGetPoint(string pointName, out Vector2 position)
     {
