@@ -294,7 +294,7 @@ namespace D225.Level.EditorTools
             Bump("EventSystem");
 
             if (EnemySceneLayout.ExpectedCount(Path.GetFileNameWithoutExtension(spec.ScenePath)) > 0)
-                EnemyDemoSetup.AddEncounterLayout(scene);
+                EnemyDemoSetup.AddEncounterLayout(scene, spec.ScenePath);
 
             // ---- UI 接线（HUD 与教学提示同样要在实例上拖引用）
             WireUI(root.transform, playerGo);
