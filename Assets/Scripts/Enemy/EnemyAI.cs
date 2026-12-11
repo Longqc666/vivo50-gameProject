@@ -455,12 +455,36 @@ public sealed class EnemyAI : MonoBehaviour
         hearingBeastController = controller;
         SetHearingSensitivity(1.6f);
         arrivalDistance = 0.07f;
-        hearingBeastModel = geometry.Beast(transform, out hearingBeastEar);
-        BoxCollider2D box = GetComponent<BoxCollider2D>();
-        hearingBeastModel.localPosition = Vector3.up * (box.offset.y - box.size.y * 0.5f);
         searchDuration = 1f;
         canPassPlayer = true;
+
+        var box = GetComponent<BoxCollider2D>();
+        Vector3 feet = new Vector3(box.offset.x, box.offset.y - box.size.y * 0.5f, 0f);
+        var animator = GetComponentInChildren<CharacterSpriteAnimator>(true);
+        var frames = Resources.Load<CharacterFrameSet>("D225_HearingBeastFrames");
+        if (animator != null && frames != null
+            && HasVisualClip(frames, CharacterPose.Idle)
+            && HasVisualClip(frames, CharacterPose.Walk)
+            && HasVisualClip(frames, CharacterPose.Alert)
+            && HasVisualClip(frames, CharacterPose.Chase)
+            && HasVisualClip(frames, CharacterPose.Lunge))
+        {
+            var wardenFacing = animator.GetComponent<WardenFacingPlayer>();
+            if (wardenFacing != null) wardenFacing.enabled = false;
+            animator.SetFrameSet(frames);
+            animator.transform.position = transform.TransformPoint(feet);
+            animator.transform.localScale *= 0.8f;
+            geometry.MatchCharacterLighting(animator.GetComponent<SpriteRenderer>());
+        }
+        else
+        {
+            Debug.LogWarning("[D225] 听声兽的动作贴图不完整，使用占位模型。", this);
+            hearingBeastModel = geometry.Beast(transform, out hearingBeastEar);
+            hearingBeastModel.localPosition = feet;
+        }
+
         InitializeCharacterVisual();
+        RefreshCharacterVisual(true);
     }
 
     internal void SetPlayerDetectionEnabled(bool enabled) => playerDetectionEnabled = enabled;
@@ -577,9 +601,12 @@ public sealed class EnemyAI : MonoBehaviour
         else
         {
             if (!restart && !CanAct) return; // 暂停保留当前帧。
-            pose = currentState == EnemyState.Chase
-                ? CharacterPose.Chase
-                : Mathf.Abs(body.velocity.x) > 0.05f ? CharacterPose.Walk : CharacterPose.Idle;
+            if (hearingBeastController != null && IsListeningWarning)
+                pose = CharacterPose.Alert;
+            else if (currentState == EnemyState.Chase)
+                pose = CharacterPose.Chase;
+            else
+                pose = Mathf.Abs(body.velocity.x) > 0.05f ? CharacterPose.Walk : CharacterPose.Idle;
         }
         characterVisual.Face(new Vector2(facingDirection, 0f));
         characterVisual.SetPose(pose, restart);
