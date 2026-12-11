@@ -1,15 +1,40 @@
+using D225.Characters;
 using UnityEngine;
 
-/// <summary>占位几何使用工程已有的白方块精灵和材质。每块的尺寸以世界单位填写。</summary>
+/// <summary>创建鬼怪的精灵、提示和素材缺失时的占位表现。</summary>
 internal sealed class EncounterGeometry
 {
     private readonly Sprite sprite;
     private readonly Material material;
+    private readonly SpriteRenderer lightingReference;
 
-    public EncounterGeometry(SpriteRenderer source)
+    public EncounterGeometry(SpriteRenderer source, SpriteRenderer lightingReference)
     {
         sprite = source.sprite;
         material = source.sharedMaterial;
+        this.lightingReference = lightingReference;
+    }
+
+    public SpriteRenderer Art(Transform parent, string name)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(parent, false);
+        var renderer = go.AddComponent<SpriteRenderer>();
+        MatchCharacterLighting(renderer);
+        renderer.sortingOrder = 10;
+        return renderer;
+    }
+
+    public void MatchCharacterLighting(SpriteRenderer renderer)
+    {
+        renderer.sharedMaterial = lightingReference != null ? lightingReference.sharedMaterial : material;
+        if (lightingReference != null) renderer.sortingLayerID = lightingReference.sortingLayerID;
+    }
+
+    public static Sprite FrameAtProgress(CharacterClip clip, float progress)
+    {
+        int index = Mathf.FloorToInt(Mathf.Clamp01(progress) * clip.FrameCount);
+        return clip.FrameAt(Mathf.Min(index, clip.FrameCount - 1));
     }
 
     public SpriteRenderer Part(Transform parent, string name, Vector2 position, Vector2 size,

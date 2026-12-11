@@ -1,9 +1,20 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace D225.Flow
 {
+    internal enum EnemyJumpScare
+    {
+        FemaleGhost,
+        FloorLeader,
+        HearingBeast,
+        WallCrawler,
+        CeilingAmbusher,
+        PowerRoomAmbusher,
+    }
+
     /// <summary>
     /// 被抓瞬间的突脸演出：全屏盖一张鬼怪贴脸图，短暂停留后淡出，露出下面的失败页。
     ///
@@ -14,7 +25,7 @@ namespace D225.Flow
     ///   免去在预制体里挂序列化引用；
     /// · 全程用 unscaledTime：失败时 timeScale 可能已被压到 0，用普通时间会卡住不动。
     ///
-    /// 调用点：<see cref="EnemyCatchFlowBridge"/> 收到抓拍事件时先播突脸，再让流程进 Failed。
+    /// 抓捕结算成功后播放对应鬼怪的突脸，淡出后露出失败界面。
     /// </summary>
     [DisallowMultipleComponent]
     [AddComponentMenu("D225/流程/突脸演出 (JumpScareOverlay)")]
@@ -31,8 +42,7 @@ namespace D225.Flow
         private const int SortingOrder = 5000;
 
         private static JumpScareOverlay instance;
-        private static Sprite cachedFrame;
-        private static bool resourceChecked;
+        private static readonly Dictionary<EnemyJumpScare, Sprite> Frames = new Dictionary<EnemyJumpScare, Sprite>();
 
         private CanvasGroup group;
         private Image image;
@@ -45,15 +55,16 @@ namespace D225.Flow
         /// <summary>
         /// 播一次突脸。缺图或缺组件时返回 false 并只警告一次，不影响失败流程本身。
         /// </summary>
-        public static bool Play()
+        public static bool Play() => Play(EnemyJumpScare.FemaleGhost);
+
+        internal static bool Play(EnemyJumpScare enemy)
         {
-            // 同一帧内可能被多个来源触发（EnemyCatch 自己 + 桥接层），正在播就不重来
             if (instance != null && instance.playing)
             {
                 return true;
             }
 
-            Sprite frame = LoadFrame();
+            Sprite frame = LoadFrame(enemy);
             if (frame == null)
             {
                 return false;
@@ -70,22 +81,17 @@ namespace D225.Flow
             return true;
         }
 
-        private static Sprite LoadFrame()
+        private static Sprite LoadFrame(EnemyJumpScare enemy)
         {
-            if (resourceChecked)
+            if (!Frames.TryGetValue(enemy, out Sprite frame))
             {
-                return cachedFrame;
+                string path = enemy == EnemyJumpScare.FemaleGhost ? ResourcePath : ResourcePath + "_" + enemy;
+                frame = Resources.Load<Sprite>(path);
+                Frames.Add(enemy, frame);
+                if (frame == null) Debug.LogWarning("[D225] 缺少突脸图 Resources/" + path + ".png。");
             }
 
-            resourceChecked = true;
-            cachedFrame = Resources.Load<Sprite>(ResourcePath);
-            if (cachedFrame == null)
-            {
-                Debug.LogWarning("[D225] 找不到突脸图 Resources/" + ResourcePath + ".png：被抓时不会播放突脸，"
-                                 + "失败流程照常进行。");
-            }
-
-            return cachedFrame;
+            return frame != null || enemy == EnemyJumpScare.FemaleGhost ? frame : LoadFrame(EnemyJumpScare.FemaleGhost);
         }
 
         private static JumpScareOverlay Ensure()

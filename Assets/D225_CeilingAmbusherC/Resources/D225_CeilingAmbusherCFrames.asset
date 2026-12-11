@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9f710864823a7f48b47cfaab3e69055, type: 3}
+  m_Name: D225_CeilingAmbusherCFrames
+  m_EditorClassIdentifier: 
+  characterName: 吊顶伏击种 C
+  idle:
+    displayName: 倒挂
+    frames:
+    - {fileID: 21300000, guid: eecab532a72163075e1bf7cfd1b119ca, type: 3}
+    - {fileID: 21300000, guid: c33785977e70285438ae70f85f10cb71, type: 3}
+    fps: 2
+    loop: 1
+  walk:
+    displayName: 
+    frames: []
+    fps: 8
+    loop: 0
+  run:
+    displayName: 
+    frames: []
+    fps: 8
+    loop: 0
+  chase:
+    displayName: 地面短追
+    frames:
+    - {fileID: 21300000, guid: a3dd8d094d538089566f17d861ac553d, type: 3}
+    - {fileID: 21300000, guid: 5e2c0887b4694e585d2c33fcb0c06c14, type: 3}
+    - {fileID: 21300000, guid: 4e320a8a1eb569753897f28d34a8a060, type: 3}
+    - {fileID: 21300000, guid: 80e8763ea9ae84ae61c4bdffad793f39, type: 3}
+    - {fileID: 21300000, guid: e781e4d692c311c41b4f5fab80e060cf, type: 3}
+    - {fileID: 21300000, guid: 9c52d7d31b20b28801dfbd9f9a0a5c9b, type: 3}
+    fps: 10
+    loop: 1
+  lunge:
+    displayName: 捕获
+    frames:
+    - {fileID: 21300000, guid: 0ea65b1b24745eee8b22062cc514d71d, type: 3}
+    fps: 6
+    loop: 0
+  alert:
+    displayName: 预警
+    frames:
+    - {fileID: 21300000, guid: e60e28930a0e846e573be01ebb4568b8, type: 3}
+    - {fileID: 21300000, guid: a2bbdf44b0f6e0cbb4ac2cfffdde8add, type: 3}
+    - {fileID: 21300000, guid: 338baa77769c2762a2d245a474ac34db, type: 3}
+    - {fileID: 21300000, guid: 0361254e1f51a8323b5ce70bdf838fb8, type: 3}
+    fps: 4
+    loop: 0
+  special:
+    displayName: 坠落与落地
+    frames:
+    - {fileID: 21300000, guid: a0c0bc5f4d11cf75df9c902fd4a232dd, type: 3}
+    - {fileID: 21300000, guid: 86759b811b2f7f2f8213c3cd028134cc, type: 3}
+    - {fileID: 21300000, guid: 3c9d0d3d6d6bb56a860e8a862d0d3e67, type: 3}
+    - {fileID: 21300000, guid: 00cf6486e892ddea55cdef7fdbc88b1c, type: 3}
+    - {fileID: 21300000, guid: b30eb0b7bab7db7b900ed726225e57d8, type: 3}
+    - {fileID: 21300000, guid: 3ac43e350203cbafd4082acd2370e676, type: 3}
+    fps: 24
+    loop: 0

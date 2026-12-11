@@ -1,5 +1,6 @@
 using System;
 using D225.Core;
+using D225.Flow;
 using D225.UI;
 using UnityEngine;
 
@@ -11,6 +12,7 @@ public sealed class EnemyCatch : MonoBehaviour
 
     private EnemyAI enemy;
     private Collider2D bodyCollider;
+    private EnemyJumpScare jumpScare;
 
     public bool HasCaught { get; private set; }
     public event Action<PlayerHiding> PlayerCaught;
@@ -31,7 +33,7 @@ public sealed class EnemyCatch : MonoBehaviour
         if (!contact.isValid || contact.distance > contactTolerance || !enemy.HasCapturePath(player.transform))
             return false;
 
-        if (!TryLockPlayer(player, nameof(EnemyAI)))
+        if (!TryLockPlayer(player, nameof(EnemyAI), jumpScare))
             return false;
 
         HasCaught = true;
@@ -49,25 +51,28 @@ public sealed class EnemyCatch : MonoBehaviour
     }
 
     internal static bool TryCaptureInArea(PlayerHiding player, Collider2D collider,
-        Vector2 center, Vector2 size, string source)
+        Vector2 center, Vector2 size, string source, EnemyJumpScare jumpScare)
     {
         if (player.IsHidden || collider == null || !collider.enabled) return false;
 
         Bounds attack = new Bounds(center, new Vector3(size.x, size.y, 1f));
-        return attack.Intersects(collider.bounds) && TryLockPlayer(player, source);
+        return attack.Intersects(collider.bounds) && TryLockPlayer(player, source, jumpScare);
     }
 
-    private static bool TryLockPlayer(PlayerHiding player, string source)
+    private static bool TryLockPlayer(PlayerHiding player, string source, EnemyJumpScare jumpScare)
     {
         // 正式流程接受抓捕后才锁定玩家；独立场景也能调试抓捕。
         if (player.IsHidden || player.IsCatchLocked) return false;
         GameManager manager = GameManager.Instance;
         if (manager != null && !manager.NotifyPlayerCaught(source)) return false;
         player.SetCatchLocked(true);
+        if (manager != null) JumpScareOverlay.Play(jumpScare);
         return true;
     }
 
     internal void SetContactTolerance(float tolerance) => contactTolerance = tolerance;
+
+    internal void SetJumpScare(EnemyJumpScare portrait) => jumpScare = portrait;
 
     internal void ResetLatch() => HasCaught = false;
 }
