@@ -3825,7 +3825,7 @@ MonoBehaviour:
     group: Interactables
     kind: 4
     name: Puzzle_Lockbox
-    x: 6.6
+    x: 4.4
     y: -0.05
     w: 0
     h: 0
@@ -3868,7 +3868,7 @@ MonoBehaviour:
     group: Hints
     kind: 8
     name: Hint_Lockbox
-    x: 6.4
+    x: 4.2
     y: -1.04
     w: 1.6
     h: 2.4

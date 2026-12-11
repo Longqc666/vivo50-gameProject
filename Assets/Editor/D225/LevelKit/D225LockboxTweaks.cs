@@ -212,14 +212,14 @@ namespace D225.Level.EditorTools
             Upsert(definition, new LevelEntryData
             {
                 scene = "RUTIL", group = "Interactables", kind = LevelEntryKind.Prefab,
-                name = "Puzzle_Lockbox", x = 6.6f, y = -0.05f, scaleX = 0.35f, scaleY = 0.35f,
+                name = "Puzzle_Lockbox", x = 4.4f, y = -0.05f, scaleX = 0.35f, scaleY = 0.35f,
                 assetPath = LockboxPrefabPath, sorting = 0, layer = "Default",
                 note = "楼长室桌上的四位数字密码箱：读 227 纸条后打开，给舍管室钥匙",
             });
 
             Upsert(definition, Hint("RUTIL", "Hint_Leader", 4.0f,
                 "楼长室的桌上放着一只密码箱——四位数字，得先找到密码。"));
-            Upsert(definition, Hint("RUTIL", "Hint_Lockbox", 6.4f,
+            Upsert(definition, Hint("RUTIL", "Hint_Lockbox", 4.2f,
                 "拨轮停在 0000。密码会不会写在 227 宿舍的纸条上？"));
 
             Set(definition, "RUTIL", "Hint_Utility", e =>
