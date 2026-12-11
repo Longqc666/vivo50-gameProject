@@ -208,6 +208,8 @@ namespace D225.Level.EditorTools
             new Entry("F3", "Interactables", Kind.Prefab, "Hiding_Locker", 7.6f, -0.74f, 0.0f, 0.0f, 0.75f, 2.2f, "Assets/Prefabs/Items/D225_Hiding_Locker.prefab", 0, "Default", "配电室角落的储物柜：上下楼被堵时可以躲一下", "", "", "", "", "", false, ""),
             new Entry("F3", "Doors", Kind.Door, "Door_ToCorridor", 0.975f, -0.5f, 0.99f, 2.68f, 1f, 1f, "", -45, "Default", "下楼回二楼走廊（后楼梯），落点 Spawn_From3F", "Spawn", "From3F", "Scene_B_Corridor", "From3F", "3F", false, ""),
             new Entry("F3", "Spawns", Kind.Spawn, "Spawn_3FEntry", 1.4f, -1.04f, 0.4f, 1.6f, 1f, 1f, "", 0, "Default", "从二楼走廊后楼梯上来时的落点", "Spawn", "3FEntry", "", "3FEntry", "", false, ""),
+            new Entry("F3", "Waypoints", Kind.Waypoint, "Encounter_AmbusherCeiling", 1.4f, 2.4f, 0f, 0f, 1f, 1f, "", 0, "Default", "配电室入口上方的吊顶怪挂点", "", "", "", "", "", false, ""),
+            new Entry("F3", "Waypoints", Kind.Waypoint, "Encounter_AmbusherLanding", 1.4f, -2.24f, 0f, 0f, 1f, 1f, "", 0, "Default", "配电室吊顶怪落点", "", "", "", "", "", false, ""),
             new Entry("F3", "Checkpoints", Kind.Checkpoint, "CP_F3_Entry", 2.2f, -1.04f, 0.0f, 0.0f, 1f, 1f, "", 0, "Default", "配电室入口锚点（房间场景不参与区域存档，仅作摆位参考）", "", "", "", "", "", false, ""),
             new Entry("F3", "Hints", Kind.Hint, "Hint_Power", 2.9f, -1.04f, 1.6f, 2.4f, 1f, 1f, "", 0, "Default", "进配电室提示", "Text", "把保险丝装进配电箱，走廊的灯和门禁就会来电", "", "", "", false, ""),
             new Entry("F3", "Quest", Kind.Prefab, "QuestController", 0f, 0f, 0.0f, 0.0f, 1f, 1f, "Assets/Prefabs/Items/D225_QuestController.prefab", 0, "Default", "任务进度根节点（成员4 的 PuzzleObjectiveTracker）；每场景一个", "", "", "", "", "", false, ""),

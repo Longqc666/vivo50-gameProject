@@ -168,7 +168,7 @@ namespace D225.Level.EditorTools
             room.title = "二楼楼长室";
             room.backgroundPath = LeaderRoomBgPath;
             room.goal = "在楼长室打开密码箱，拿到一楼大厅舍管室的钥匙";
-            room.threat = "无（楼长室门没锁，但走廊里有巡逻）";
+            room.threat = "密码箱一打开，楼长就从右门冲进来。往左进柜躲避";
 
             Remove(definition, "RUTIL", "BG_Utility");
             Upsert(definition, new LevelEntryData
@@ -243,7 +243,7 @@ namespace D225.Level.EditorTools
                 backgroundCount = 1,
                 entryX = 1.4f,
                 goal = "在 227 宿舍找到写着四位数字的纸条",
-                threat = "无（安全探索）",
+                threat = "房间中间有墙缝爬行种，先照墙缝再靠近",
             });
 
             definition.entries.RemoveAll(e => e != null && e.scene == "R227");
@@ -273,6 +273,12 @@ namespace D225.Level.EditorTools
                 "227 的门：回 B 区走廊，落点 Spawn_227"));
             Upsert(definition, Spawn("R227", "Spawn_RoomEntry", 1.4f, "RoomEntry",
                 "从走廊 227 号门进来时的落点"));
+            Upsert(definition, new LevelEntryData
+            {
+                scene = "R227", group = "Waypoints", kind = LevelEntryKind.Waypoint,
+                name = "Encounter_CrawlerCrack", x = 4.8f, y = -2.24f, scaleX = 1f, scaleY = 1f,
+                layer = "Default", note = "227 房间中间的墙缝爬行种",
+            });
             Upsert(definition, Checkpoint("R227", "CP_Room_227", 4.8f, "227 房间中段检查点"));
 
             Upsert(definition, Hint("R227", "Hint_Note", 2.4f,
