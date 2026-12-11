@@ -99,12 +99,14 @@ public static class EnemyDemoVerification
     private static void VerifyLevelBindings()
     {
         VerifyLevelLayout("Scene_A_Dorm", 1, 0.375f);
-        VerifyLevelLayout("Scene_B_Corridor", 2, 2.7f, 9.35f, 15.65f, 22.1f);
-        VerifyLevelLayout("Scene_C_Hall", 2, 8f, 13.75f);
-        VerifyLevelLayout("Scene_Room_222", 1, 4.2f);
+        VerifyLevelLayout("Scene_B_Corridor", 2, 3.2f, 21.4f);
+        VerifyLevelLayout("Scene_C_Hall", 2, 7.25f);
+        VerifyLevelLayout("Scene_Room_222", 1);
         VerifyLevelLayout("Scene_Room_224", 0);
         VerifyLevelLayout("Scene_Room_226", 1);
+        VerifyLevelLayout("Scene_Room_227", 1);
         VerifyLevelLayout("Scene_Floor3_Corridor", 1);
+        VerifyLevelLayout("Scene_Floor3_Power", 1, 7.6f);
         VerifyLevelLayout("Scene_Room_Utility", 1, 2.0f);
     }
 
@@ -124,12 +126,26 @@ public static class EnemyDemoVerification
             .Select(spot => spot.transform.position.x).OrderBy(x => x).ToArray();
         Check(lockers.Length == expectedLockers.Length && lockers.Zip(expectedLockers, Mathf.Approximately).All(match => match),
             sceneName + " has the planned locker positions");
-        if (sceneName == "Scene_C_Hall")
+        switch (sceneName)
         {
-            Transform checkpoint = roots.SelectMany(root => root.GetComponentsInChildren<Transform>())
-                .Single(point => point.name == "CP_C_Hall");
-            Check(Mathf.Approximately(checkpoint.position.x, 8.6f), "C retry checkpoint stays on the stair side of the curtain");
+            case "Scene_C_Hall":
+                VerifyAnchor(roots, "CP_C_Hall", new Vector2(21.6f, -1.04f));
+                break;
+            case "Scene_Room_227":
+                VerifyAnchor(roots, "Encounter_CrawlerCrack", new Vector2(4.8f, -2.24f));
+                break;
+            case "Scene_Floor3_Power":
+                VerifyAnchor(roots, "Encounter_AmbusherCeiling", new Vector2(1.4f, 2.4f));
+                VerifyAnchor(roots, "Encounter_AmbusherLanding", new Vector2(1.4f, -2.24f));
+                break;
         }
+    }
+
+    private static void VerifyAnchor(GameObject[] roots, string name, Vector2 position)
+    {
+        Transform point = roots.SelectMany(root => root.GetComponentsInChildren<Transform>(true))
+            .SingleOrDefault(candidate => candidate.name == name);
+        Check(point != null && Vector2.Distance(point.position, position) < 0.01f, name + " is at its planned position");
     }
 
     private static void Hook()
@@ -188,14 +204,14 @@ public static class EnemyDemoVerification
         EnemyAI[] corridorGhosts = UnityEngine.Object.FindObjectsOfType<EnemyAI>();
         Check(corridorGhosts.Length == 2, "B spawns both corridor ghosts");
         EnemyAI ghost = corridorGhosts.Single(enemy => enemy.name == "Enemy_CorridorFront");
-        EnemyAI rear = corridorGhosts.Single(enemy => enemy.name == "Enemy_CorridorRear");
+        EnemyAI rear = corridorGhosts.Single(enemy => enemy.name == EnemySceneLayout.LeaderGhostName);
         VerifyPatrolRoute(ghost, 3.1f, 13.05f);
         VerifyPatrolRoute(rear, 14.85f, 26.1f);
         PlayerHiding player = UnityEngine.Object.FindObjectOfType<PlayerHiding>();
         Check(ghost != null && player != null, "T09 real B ghost and player exist");
         var frontBody = ghost.GetComponent<Rigidbody2D>();
         var rearBody = rear.GetComponent<Rigidbody2D>();
-        yield return WaitFor(() => frontBody.velocity.x >= 2.9f && rearBody.velocity.x >= 3.2f,
+        yield return WaitFor(() => frontBody.velocity.x >= 2.9f && rearBody.velocity.x >= 4.1f,
             2, "both B ghosts move at their faster patrol speeds");
         ghost.ResetToSpawn();
         Warp(ghost.transform, new Vector2(4.65f, -1.04f));
@@ -211,14 +227,16 @@ public static class EnemyDemoVerification
             "B front ghost keeps its faster chase speed through the curtain");
 
         var frontLocker = UnityEngine.Object.FindObjectsOfType<HidingSpot>()
-            .Single(spot => spot.name == "Hiding_Locker_Front");
+            .Single(spot => Mathf.Approximately(spot.transform.position.x, 3.2f));
         var frontInteraction = InteractionContext.For(player.gameObject);
+        Warp(player.transform, new Vector2(frontLocker.transform.position.x, -1.04f));
         Check(frontLocker.Interact(frontInteraction).Succeeded && player.IsHidden, "B player can hide from the front ghost");
         yield return WaitFor(() => ghost.State == EnemyAI.EnemyState.Investigate, 2,
             "hiding breaks the front ghost's pursuit");
         Check(frontLocker.Interact(frontInteraction).Succeeded && !player.IsHidden, "B player can leave the front locker");
 
-        foreach (var step in VerifyPatrolPass(rear, player, 22.1f, 26.1f, 27.2f)) yield return step;
+        Check(!Physics2D.GetIgnoreCollision(rear.GetComponent<Collider2D>(), player.GetComponent<Collider2D>()),
+            "the corridor leader keeps dangerous close contact during patrol");
         Warp(player.transform, new Vector2(2.6f, -1.04f));
 
         EnemyCatch catcher = ghost.GetComponent<EnemyCatch>();
@@ -262,26 +280,52 @@ public static class EnemyDemoVerification
         Check(manager.Quest.HasFlag(PuzzleFlag.FuseAcquired) && Mathf.Approximately(Time.timeScale, 1f),
             "T09 retry preserves quest flag and restores game time");
 
-        var utilityDoor = GameObject.Find("Door_227").GetComponent<SceneDoor>();
-        Warp(player.transform, new Vector2(utilityDoor.transform.position.x, -1.04f));
-        Check(utilityDoor.Interact(InteractionContext.For(player.gameObject)).Succeeded,
+        var room227Door = GameObject.Find("Door_227").GetComponent<SceneDoor>();
+        Warp(player.transform, new Vector2(room227Door.transform.position.x, -1.04f));
+        Check(room227Door.Interact(InteractionContext.For(player.gameObject)).Succeeded,
             "B player can leave the corridor through the real 227 door");
-        yield return WaitFor(() => SceneManager.GetActiveScene().name == "Scene_Room_Utility", 10, "enter utility room");
-        float subscribedAt = Time.time + 0.2f;
-        yield return WaitFor(() => Time.time >= subscribedAt, 3, "room encounter subscribes after entry restore");
-        var intruder = UnityEngine.Object.FindObjectOfType<EnemyAI>(true);
-        Check(intruder != null && !intruder.gameObject.activeSelf, "227 is clear before power is restored");
-        Check(manager.Quest.SetFlag(PuzzleFlag.PowerRestored), "227 fixture restores power for the first time");
-        yield return WaitFor(() => intruder.gameObject.activeInHierarchy, 5, "227 front ghost enters from the left");
+        yield return WaitFor(() => SceneManager.GetActiveScene().name == "Scene_Room_227" && !SceneTransitioner.IsBusy,
+            10, "enter room 227");
+        var crawler = UnityEngine.Object.FindObjectOfType<WallCrawlerEncounter>();
+        Check(crawler != null && Mathf.Approximately(crawler.transform.position.x, 4.8f),
+            "227 spawns the wall crawler in the middle of the room");
         player = UnityEngine.Object.FindObjectOfType<PlayerHiding>();
-        HidingSpot locker = UnityEngine.Object.FindObjectOfType<HidingSpot>();
-        Check(Mathf.Approximately(locker.transform.position.x, 7.6f), "227 keeps the right-hand locker");
-        Warp(player.transform, new Vector2(7.6f, -1.04f));
-        Check(locker.Interact(InteractionContext.For(player.gameObject)).Succeeded && player.IsHidden,
-            "227 player can hide in the right-hand locker after the warning");
-        yield return WaitFor(() => !intruder.gameObject.activeSelf, 12, "227 ghost searches and leaves through the left door");
-        Check(manager.State == GameStateId.Explore && !player.IsCatchLocked && manager.Quest.HasFlag(PuzzleFlag.PowerRestored),
-            "227 hiding survives the intrusion and preserves restored power");
+        var roomExit = UnityEngine.Object.FindObjectOfType<SceneDoor>();
+        Check(roomExit.Interact(InteractionContext.For(player.gameObject)).Succeeded, "227 retains its exit");
+        yield return WaitFor(() => SceneManager.GetActiveScene().name == "Scene_B_Corridor" && !SceneTransitioner.IsBusy,
+            10, "return from 227 to B");
+        player = UnityEngine.Object.FindObjectOfType<PlayerHiding>();
+        var leaderDoor = GameObject.Find("Door_228").GetComponent<SceneDoor>();
+        Warp(player.transform, new Vector2(leaderDoor.transform.position.x, -1.04f));
+        Check(leaderDoor.Interact(InteractionContext.For(player.gameObject)).Succeeded, "B connects to the leader's room");
+        yield return WaitFor(() => SceneManager.GetActiveScene().name == "Scene_Room_Utility" && !SceneTransitioner.IsBusy,
+            10, "enter the leader's room");
+        var intruder = UnityEngine.Object.FindObjectOfType<EnemyAI>(true);
+        Check(intruder != null && intruder.name == EnemySceneLayout.LeaderGhostName && !intruder.gameObject.activeSelf,
+            "the leader remains outside before the lockbox is opened");
+        player = UnityEngine.Object.FindObjectOfType<PlayerHiding>();
+        var lockbox = UnityEngine.Object.FindObjectOfType<LockboxPuzzle>();
+        var leaderExit = UnityEngine.Object.FindObjectOfType<SceneDoor>();
+        Warp(player.transform, new Vector2(lockbox.transform.position.x, -1.04f));
+        var leaderInteraction = InteractionContext.For(player.gameObject);
+        manager.Quest.SetFlag(PuzzleFlag.Note2026Read);
+        Check(!lockbox.TryUnlock("0000", leaderInteraction).Succeeded
+            && leaderExit.EvaluateState(leaderInteraction) == InteractionState.Usable,
+            "a wrong code leaves the door and leader encounter alone");
+        Check(lockbox.TryUnlock(lockbox.Code, leaderInteraction).Succeeded
+            && !leaderExit.Interact(leaderInteraction).Succeeded,
+            "solving the lockbox blocks an immediate exit through the right door");
+        var locker = UnityEngine.Object.FindObjectOfType<HidingSpot>();
+        Warp(player.transform, new Vector2(locker.transform.position.x, -1.04f));
+        Check(locker.transform.position.x < lockbox.transform.position.x
+            && locker.Interact(leaderInteraction).Succeeded && player.IsHidden,
+            "the player can hide in the locker left of the lockbox");
+        yield return WaitFor(() => intruder.gameObject.activeInHierarchy, 5, "the leader enters through the right door");
+        yield return WaitFor(() => !intruder.gameObject.activeSelf, 10, "the leader searches and leaves");
+        Check(leaderExit.EvaluateState(leaderInteraction) == InteractionState.Usable
+            && manager.Quest.HasFlag(PuzzleFlag.StairKeyAcquired) && !player.IsCatchLocked,
+            "successful hiding reopens the door and retains the key");
+        Check(manager.Quest.SetFlag(PuzzleFlag.PowerRestored), "the flow fixture advances past restored power");
 
         D225.Level.D225SceneRouter.SnapshotQuestProgress(manager.Quest);
         SceneManager.LoadScene("Scene_Room_226");
@@ -398,40 +442,15 @@ public static class EnemyDemoVerification
         yield return WaitFor(() => dormGhostBody.velocity.x < -4f, 3, "dorm ghost rushes towards the player");
 
         D225.Level.D225SceneRouter.SnapshotQuestProgress(manager.Quest);
-        SceneManager.LoadScene("Scene_Room_Utility");
-        yield return WaitFor(() => SceneManager.GetActiveScene().name == "Scene_Room_Utility", 10, "enter 227 in the new run");
+        SceneManager.LoadScene("Scene_Floor3_Power");
+        yield return WaitFor(() => SceneManager.GetActiveScene().name == "Scene_Floor3_Power", 10, "enter the power room in the new run");
         Check(!manager.Quest.HasFlag(PuzzleFlag.PowerRestored)
             && !UnityEngine.Object.FindObjectOfType<FuseBoxPuzzle>().IsSolved,
             "the new run's fuse box is unpowered and ready for a new fuse");
-    }
-
-    private static IEnumerable<Func<bool>> VerifyPatrolPass(EnemyAI enemy, PlayerHiding player,
-        float startX, float turnaroundX, float endX)
-    {
-        Warp(player.transform, new Vector2(startX, -1.04f));
-        var locker = UnityEngine.Object.FindObjectsOfType<HidingSpot>()
-            .Single(spot => Mathf.Approximately(spot.transform.position.x, startX));
-        var interaction = InteractionContext.For(player.gameObject);
-        Check(locker.Interact(interaction).Succeeded && player.IsHidden,
-            enemy.name + " has a usable locker before the crossing");
-        var enemyBody = enemy.GetComponent<Rigidbody2D>();
-        yield return WaitFor(() => Mathf.Abs(enemyBody.position.x - turnaroundX) <= 0.15f
-            && Mathf.Abs(enemyBody.velocity.x) < 0.05f && enemy.State == EnemyAI.EnemyState.Patrol,
-            20, enemy.name + " pauses while facing away from the player");
-        Check(locker.Interact(interaction).Succeeded && !player.IsHidden,
-            enemy.name + " lets the player leave the locker to start the crossing");
-        yield return WaitFor(() => Physics2D.GetIgnoreCollision(
-            enemy.GetComponent<Collider2D>(), player.GetComponent<Collider2D>()),
-            2, enemy.name + " restores pass-through collision handling after hiding");
-
-        float started = Time.time;
-        yield return WaitFor(() =>
-        {
-            float x = Mathf.Min(endX, startX + (Time.time - started) * 3f);
-            Warp(player.transform, new Vector2(x, -1.04f));
-            return x >= endX;
-        }, 5, enemy.name + " leaves enough time to walk past");
-        Check(!player.IsCatchLocked, enemy.name + " can be passed from behind without being caught");
+        var ambusher = UnityEngine.Object.FindObjectOfType<CeilingAmbushEncounter>();
+        Check(ambusher != null && Mathf.Approximately(ambusher.transform.position.x, 1.4f),
+            "the power room spawns the ceiling ambusher above the entry");
+        yield return WaitFor(() => manager.State == GameStateId.Failed, 5, "standing at the power room entrance is fatal");
     }
 
     private static void VerifyPatrolRoute(EnemyAI enemy, params float[] expectedX)

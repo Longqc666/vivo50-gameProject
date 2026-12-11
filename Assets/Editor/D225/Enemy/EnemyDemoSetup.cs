@@ -107,7 +107,7 @@ public static class EnemyDemoSetup
         Selection.activeGameObject = layout.gameObject;
     }
 
-    public static EnemySceneLayout AddEncounterLayout(Scene scene)
+    public static EnemySceneLayout AddEncounterLayout(Scene scene, string scenePath = null)
     {
         EnemySceneLayout existing = scene.GetRootGameObjects()
             .Select(root => root.GetComponentInChildren<EnemySceneLayout>(true))
@@ -119,6 +119,7 @@ public static class EnemyDemoSetup
         SceneManager.MoveGameObjectToScene(go, scene);
         var layout = go.AddComponent<EnemySceneLayout>();
         layout.Configure(prefab.GetComponent<EnemyAI>());
+        EnemyOutfitSetup.ApplyForNewLayout(scenePath ?? scene.path, layout);
         return layout;
     }
 

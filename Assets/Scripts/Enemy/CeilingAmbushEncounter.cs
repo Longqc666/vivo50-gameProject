@@ -1,4 +1,5 @@
 using D225.Audio;
+using D225.Interact;
 using UnityEngine;
 
 [DisallowMultipleComponent]
@@ -15,10 +16,15 @@ public sealed class CeilingAmbushEncounter : MonoBehaviour
     private const float ChaseLimit = 2.1f;
     private const float ReturnSeconds = 0.42f;
     private const float CooldownSeconds = 2.8f;
+    private const float PowerRoomWarningSeconds = 0.6f;
+    private const float PowerRoomChaseSpeed = 3.8f;
+    private const float PowerRoomCooldownSeconds = 5f;
     private static readonly Vector2 ContactSize = new Vector2(0.78f, 0.83f);
 
     private PlayerHiding player;
     private Collider2D playerCollider;
+    private SceneDoor roomExit;
+    private bool entryAmbushPending;
     private Transform model;
     private SpriteRenderer shadow;
     private Vector2 landing;
@@ -26,10 +32,12 @@ public sealed class CeilingAmbushEncounter : MonoBehaviour
     private Phase phase;
     private float elapsed;
 
-    internal void Configure(PlayerHiding target, Vector2 landingPoint, EncounterGeometry geometry)
+    internal void Configure(PlayerHiding target, Vector2 landingPoint, EncounterGeometry geometry, SceneDoor powerRoomDoor = null)
     {
         player = target;
         playerCollider = target.GetComponent<Collider2D>();
+        roomExit = powerRoomDoor;
+        entryAmbushPending = roomExit != null;
         landing = landingPoint;
         model = geometry.Ambusher(transform);
         model.localScale = new Vector3(1f, -1f, 1f);
@@ -45,15 +53,20 @@ public sealed class CeilingAmbushEncounter : MonoBehaviour
 
         elapsed += Time.fixedDeltaTime;
         float playerX = player.transform.position.x;
-        bool inside = Mathf.Abs(playerX - landing.x) <= ActivationRadius
+        bool powerRoom = roomExit != null;
+        float warningSeconds = powerRoom ? PowerRoomWarningSeconds : WarningSeconds;
+        bool inside = Mathf.Abs(playerX - landing.x) <= (powerRoom ? 1f : ActivationRadius)
             && Mathf.Abs(player.transform.position.y - landing.y) < 1.25f;
 
         switch (phase)
         {
             case Phase.Hanging:
-                if (inside && !player.IsHidden)
+                // 进门淡入时玩家可能已经往右走，第一次仍要落地追击。
+                if ((entryAmbushPending || inside) && !player.IsHidden)
                 {
+                    entryAmbushPending = false;
                     AudioManager.Play("enemy.222.creak");
+                    if (powerRoom) roomExit.SetEncounterBlock("头顶有东西掉下来！快往右跑。");
                     shadow.color = new Color(0.62f, 0.30f, 0.35f, 0.73f);
                     shadow.enabled = true;
                     SetPhase(Phase.Warning);
@@ -61,8 +74,8 @@ public sealed class CeilingAmbushEncounter : MonoBehaviour
                 break;
             case Phase.Warning:
                 shadow.color = Color.Lerp(new Color(0.62f, 0.30f, 0.35f, 0.73f),
-                    new Color(0.98f, 0.58f, 0.38f, 0.92f), elapsed / WarningSeconds);
-                if (elapsed >= WarningSeconds)
+                    new Color(0.98f, 0.58f, 0.38f, 0.92f), elapsed / warningSeconds);
+                if (elapsed >= warningSeconds)
                 {
                     model.localScale = Vector3.one;
                     SetPhase(Phase.Falling);
@@ -79,15 +92,17 @@ public sealed class CeilingAmbushEncounter : MonoBehaviour
                 }
                 break;
             case Phase.Chase:
-                if (player.IsHidden || elapsed >= ChaseSeconds)
+                if (player.IsHidden || (!powerRoom && elapsed >= ChaseSeconds))
                 {
+                    if (powerRoom) roomExit.SetEncounterBlock(null);
                     returnStart = model.position;
                     SetPhase(Phase.Return);
                     break;
                 }
-                float x = Mathf.Clamp(playerX, landing.x - ChaseLimit, landing.x + ChaseLimit);
+                float x = powerRoom ? playerX : Mathf.Clamp(playerX, landing.x - ChaseLimit, landing.x + ChaseLimit);
+                float speed = powerRoom ? PowerRoomChaseSpeed : ChaseSpeed;
                 model.position = Vector2.MoveTowards(model.position, new Vector2(x, landing.y),
-                    ChaseSpeed * Time.fixedDeltaTime);
+                    speed * Time.fixedDeltaTime);
                 EnemyCatch.TryCaptureInArea(player, playerCollider,
                     (Vector2)model.position + Vector2.up * (ContactSize.y * 0.5f),
                     ContactSize, nameof(CeilingAmbushEncounter));
@@ -103,13 +118,18 @@ public sealed class CeilingAmbushEncounter : MonoBehaviour
                 }
                 break;
             case Phase.Cooldown:
-                if (elapsed >= CooldownSeconds)
+                if (elapsed >= (powerRoom ? PowerRoomCooldownSeconds : CooldownSeconds))
                 {
                     shadow.enabled = false;
                     SetPhase(Phase.Hanging);
                 }
                 break;
         }
+    }
+
+    private void OnDestroy()
+    {
+        if (roomExit != null) roomExit.SetEncounterBlock(null);
     }
 
     private void SetPhase(Phase next)

@@ -21,7 +21,7 @@ MonoBehaviour:
     backgroundCount: 1
     entryX: 1.4
     goal: "\u5728\u697C\u957F\u5BA4\u6253\u5F00\u5BC6\u7801\u7BB1\uFF0C\u62FF\u5230\u4E00\u697C\u5927\u5385\u820D\u7BA1\u5BA4\u7684\u94A5\u5319"
-    threat: "\u65E0\uFF08\u697C\u957F\u5BA4\u95E8\u6CA1\u9501\uFF0C\u4F46\u8D70\u5ECA\u91CC\u6709\u5DE1\u903B\uFF09"
+    threat: "\u5BC6\u7801\u7BB1\u4E00\u6253\u5F00\uFF0C\u697C\u957F\u5C31\u4ECE\u53F3\u95E8\u51B2\u8FDB\u6765\u3002\u5F80\u5DE6\u8FDB\u67DC\u8EB2\u907F"
   - key: A
     title: "\u533A\u57DFA 225\u5BBF\u820D"
     scenePath: Assets/Scenes/Scene_A_Dorm.unity
@@ -84,7 +84,7 @@ MonoBehaviour:
     backgroundCount: 1
     entryX: 1.4
     goal: "\u628A\u4E00\u697C\u820D\u7BA1\u5BA4\u627E\u5230\u7684\u5907\u7528\u4FDD\u9669\u4E1D\u88C5\u8FDB\u4E09\u697C\u7684\u914D\u7535\u7BB1\uFF0C\u6062\u590D\u4F9B\u7535"
-    threat: "\u65E0\uFF08\u4E09\u697C\u53EA\u6709\u914D\u7535\u5BA4\uFF0C\u8DD1\u52A8\u58F0\u4F1A\u987A\u7740\u697C\u68AF\u4F20\u4E0B\u53BB\uFF09"
+    threat: "\u5DE6\u95E8\u4E0A\u65B9\u6709\u540A\u9876\u4F0F\u51FB\u79CD\u3002\u8FDB\u95E8\u5411\u53F3\u8DD1\uFF0C\u9760\u53F3\u67DC\u8EB2\u907F"
   - key: F1K
     title: "\u4E00\u697C\u820D\u7BA1\u623F\u95F4"
     scenePath: Assets/Scenes/Scene_Floor1_Keeper.unity
@@ -111,7 +111,7 @@ MonoBehaviour:
     backgroundCount: 1
     entryX: 1.4
     goal: "\u5728 227 \u5BBF\u820D\u627E\u5230\u5199\u7740\u56DB\u4F4D\u6570\u5B57\u7684\u7EB8\u6761"
-    threat: "\u65E0\uFF08\u5B89\u5168\u63A2\u7D22\uFF09"
+    threat: "\u623F\u95F4\u4E2D\u95F4\u6709\u5899\u7F1D\u722C\u884C\u79CD\uFF0C\u5148\u7167\u5899\u7F1D\u518D\u9760\u8FD1"
   entries:
   - scene: A
     group: BG
@@ -4138,3 +4138,66 @@ MonoBehaviour:
     doorPlate: 
     doorLocked: 0
     doorFlag: 
+  - scene: R227
+    group: Waypoints
+    kind: 7
+    name: Encounter_CrawlerCrack
+    x: 4.8
+    y: -2.24
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath:
+    sorting: 0
+    layer: Default
+    note:
+    extraKey:
+    extraValue:
+    doorScene:
+    doorSpawn:
+    doorPlate:
+    doorLocked: 0
+    doorFlag:
+  - scene: F3
+    group: Waypoints
+    kind: 7
+    name: Encounter_AmbusherCeiling
+    x: 1.4
+    y: 2.4
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath:
+    sorting: 0
+    layer: Default
+    note:
+    extraKey:
+    extraValue:
+    doorScene:
+    doorSpawn:
+    doorPlate:
+    doorLocked: 0
+    doorFlag:
+  - scene: F3
+    group: Waypoints
+    kind: 7
+    name: Encounter_AmbusherLanding
+    x: 1.4
+    y: -2.24
+    w: 0
+    h: 0
+    scaleX: 1
+    scaleY: 1
+    assetPath:
+    sorting: 0
+    layer: Default
+    note:
+    extraKey:
+    extraValue:
+    doorScene:
+    doorSpawn:
+    doorPlate:
+    doorLocked: 0
+    doorFlag:

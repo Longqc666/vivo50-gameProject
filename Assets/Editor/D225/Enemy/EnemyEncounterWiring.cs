@@ -5,10 +5,9 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// 批处理接线工具：给六个正式场景各加一个挂 <see cref="EnemySceneLayout"/> 的「Enemy Encounters」对象并保存。
+/// 批处理接线工具：给正式场景添加挂 <see cref="EnemySceneLayout"/> 的「Enemy Encounters」对象并保存。
 ///
-/// 为什么要单独一个批处理入口：菜单 3 一次只能处理当前打开的场景，六个场景要开着 Unity 点六次，
-/// 中途漏点、忘记 Ctrl+S 都很难发现；批处理一次性做完并且能直接从日志核对每个场景的预期鬼怪数。
+/// 批处理一次性完成接线，并在日志中列出每个新增场景的预期鬼怪数。
 ///
 /// 命令行调用：
 /// Unity.exe -batchmode -nographics -quit -projectPath &lt;工程&gt; -executeMethod EnemyEncounterWiring.RunAll
@@ -22,10 +21,13 @@ public static class EnemyEncounterWiring
         "Assets/Scenes/Scene_C_Hall.unity",
         "Assets/Scenes/Scene_Room_222.unity",
         "Assets/Scenes/Scene_Room_226.unity",
+        "Assets/Scenes/Scene_Room_227.unity",
         "Assets/Scenes/Scene_Room_Utility.unity",
+        "Assets/Scenes/Scene_Floor3_Corridor.unity",
+        "Assets/Scenes/Scene_Floor3_Power.unity",
     };
 
-    /// <summary>给六个场景补「Enemy Encounters」对象；已经接过的跳过，不重复加。</summary>
+    /// <summary>给尚未接线的场景补「Enemy Encounters」对象。</summary>
     [MenuItem("D225/鬼怪/6. 一键接线全部场景")]
     public static void WireAll()
     {

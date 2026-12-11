@@ -22,14 +22,13 @@ public static class EnemyOutfitSetup
     /// <summary>哪个场景的哪只鬼换成舍管皮肤。没列出的鬼保持旧贴图。</summary>
     private static readonly Dictionary<string, string[]> WardenActorsByScene = new Dictionary<string, string[]>
     {
-        // 目前只有 B 区后段那只换成舍管；其余场景保持原型鬼贴图
         { "Assets/Scenes/Scene_A_Dorm.unity", new string[0] },
-        { "Assets/Scenes/Scene_B_Corridor.unity", new[] { "Enemy_CorridorRear" } },
+        { "Assets/Scenes/Scene_B_Corridor.unity", new[] { EnemySceneLayout.LeaderGhostName } },
         { "Assets/Scenes/Scene_C_Hall.unity", new string[0] },
         // 222（蹲姿伏击）和 226（纯听觉）留给后面的伏击种 / 听声兽
         { "Assets/Scenes/Scene_Room_222.unity", new string[0] },
         { "Assets/Scenes/Scene_Room_226.unity", new string[0] },
-        { "Assets/Scenes/Scene_Room_Utility.unity", new string[0] },
+        { "Assets/Scenes/Scene_Room_Utility.unity", new[] { EnemySceneLayout.LeaderGhostName } },
     };
 
     [MenuItem("D225/鬼怪/7. 一键配置舍管皮肤（按表）")]
@@ -61,18 +60,7 @@ public static class EnemyOutfitSetup
             }
 
             string[] actors = entry.Value;
-            var serialized = new SerializedObject(layout);
-            SerializedProperty outfits = serialized.FindProperty("outfits");
-            outfits.arraySize = actors.Length;
-            for (int i = 0; i < actors.Length; i++)
-            {
-                SerializedProperty item = outfits.GetArrayElementAtIndex(i);
-                item.FindPropertyRelative("actorName").stringValue = actors[i];
-                item.FindPropertyRelative("frames").objectReferenceValue = frames;
-                item.FindPropertyRelative("facingFrames").objectReferenceValue = facing;
-            }
-
-            serialized.ApplyModifiedPropertiesWithoutUndo();
+            ApplyOutfits(layout, actors, frames, facing);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             changed++;
@@ -81,6 +69,38 @@ public static class EnemyOutfitSetup
 
         AssetDatabase.SaveAssets();
         Debug.Log("[D225] 皮肤配置结束，处理了 " + changed + " 个场景。");
+    }
+
+    internal static void ApplyForNewLayout(string scenePath, EnemySceneLayout layout)
+    {
+        if (!WardenActorsByScene.TryGetValue(scenePath, out string[] actors) || actors.Length == 0) return;
+
+        var frames = AssetDatabase.LoadAssetAtPath<CharacterFrameSet>(WardenFramesPath);
+        var facing = AssetDatabase.LoadAssetAtPath<WardenFacingFrames>(WardenFacingPath);
+        if (frames == null || facing == null)
+        {
+            Debug.LogError("[D225] 找不到楼长鬼怪的双向动画资源。", layout);
+            return;
+        }
+
+        ApplyOutfits(layout, actors, frames, facing);
+    }
+
+    private static void ApplyOutfits(EnemySceneLayout layout, string[] actors, CharacterFrameSet frames,
+        WardenFacingFrames facing)
+    {
+        var serialized = new SerializedObject(layout);
+        SerializedProperty outfits = serialized.FindProperty("outfits");
+        outfits.arraySize = actors.Length;
+        for (int i = 0; i < actors.Length; i++)
+        {
+            SerializedProperty item = outfits.GetArrayElementAtIndex(i);
+            item.FindPropertyRelative("actorName").stringValue = actors[i];
+            item.FindPropertyRelative("frames").objectReferenceValue = frames;
+            item.FindPropertyRelative("facingFrames").objectReferenceValue = facing;
+        }
+
+        serialized.ApplyModifiedPropertiesWithoutUndo();
     }
 
     private static EnemySceneLayout FindLayout(Scene scene)
