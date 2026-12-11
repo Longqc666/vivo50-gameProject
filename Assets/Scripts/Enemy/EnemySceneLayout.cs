@@ -5,30 +5,30 @@ using D225.Audio;
 using D225.Characters;
 using D225.Interact;
 using D225.Quest;
+using D225.UI;
 using UnityEngine;
 
 [DisallowMultipleComponent]
 public sealed class EnemySceneLayout : MonoBehaviour
 {
     private const float GroundedY = -1.04f;
-    // 二楼楼长室（原设备间）已改成门在右、储物柜在左的镜像布局；沿用旧常量名保持遭遇数据稳定。
-    private const float UtilityDoorX = 8.55f;
-    private const float UtilityLockerX = 2.0f;
+    public const string LeaderGhostName = "楼长鬼怪";
     private const string BeastHomePoint = "Encounter_HearingBeastHome";
     private const string CrawlerCrackPoint = "Encounter_CrawlerCrack";
     private const string AmbusherCeilingPoint = "Encounter_AmbusherCeiling";
     private const string AmbusherLandingPoint = "Encounter_AmbusherLanding";
+    private const string RoomExitName = "Door_ToCorridor";
 
     [SerializeField] private EnemyAI enemyPrefab;
 
     /// <summary>
     /// 按「这一只鬼叫什么」给它指定皮肤（帧集）。留空表示沿用预制体自带的帧集。
-    /// 名字就是下面 Place 里传的 actorName，例如 Enemy_Dorm、Enemy_CorridorRear。
+    /// 名字就是下面 Place 里传的 actorName，例如 Enemy_Dorm、楼长鬼怪。
     /// </summary>
     [Serializable]
     public sealed class OutfitBinding
     {
-        [Tooltip("Place 里传的 actorName，例如 Enemy_Dorm / Enemy_CorridorRear")]
+        [Tooltip("Place 里传的 actorName，例如 Enemy_Dorm / 楼长鬼怪")]
         public string actorName;
 
         [Tooltip("这只鬼用的帧集；留空表示用预制体默认皮肤")]
@@ -44,7 +44,9 @@ public sealed class EnemySceneLayout : MonoBehaviour
     private EnemyAI encounter;
     private InspectableClue dormNote;
     private IQuestLog quest;
-    private bool encounterStarted;
+    private LockboxPuzzle leaderLockbox;
+    private SceneDoor leaderRoomDoor;
+    private HidingSpot leaderRoomLocker;
     private Transform crouchedArt;
     private Vector3 standingScale;
 
@@ -59,7 +61,9 @@ public sealed class EnemySceneLayout : MonoBehaviour
             case "Scene_A_Dorm":
             case "Scene_Room_222":
             case "Scene_Room_226":
+            case "Scene_Room_227":
             case "Scene_Floor3_Corridor":
+            case "Scene_Floor3_Power":
             case "Scene_Room_Utility": return 1;
             default: return 0;
         }
@@ -99,21 +103,8 @@ public sealed class EnemySceneLayout : MonoBehaviour
                 front.ConfigureCorridorPatrol(1.2f, chaseUntilHidden: true);
                 front.GetComponent<EnemyCatch>().SetContactTolerance(0.22f);
 
-                var rear = Place(player, "Enemy_CorridorRear", 20.8f, 1, 1, EnemyAI.Senses.SightAndHearing,
-                    3.35f, 4.65f, 4f, new Vector2(13.9f, 27.05f), true, new[] { 14.85f, 26.1f },
-                    new Vector2(0.76f, 1.24f), new Color(0.86f, 0.98f, 1f),
-                    hitboxScale: new Vector2(1.13f, 0.96f));
-                rear.ConfigureCorridorPatrol(2.05f, noiseThreshold: 3f);
-                rear.GetComponent<EnemyCatch>().SetContactTolerance(0.2f);
-
-                var playerArt = player.GetComponentInChildren<CharacterSpriteAnimator>(true);
-                var wardenArt = rear.GetComponentInChildren<CharacterSpriteAnimator>(true);
-                if (playerArt != null && wardenArt != null)
-                {
-                    // Use the same material so the room lights and flashlight shade both characters.
-                    wardenArt.GetComponent<SpriteRenderer>().sharedMaterial =
-                        playerArt.GetComponent<SpriteRenderer>().sharedMaterial;
-                }
+                PlaceLeader(player, 20.8f, 1, 1, new Vector2(13.9f, 27.05f),
+                    new[] { 14.85f, 26.1f }, inRoom: false);
                 break;
             case "Scene_C_Hall":
                 encounter = Place(player, "Enemy_Hall", 12.75f, 1, 1, EnemyAI.Senses.SightAndHearing,
@@ -121,18 +112,10 @@ public sealed class EnemySceneLayout : MonoBehaviour
                     new Vector2(1.08f, 1.18f), new Color(0.89f, 0.78f, 0.83f));
                 encounter.ConfigureCorridorPatrol(2.2f, catchOnContact: true, sightRecognitionTime: 0.22f);
                 encounter.GetComponent<EnemyCatch>().SetContactTolerance(0.26f);
-                if (TryGetPoint(AmbusherCeilingPoint, out Vector2 ceiling) &&
-                    TryGetPoint(AmbusherLandingPoint, out Vector2 landing))
-                {
-                    AddEncounter<CeilingAmbushEncounter>("Enemy_CeilingAmbusher", ceiling)
-                        .Configure(player, landing, CreateGeometry());
-                }
+                PlaceAmbusher(player);
                 break;
             case "Scene_Room_Utility":
-                encounter = Place(player, "Enemy_CorridorFront", UtilityDoorX, 0, 1, EnemyAI.Senses.Sight,
-                    2.7f, 4.4f, 5.5f, new Vector2(1f, 8.2f), false, new[] { UtilityDoorX },
-                    new Vector2(0.87f, 1.07f), new Color(0.88f, 0.94f, 1f));
-                encounter.gameObject.SetActive(false);
+                SetUpLeaderRoom(player);
                 break;
             case "Scene_Room_222":
                 encounter = Place(player, "Enemy_Room222", 8.2f, 0, -1, EnemyAI.Senses.Sight,
@@ -158,6 +141,7 @@ public sealed class EnemySceneLayout : MonoBehaviour
                     beast.ConfigureHearingBeast(player.GetComponent<PlayerController>(), CreateGeometry());
                 }
                 break;
+            case "Scene_Room_227":
             case "Scene_Floor3_Corridor":
                 if (TryGetPoint(CrawlerCrackPoint, out Vector2 crack))
                 {
@@ -165,8 +149,63 @@ public sealed class EnemySceneLayout : MonoBehaviour
                         .Configure(player, CreateGeometry());
                 }
                 break;
+            case "Scene_Floor3_Power":
+                var powerRoomDoor = FindInScene<SceneDoor>(door => door.name == RoomExitName);
+                if (powerRoomDoor != null) PlaceAmbusher(player, powerRoomDoor);
+                else Debug.LogError("[D225] 配电室吊顶怪需要接入入口的房门。", this);
+                break;
         }
     }
+
+    private void PlaceAmbusher(PlayerHiding player, SceneDoor powerRoomDoor = null)
+    {
+        if (TryGetPoint(AmbusherCeilingPoint, out Vector2 ceiling) &&
+            TryGetPoint(AmbusherLandingPoint, out Vector2 landing))
+        {
+            AddEncounter<CeilingAmbushEncounter>("Enemy_CeilingAmbusher", ceiling)
+                .Configure(player, landing, CreateGeometry(), powerRoomDoor);
+        }
+    }
+
+    private EnemyAI PlaceLeader(PlayerHiding player, float x, int firstPoint, int facing,
+        Vector2 territory, float[] route, bool inRoom)
+    {
+        var leader = Place(player, LeaderGhostName, x, firstPoint, facing, EnemyAI.Senses.SightAndHearing,
+            4.15f, 6.2f, 5.8f, territory, !inRoom, route,
+            new Vector2(0.76f, 1.24f), new Color(0.86f, 0.98f, 1f),
+            hitboxScale: new Vector2(1.13f, 0.96f));
+        leader.ConfigureCorridorPatrol(0.9f, noiseThreshold: 2f, chaseUntilHidden: inRoom,
+            catchOnContact: true, sightRecognitionTime: 0.18f);
+        leader.GetComponent<EnemyCatch>().SetContactTolerance(0.32f);
+
+        var playerArt = player.GetComponentInChildren<CharacterSpriteAnimator>(true);
+        var leaderArt = leader.GetComponentInChildren<CharacterSpriteAnimator>(true);
+        if (playerArt != null && leaderArt != null)
+            leaderArt.GetComponent<SpriteRenderer>().sharedMaterial = playerArt.GetComponent<SpriteRenderer>().sharedMaterial;
+        return leader;
+    }
+
+    private void SetUpLeaderRoom(PlayerHiding player)
+    {
+        leaderLockbox = FindInScene<LockboxPuzzle>();
+        leaderRoomDoor = FindInScene<SceneDoor>(door => door.name == RoomExitName);
+        if (leaderLockbox != null)
+            leaderRoomLocker = FindInScene<HidingSpot>(spot => spot.transform.position.x < leaderLockbox.transform.position.x);
+        if (leaderLockbox == null || leaderRoomDoor == null || leaderRoomLocker == null)
+        {
+            Debug.LogError("[D225] 楼长室伏击需要密码箱、出口门和储物柜。", this);
+            return;
+        }
+
+        float doorX = leaderRoomDoor.transform.position.x;
+        encounter = PlaceLeader(player, doorX, 0, -1, new Vector2(0.4f, 9.2f), new[] { doorX }, inRoom: true);
+        encounter.gameObject.SetActive(false);
+        leaderLockbox.Solved += OnLockboxSolved;
+    }
+
+    private T FindInScene<T>(Func<T, bool> matches = null) where T : Component =>
+        gameObject.scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<T>(true))
+            .FirstOrDefault(component => matches == null || matches(component));
 
     private T AddEncounter<T>(string actorName, Vector2 position) where T : MonoBehaviour
     {
@@ -233,7 +272,8 @@ public sealed class EnemySceneLayout : MonoBehaviour
         CharacterSpriteAnimator art = enemy.GetComponentInChildren<CharacterSpriteAnimator>(true);
         if (art != null)
         {
-            OutfitBinding outfit = FindOutfit(actorName);
+            OutfitBinding outfit = FindOutfit(actorName) ??
+                (actorName == LeaderGhostName ? FindOutfit("Enemy_CorridorRear") : null);
             if (outfit != null)
             {
                 if (outfit.frames != null)
@@ -276,7 +316,7 @@ public sealed class EnemySceneLayout : MonoBehaviour
 
     private IEnumerator Start()
     {
-        if (encounter == null) yield break;
+        if (encounter == null || leaderLockbox != null) yield break;
 
         // 等场景门和流程系统补回已有标记，再订阅本次现场的触发。
         yield return null;
@@ -295,6 +335,8 @@ public sealed class EnemySceneLayout : MonoBehaviour
     {
         if (quest != null) quest.FlagRaised -= OnFlagRaised;
         if (dormNote != null) dormNote.Inspected -= OnDormNoteRead;
+        if (leaderLockbox != null) leaderLockbox.Solved -= OnLockboxSolved;
+        if (leaderRoomDoor != null) leaderRoomDoor.SetEncounterBlock(null);
     }
 
     private void OnFlagRaised(PuzzleFlag flag)
@@ -303,10 +345,6 @@ public sealed class EnemySceneLayout : MonoBehaviour
         {
             case "Scene_A_Dorm" when flag == PuzzleFlag.FlashlightAcquired:
                 encounter.ActivateAndPursue();
-                break;
-            case "Scene_Room_Utility" when flag == PuzzleFlag.PowerRestored && !encounterStarted:
-                encounterStarted = true;
-                StartCoroutine(UtilityIntrusion());
                 break;
             case "Scene_C_Hall" when flag == PuzzleFlag.ExitUnlocked && encounter.State != EnemyAI.EnemyState.Chase:
                 encounter.InvestigateCue(15.4f);
@@ -329,17 +367,27 @@ public sealed class EnemySceneLayout : MonoBehaviour
         encounter.InvestigateCue(6.8f);
     }
 
-    private IEnumerator UtilityIntrusion()
+    private void OnLockboxSolved(PuzzleFlag _)
+    {
+        leaderRoomDoor.SetEncounterBlock("楼长就在门外！快躲进左边的储物柜。");
+        FindInScene<SubtitleView>()?.PlayLine(string.Empty, "门外有脚步！快躲进左边的储物柜。");
+        StartCoroutine(LeaderIntrusion());
+    }
+
+    private IEnumerator LeaderIntrusion()
     {
         AudioManager.Play("enemy.utility.knock");
-        yield return new WaitForSeconds(1.75f);
+        yield return new WaitForSeconds(0.65f);
         encounter.gameObject.SetActive(true);
         encounter.SetSimulationActive(true);
-        encounter.InvestigateCue(UtilityLockerX);
+        encounter.InvestigateCue(leaderRoomLocker.transform.position.x);
+        encounter.ActivateAndPursue();
 
-        // 调查/追逐结束后沿唯一的路点退回左门。
+        // 丢失玩家后沿来路退回右侧房门。
+        float doorX = leaderRoomDoor.transform.position.x;
         yield return new WaitUntil(() => encounter.State == EnemyAI.EnemyState.Patrol
-            && Mathf.Abs(encounter.transform.position.x - UtilityDoorX) <= 0.2f);
+            && Mathf.Abs(encounter.transform.position.x - doorX) <= 0.2f);
         encounter.gameObject.SetActive(false);
+        leaderRoomDoor.SetEncounterBlock(null);
     }
 }

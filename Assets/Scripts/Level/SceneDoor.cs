@@ -63,9 +63,13 @@ namespace D225.Interact
 
         public bool IsLocked => locked;
 
+        private string encounterBlockMessage;
+
+        internal void SetEncounterBlock(string message) => encounterBlockMessage = message;
+
         protected override InteractionState EvaluateStateCore(InteractionContext context)
         {
-            if (locked)
+            if (locked || !string.IsNullOrEmpty(encounterBlockMessage))
             {
                 return InteractionState.Unavailable;
             }
@@ -88,6 +92,11 @@ namespace D225.Interact
                 return string.IsNullOrWhiteSpace(doorPlate)
                     ? lockedMessage
                     : lockedMessage + "（门牌 " + doorPlate + "）";
+            }
+
+            if (!string.IsNullOrEmpty(encounterBlockMessage))
+            {
+                return encounterBlockMessage;
             }
 
             if (requiredFlag != PuzzleFlag.None)
