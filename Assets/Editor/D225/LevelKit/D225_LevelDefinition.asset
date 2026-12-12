@@ -268,11 +268,11 @@ MonoBehaviour:
     kind: 4
     name: Hiding_Locker
     x: 0.375
-    y: -0.62
+    y: -0.64
     w: 0
     h: 0
-    scaleX: 0.75
-    scaleY: 2.44
+    scaleX: 1
+    scaleY: 1
     assetPath: Assets/Prefabs/Items/D225_Hiding_Locker.prefab
     sorting: 0
     layer: Default
@@ -630,11 +630,11 @@ MonoBehaviour:
     kind: 4
     name: Hiding_Locker_1
     x: 3.2
-    y: -0.74
+    y: -0.64
     w: 0
     h: 0
-    scaleX: 0.75
-    scaleY: 2.2
+    scaleX: 1
+    scaleY: 1
     assetPath: Assets/Prefabs/Items/D225_Hiding_Locker.prefab
     sorting: 0
     layer: Default
@@ -651,11 +651,11 @@ MonoBehaviour:
     kind: 4
     name: Hiding_Locker_2
     x: 21.4
-    y: -0.74
+    y: -0.64
     w: 0
     h: 0
-    scaleX: 0.75
-    scaleY: 2.2
+    scaleX: 1
+    scaleY: 1
     assetPath: Assets/Prefabs/Items/D225_Hiding_Locker.prefab
     sorting: 0
     layer: Default
@@ -1374,11 +1374,11 @@ MonoBehaviour:
     kind: 4
     name: Hiding_Locker_1
     x: 7.25
-    y: -0.8
+    y: -0.56
     w: 0
     h: 0
-    scaleX: 0.62
-    scaleY: 1.92
+    scaleX: 1
+    scaleY: 1
     assetPath: Assets/Prefabs/Items/D225_Hiding_Locker.prefab
     sorting: 0
     layer: Default
@@ -2563,11 +2563,11 @@ MonoBehaviour:
     kind: 4
     name: Hiding_Locker
     x: 2
-    y: -0.74
+    y: -0.64
     w: 0
     h: 0
-    scaleX: 0.75
-    scaleY: 2.2
+    scaleX: 1
+    scaleY: 1
     assetPath: Assets/Prefabs/Items/D225_Hiding_Locker.prefab
     sorting: 0
     layer: Default
@@ -2794,11 +2794,11 @@ MonoBehaviour:
     kind: 4
     name: Hiding_Locker
     x: 7.6
-    y: -0.74
+    y: -0.64
     w: 0
     h: 0
-    scaleX: 0.75
-    scaleY: 2.2
+    scaleX: 1
+    scaleY: 1
     assetPath: Assets/Prefabs/Items/D225_Hiding_Locker.prefab
     sorting: 0
     layer: Default
