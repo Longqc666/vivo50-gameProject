@@ -18,6 +18,7 @@ public static class EnemyOutfitSetup
 {
     private const string WardenFramesPath = "Assets/D225_ZombieWarden/D225_ZombieWardenFrames.asset";
     private const string WardenFacingPath = "Assets/D225_ZombieWarden/Resources/D225_WardenFacingFrames.asset";
+    private const string ExitWardenFramesPath = "Assets/D225_ExitWardenFemale/Resources/D225_ExitWardenFemaleFrames.asset";
 
     /// <summary>哪个场景的哪只鬼换成楼长皮肤。没列出的鬼保持旧贴图。</summary>
     private static readonly Dictionary<string, string[]> WardenActorsByScene = new Dictionary<string, string[]>
@@ -29,6 +30,12 @@ public static class EnemyOutfitSetup
         { "Assets/Scenes/Scene_Room_222.unity", new string[0] },
         { "Assets/Scenes/Scene_Room_226.unity", new string[0] },
         { "Assets/Scenes/Scene_Room_Utility.unity", new[] { EnemySceneLayout.LeaderGhostName } },
+    };
+
+    /// <summary>哪个场景的哪只鬼换成出口女舍管皮肤（没有左向帧，靠镜像）。</summary>
+    private static readonly Dictionary<string, string[]> ExitWardenActorsByScene = new Dictionary<string, string[]>
+    {
+        { "Assets/Scenes/Scene_C_Hall.unity", new[] { "Enemy_Hall" } },
     };
 
     [MenuItem("D225/鬼怪/7. 一键配置楼长皮肤（按表）")]
@@ -67,12 +74,56 @@ public static class EnemyOutfitSetup
             Debug.Log("[D225] 已配置 " + entry.Key + "：" + (actors.Length == 0 ? "保持旧贴图" : string.Join("、", actors) + " 用楼长皮肤"));
         }
 
+        // 出口女舍管：帧集没有左向帧，facing 传空，靠镜像表示朝向。
+        var exitFrames = AssetDatabase.LoadAssetAtPath<CharacterFrameSet>(ExitWardenFramesPath);
+        if (exitFrames == null)
+        {
+            Debug.LogError("[D225] 找不到出口女舍管帧集：" + ExitWardenFramesPath);
+            return;
+        }
+
+        foreach (KeyValuePair<string, string[]> entry in ExitWardenActorsByScene)
+        {
+            if (!System.IO.File.Exists(entry.Key))
+            {
+                Debug.LogWarning("[D225] 场景不存在，跳过：" + entry.Key);
+                continue;
+            }
+
+            Scene scene = EditorSceneManager.OpenScene(entry.Key, OpenSceneMode.Single);
+            EnemySceneLayout layout = FindLayout(scene);
+            if (layout == null)
+            {
+                Debug.LogWarning("[D225] 场景里没有 EnemySceneLayout，跳过：" + entry.Key);
+                continue;
+            }
+
+            ApplyOutfits(layout, entry.Value, exitFrames, null);
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            changed++;
+            Debug.Log("[D225] 已配置 " + entry.Key + "：" + string.Join("、", entry.Value) + " 用出口女舍管皮肤");
+        }
+
         AssetDatabase.SaveAssets();
         Debug.Log("[D225] 皮肤配置结束，处理了 " + changed + " 个场景。");
     }
 
     internal static void ApplyForNewLayout(string scenePath, EnemySceneLayout layout)
     {
+        if (ExitWardenActorsByScene.TryGetValue(scenePath, out string[] exitActors) && exitActors.Length > 0)
+        {
+            var exitFrames = AssetDatabase.LoadAssetAtPath<CharacterFrameSet>(ExitWardenFramesPath);
+            if (exitFrames != null)
+            {
+                ApplyOutfits(layout, exitActors, exitFrames, null);
+                return;
+            }
+
+            Debug.LogError("[D225] 找不到出口女舍管帧集：" + ExitWardenFramesPath, layout);
+            return;
+        }
+
         if (!WardenActorsByScene.TryGetValue(scenePath, out string[] actors) || actors.Length == 0) return;
 
         var frames = AssetDatabase.LoadAssetAtPath<CharacterFrameSet>(WardenFramesPath);
