@@ -306,7 +306,7 @@ public sealed class EnemySceneLayout : MonoBehaviour
                     }
                     else
                     {
-                        // 这套皮肤没配左向帧：关掉左右步态，免得拿默认舍管的左向帧去套别的皮肤。
+                        // 这套皮肤没配左向帧：关掉左右步态，免得拿默认楼长的左向帧去套别的皮肤。
                         facingPlayer.enabled = false;
                     }
                 }

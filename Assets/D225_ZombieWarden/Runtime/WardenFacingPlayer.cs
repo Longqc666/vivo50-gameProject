@@ -4,7 +4,7 @@ namespace D225.Characters
 {
     [DisallowMultipleComponent]
     [RequireComponent(typeof(CharacterSpriteAnimator), typeof(SpriteRenderer))]
-    [AddComponentMenu("D225/舍管/左右步态 (WardenFacingPlayer)")]
+    [AddComponentMenu("D225/楼长/左右步态 (WardenFacingPlayer)")]
     public sealed class WardenFacingPlayer : MonoBehaviour
     {
         [SerializeField] private WardenFacingFrames facingFrames;
