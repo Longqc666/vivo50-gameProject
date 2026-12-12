@@ -13,6 +13,7 @@ namespace D225.Flow
         WallCrawler,
         CeilingAmbusher,
         PowerRoomAmbusher,
+        FemaleDormWarden,
     }
 
     /// <summary>

@@ -14,6 +14,7 @@ public sealed class EnemySceneLayout : MonoBehaviour
 {
     private const float GroundedY = -1.04f;
     public const string LeaderGhostName = "楼长鬼怪";
+    public const string FemaleDormWardenName = "女舍管";
     private const string BeastHomePoint = "Encounter_HearingBeastHome";
     private const string CrawlerCrackPoint = "Encounter_CrawlerCrack";
     private const string AmbusherCeilingPoint = "Encounter_AmbusherCeiling";
@@ -109,11 +110,15 @@ public sealed class EnemySceneLayout : MonoBehaviour
                     new[] { 14.85f, 26.1f }, inRoom: false);
                 break;
             case "Scene_C_Hall":
-                encounter = Place(player, "Enemy_Hall", 12.75f, 1, 1, EnemyAI.Senses.SightAndHearing,
+                // 女舍管的显示比例按帧集画布调整，碰撞盒独立配置。
+                encounter = Place(player, FemaleDormWardenName, 12.75f, 1, 1, EnemyAI.Senses.SightAndHearing,
                     2f, 4.3f, 4.5f, new Vector2(5.1f, 17f), true, new[] { 5.75f, 16.4f },
-                    new Vector2(1.08f, 1.18f), new Color(0.89f, 0.78f, 0.83f));
+                    new Vector2(1.08f, 1.24f), Color.white,
+                    hitboxScale: new Vector2(1.08f, 1.18f));
                 encounter.ConfigureCorridorPatrol(2.2f, catchOnContact: true, sightRecognitionTime: 0.22f);
                 encounter.GetComponent<EnemyCatch>().SetContactTolerance(0.26f);
+                encounter.GetComponent<EnemyCatch>().SetJumpScare(EnemyJumpScare.FemaleDormWarden);
+                MatchPlayerMaterial(encounter, player);
                 PlaceAmbusher(player);
                 break;
             case "Scene_Room_Utility":
@@ -187,12 +192,18 @@ public sealed class EnemySceneLayout : MonoBehaviour
         EnemyCatch leaderCatch = leader.GetComponent<EnemyCatch>();
         leaderCatch.SetContactTolerance(0.32f);
         leaderCatch.SetJumpScare(EnemyJumpScare.FloorLeader);
-
-        var playerArt = player.GetComponentInChildren<CharacterSpriteAnimator>(true);
-        var leaderArt = leader.GetComponentInChildren<CharacterSpriteAnimator>(true);
-        if (playerArt != null && leaderArt != null)
-            leaderArt.GetComponent<SpriteRenderer>().sharedMaterial = playerArt.GetComponent<SpriteRenderer>().sharedMaterial;
+        MatchPlayerMaterial(leader, player);
         return leader;
+    }
+
+    /// <summary>让鬼的渲染器用玩家同一个材质，房间灯光和手电才能照出同样的明暗。</summary>
+    private static void MatchPlayerMaterial(EnemyAI enemy, PlayerHiding player)
+    {
+        var playerArt = player.GetComponentInChildren<CharacterSpriteAnimator>(true);
+        var enemyArt = enemy.GetComponentInChildren<CharacterSpriteAnimator>(true);
+        if (playerArt != null && enemyArt != null)
+            enemyArt.GetComponent<SpriteRenderer>().sharedMaterial =
+                playerArt.GetComponent<SpriteRenderer>().sharedMaterial;
     }
 
     private void SetUpLeaderRoom(PlayerHiding player)
