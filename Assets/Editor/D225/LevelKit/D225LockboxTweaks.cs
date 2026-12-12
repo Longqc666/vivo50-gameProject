@@ -145,7 +145,7 @@ namespace D225.Level.EditorTools
             });
 
             LevelSceneData c = definition.FindScene("C");
-            c.goal = "用楼长室的钥匙打开舍管室拿保险丝，再到门厅启动出口联动装置并撤离";
+            c.goal = "用楼长室的钥匙打开舍管室拿保险丝，恢复配电后从一楼大门直接离开";
 
             Set(definition, "C", "Door_Keeper", e =>
             {

@@ -4,8 +4,9 @@ using D225.Quest;
 namespace D225.Interact
 {
     /// <summary>
-    /// 门厅出口联动装置（T11 前半）：未恢复供电或未打开楼梯门时不可用；
-    /// 有效操作后把出口从锁定切换为开启（写入 <see cref="PuzzleFlag.ExitUnlocked"/>）。
+    /// 旧版门厅出口联动装置：未恢复供电或未打开楼梯门时不可用；
+    /// 有效操作后写入 <see cref="PuzzleFlag.ExitUnlocked"/>。
+    /// 现版本一楼大门改为恢复配电后直接开启，本组件仅保留供旧场景与回归用例使用。
     /// </summary>
     [AddComponentMenu("D225/谜题/出口联动装置 (ExitSwitchPuzzle)")]
     public sealed class ExitSwitchPuzzle : PuzzleGate

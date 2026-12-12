@@ -32,7 +32,7 @@ namespace D225.Interact
 
             if (!context.Inventory.Has(fuseItemId))
             {
-                reason = "配电箱缺少「" + fuseDisplayName + "」：先去设备间把它找出来。";
+                reason = "配电箱缺少「" + fuseDisplayName + "」：先去一楼舍管室把它找出来。";
                 return true;
             }
 

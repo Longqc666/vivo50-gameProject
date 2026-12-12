@@ -5,7 +5,7 @@ using UnityEngine;
 namespace D225.Interact.Tests
 {
     /// <summary>
-    /// 道具图标接入：6 个道具 / 线索 Prefab 的 SpriteRenderer 与对应 <see cref="ItemData.icon"/>
+    /// 道具图标接入：7 个道具 / 线索 Prefab 的 SpriteRenderer 与对应 <see cref="ItemData.icon"/>
     /// 都要指向 <c>Assets/Art/Items</c> 的美术图，而不是白色方块占位。
     /// 走 <c>D225/生成交互与谜题资源</c> 重建时如果丢了这层接线，这里会先红。
     /// </summary>
@@ -23,6 +23,7 @@ namespace D225.Interact.Tests
             { "D225_Item_StairKey", "D225_Icon_StairKey" },
             { "D225_Clue_DormNote", "D225_Icon_Clue_DormNote" },
             { "D225_Clue_Bulletin", "D225_Icon_Clue_Bulletin" },
+            { "D225_Clue_Note226", "D225_Icon_Clue_DormNote" },
             { "D225_Clue_ShiftLog", "D225_Icon_Clue_ShiftLog" },
         };
 

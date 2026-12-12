@@ -326,7 +326,7 @@ namespace D225.UI.EditorTools
                 Step(PuzzleFlag.PowerRestored, "把保险丝装进配电箱"),
                 Step(PuzzleFlag.StairKeyAcquired, "找到楼梯门钥匙"),
                 Step(PuzzleFlag.StairDoorUnlocked, "用钥匙打开楼梯门"),
-                Step(PuzzleFlag.ExitUnlocked, "启动门厅出口联动装置")
+                Step(PuzzleFlag.EvacuationComplete, "从一楼大厅的大门离开")
             };
 
             steps.arraySize = wanted.Length;

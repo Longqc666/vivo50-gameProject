@@ -31,7 +31,7 @@ namespace D225.Quest
         /// <summary>二楼楼梯门已开启。</summary>
         StairDoorUnlocked = 6,
 
-        /// <summary>门厅出口联动装置已启动，出口从锁定切换为开启。</summary>
+        /// <summary>旧版门厅出口联动装置标记（保留存档兼容；现版本大门改为恢复配电后直接开启）。</summary>
         ExitUnlocked = 7,
 
         /// <summary>玩家进入楼外安全区，六人撤离结算。</summary>

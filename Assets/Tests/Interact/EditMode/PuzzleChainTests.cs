@@ -147,7 +147,7 @@ namespace D225.Interact.Tests
         }
 
         [Test]
-        public void T11_EvacuationZone_BeforeExitUnlocked_DoesNotComplete()
+        public void T11_EvacuationZone_BeforePowerRestored_DoesNotComplete()
         {
             QuestLogProvider provider = world.CreateProvider();
             EvacuationZone zone = CreateEvacuationZone(provider, out List<string> feedback);
@@ -156,14 +156,14 @@ namespace D225.Interact.Tests
             Assert.IsFalse(zone.HasEvacuated);
             Assert.IsFalse(provider.Log.HasFlag(PuzzleFlag.EvacuationComplete));
             Assert.AreEqual(1, feedback.Count);
-            StringAssert.Contains("还锁着", feedback[0]);
+            StringAssert.Contains("没有电", feedback[0]);
         }
 
         [Test]
-        public void T11_EvacuationZone_AfterExitUnlocked_CompletesOnlyOnce()
+        public void T11_EvacuationZone_AfterPowerRestored_CompletesOnlyOnce()
         {
             QuestLogProvider provider = world.CreateProvider();
-            provider.Log.SetFlag(PuzzleFlag.ExitUnlocked);
+            provider.Log.SetFlag(PuzzleFlag.PowerRestored);
             EvacuationZone zone = CreateEvacuationZone(provider, out List<string> feedback);
 
             Assert.IsTrue(zone.TryEvacuate());
@@ -196,11 +196,7 @@ namespace D225.Interact.Tests
             Assert.IsTrue(stairDoor.Interact(context).Succeeded);
             Assert.IsTrue(provider.Log.HasFlag(PuzzleFlag.StairDoorUnlocked));
 
-            // 5. 出口装置：出口开启
-            Assert.IsTrue(exitSwitch.Interact(context).Succeeded);
-            Assert.IsTrue(provider.Log.HasFlag(PuzzleFlag.ExitUnlocked));
-
-            // 6. 进入安全区：撤离完成
+            // 5. 已恢复配电：走进一楼大门的安全区直接撤离，不再需要开旁边的开关
             EvacuationZone zone = CreateEvacuationZone(provider, out _);
             Assert.IsTrue(zone.TryEvacuate());
             Assert.IsTrue(provider.Log.HasFlag(PuzzleFlag.EvacuationComplete));

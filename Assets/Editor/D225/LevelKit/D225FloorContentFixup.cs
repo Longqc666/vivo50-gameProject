@@ -31,12 +31,12 @@ namespace D225.Level.EditorTools
         static readonly (PuzzleFlag flag, string text)[] Objectives =
         {
             (PuzzleFlag.FlashlightAcquired, "调查 225 宿舍桌面，找到手电筒"),
-            (PuzzleFlag.DutyNoteRead, "读一下桌面便笺，确认配电室已经搬到三楼"),
+            (PuzzleFlag.DutyNoteRead, "读一下桌面便笺，去 224 宿舍看看"),
             (PuzzleFlag.Note2026Read, "去 227 宿舍，找到写着四位数字的纸条"),
             (PuzzleFlag.StairKeyAcquired, "打开二楼楼长室的密码箱，拿到舍管室钥匙"),
             (PuzzleFlag.FuseAcquired, "下一楼，用钥匙打开舍管室，找到备用保险丝"),
             (PuzzleFlag.PowerRestored, "上三楼配电室，把保险丝装进配电箱恢复供电"),
-            (PuzzleFlag.ExitUnlocked, "到一楼大厅启动出口联动装置"),
+            (PuzzleFlag.EvacuationComplete, "从一楼大厅的大门离开"),
         };
 
         [MenuItem("D225/关卡/5. 校验场景门与出生点", priority = 14)]

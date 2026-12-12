@@ -55,6 +55,7 @@ namespace D225.Interact.Tests
 
             Assert.AreEqual("clue.dorm_note", LoadComponent<InspectableClue>("D225_Clue_DormNote").Clue.ItemId);
             Assert.AreEqual("clue.bulletin", LoadComponent<InspectableClue>("D225_Clue_Bulletin").Clue.ItemId);
+            Assert.AreEqual("clue.note_226", LoadComponent<InspectableClue>("D225_Clue_Note226").Clue.ItemId);
             Assert.AreEqual("clue.shift_log", LoadComponent<InspectableClue>("D225_Clue_ShiftLog").Clue.ItemId);
             Assert.AreEqual("clue.note_2026", LoadComponent<InspectableClue>("D225_Clue_Note2026").Clue.ItemId);
         }

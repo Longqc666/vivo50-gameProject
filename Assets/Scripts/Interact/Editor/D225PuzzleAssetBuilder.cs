@@ -64,7 +64,7 @@ namespace D225.Interact.Editor
                 ItemFolder + "/D225_Item_Fuse.asset",
                 "item.fuse",
                 "保险丝",
-                "设备间工具柜里的备用保险丝，铜丝还没烧断。\n把它装回走廊的配电箱。",
+                "一楼舍管室的备用保险丝，铜丝还没烧断。\n把它装回三楼配电室的配电箱。",
                 ItemCategory.PuzzleItem,
                 PuzzleFlag.FuseAcquired,
                 PuzzleFlag.None,
@@ -84,7 +84,7 @@ namespace D225.Interact.Editor
                 ItemFolder + "/D225_Clue_DormNote.asset",
                 "clue.dorm_note",
                 "宿舍便笺",
-                "「停电前听见配电室那边有响动……手电在抽屉里。」\n配电室在二楼走廊东头。",
+                "怎么回事？怎么人没了，去224看一下吧，可能有什么信息，对了，记得拿好手电筒",
                 ItemCategory.Clue,
                 PuzzleFlag.None,
                 PuzzleFlag.DutyNoteRead,
@@ -94,17 +94,27 @@ namespace D225.Interact.Editor
                 ItemFolder + "/D225_Clue_Bulletin.asset",
                 "clue.bulletin",
                 "走廊公告栏",
-                "公告：楼梯门禁已改为备用钥匙管理，钥匙放在一楼值班台抽屉。",
+                "公告：一楼舍管室的钥匙会给楼长一把备用钥匙，如急需可寻找楼长获取。",
                 ItemCategory.Clue,
                 PuzzleFlag.None,
                 PuzzleFlag.BulletinRead,
                 bulletinIcon);
 
+            ItemData note226 = CreateOrLoadItem(
+                ItemFolder + "/D225_Clue_Note226.asset",
+                "clue.note_226",
+                "226 的便签",
+                "诶，听说227有楼长室的密码箱的密码",
+                ItemCategory.Clue,
+                PuzzleFlag.None,
+                PuzzleFlag.None,
+                dormNoteIcon);
+
             ItemData shiftLog = CreateOrLoadItem(
                 ItemFolder + "/D225_Clue_ShiftLog.asset",
                 "clue.shift_log",
                 "值班记录",
-                "值班记录：22:40 楼内跳闸，配电箱保险丝熔断，备件放在设备间工具柜。",
+                "值班记录：22:40 楼内跳闸，配电箱保险丝熔断，替换用的保险丝放在一楼舍管室。大门没电打不开了，如果想开门需要先恢复配电。",
                 ItemCategory.Clue,
                 PuzzleFlag.None,
                 PuzzleFlag.None,
@@ -116,6 +126,7 @@ namespace D225.Interact.Editor
 
             CreateCluePrefab("D225_Clue_DormNote", dormNote, dormNoteIcon);
             CreateCluePrefab("D225_Clue_Bulletin", bulletin, bulletinIcon);
+            CreateCluePrefab("D225_Clue_Note226", note226, dormNoteIcon);
             CreateCluePrefab("D225_Clue_ShiftLog", shiftLog, shiftLogIcon);
 
             CreateFuseBoxPrefab(fuse);
@@ -232,7 +243,8 @@ namespace D225.Interact.Editor
 
         private static void CreateEvacuationZonePrefab()
         {
-            GameObject root = CreateProp("D225_Trigger_Evacuation", new Color(0.3f, 1f, 0.5f, 0.22f), new Vector2(3f, 4f));
+            GameObject root = new GameObject("D225_Trigger_Evacuation");
+            root.transform.localScale = new Vector3(3f, 4f, 1f);
             try
             {
                 BoxCollider2D zoneCollider = root.AddComponent<BoxCollider2D>();
@@ -240,7 +252,7 @@ namespace D225.Interact.Editor
                 zoneCollider.size = Vector2.one;
 
                 EvacuationZone zone = root.AddComponent<EvacuationZone>();
-                zone.Configure(null, "Player");
+                zone.Configure(null, "Player", "大门没有电，打不开：先去恢复配电。");
                 SavePrefab(root, PrefabFolder + "/D225_Trigger_Evacuation.prefab");
             }
             finally
@@ -263,12 +275,12 @@ namespace D225.Interact.Editor
                     new[]
                     {
                         new ObjectiveStep { completedFlag = PuzzleFlag.FlashlightAcquired, objective = "调查 225 宿舍桌面，找到手电筒" },
-                        new ObjectiveStep { completedFlag = PuzzleFlag.DutyNoteRead, objective = "读一下桌面便笺，确认配电室的位置" },
+                        new ObjectiveStep { completedFlag = PuzzleFlag.DutyNoteRead, objective = "读一下桌面便笺，去 224 宿舍看看" },
                         new ObjectiveStep { completedFlag = PuzzleFlag.FuseAcquired, objective = "去二楼设备间找备用保险丝" },
                         new ObjectiveStep { completedFlag = PuzzleFlag.PowerRestored, objective = "把保险丝装回走廊的配电箱，恢复局部供电" },
                         new ObjectiveStep { completedFlag = PuzzleFlag.StairKeyAcquired, objective = "在一楼值班台找到门禁钥匙" },
                         new ObjectiveStep { completedFlag = PuzzleFlag.StairDoorUnlocked, objective = "用钥匙打开二楼楼梯门" },
-                        new ObjectiveStep { completedFlag = PuzzleFlag.ExitUnlocked, objective = "到一楼门厅启动出口联动装置" }
+                        new ObjectiveStep { completedFlag = PuzzleFlag.EvacuationComplete, objective = "从一楼大厅的大门离开" }
                     });
                 SavePrefab(root, PrefabFolder + "/D225_QuestController.prefab");
             }

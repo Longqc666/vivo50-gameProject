@@ -38,11 +38,7 @@ namespace D225.Level.EditorTools
         // 与 D225LevelLayoutData 保持一致（此处只做兜底，数值以数据文件为准）
         static readonly Color CameraClear = new Color(0.02f, 0.025f, 0.03f, 1f);
         static readonly Color DecorTint = new Color(0.16f, 0.17f, 0.20f, 1f);
-        static readonly Color VisionTint = new Color(0.30f, 0.78f, 0.86f, 0.22f);
         static readonly Color CheckpointTint = new Color(0.25f, 0.85f, 0.45f, 0.85f);
-        static readonly Color SpawnTint = new Color(0.35f, 0.72f, 0.95f, 0.9f);
-        // 门禁状态灯的世界高度：走廊图门框顶 +0.81、宿舍图门框顶 +1.05，取 1.35 让灯落在两图门框上方的空白墙面。
-        const float LampWorldY = 1.12f;
 
         // ---------------------------------------------------------------- 菜单
 
@@ -88,6 +84,100 @@ namespace D225.Level.EditorTools
         {
             int n = RemoveGizmos();
             EditorUtility.DisplayDialog("清理辅助色块", $"已删除 {n} 个 Gizmo_* 预览色块。", "好");
+        }
+
+        [MenuItem("D225/关卡/10. 清理全部场景的辅助色块", priority = 21)]
+        public static void RemoveGizmosFromAllScenesMenu()
+        {
+            int n = RemoveGizmosFromAllScenes();
+            EditorUtility.DisplayDialog("清理辅助色块", $"已从全部场景删除 {n} 个 Gizmo_* 预览色块。", "好");
+        }
+
+        /// <summary>批处理入口：逐个打开 Assets/Scenes 下的场景，删掉 Gizmo_* 辅助色块并保存。</summary>
+        public static int RemoveGizmosFromAllScenes()
+        {
+            int total = 0;
+            string[] paths = Directory.GetFiles(ScenesDir, "*.unity", SearchOption.TopDirectoryOnly);
+            foreach (string path in paths)
+            {
+                string unityPath = path.Replace('\\', '/');
+                Scene scene = EditorSceneManager.OpenScene(unityPath, OpenSceneMode.Single);
+                int n = RemoveGizmosInScene(scene);
+                if (n > 0)
+                {
+                    EditorSceneManager.SaveScene(scene);
+                }
+
+                total += n;
+            }
+
+            AssetDatabase.Refresh();
+            Debug.Log($"[D225] 已从 {paths.Length} 个场景清理 {total} 个辅助色块。");
+            return total;
+        }
+
+        /// <summary>批处理入口（executeMethod 需要 void 签名）。</summary>
+        public static void RemoveGizmosFromAllScenesBatch()
+        {
+            RemoveGizmosFromAllScenes();
+        }
+
+        [MenuItem("D225/关卡/11. 清理全部场景的占位色块（Lamp / Vision）", priority = 22)]
+        public static void RemovePlaceholderBlocksMenu()
+        {
+            int n = RemovePlaceholderBlocksFromAllScenes();
+            EditorUtility.DisplayDialog("清理占位色块", $"已清理 {n} 个占位色块/渲染器。", "好");
+        }
+
+        /// <summary>批处理入口：删掉门上的 Lamp 色块，并移除 Vision 遮挡物的可见 SpriteRenderer（保留碰撞体）。</summary>
+        public static int RemovePlaceholderBlocksFromAllScenes()
+        {
+            int removed = 0;
+            string[] paths = Directory.GetFiles(ScenesDir, "Scene_*.unity", SearchOption.TopDirectoryOnly);
+            foreach (string path in paths)
+            {
+                string unityPath = path.Replace('\\', '/');
+                Scene scene = EditorSceneManager.OpenScene(unityPath, OpenSceneMode.Single);
+                bool changed = false;
+
+                foreach (var root in scene.GetRootGameObjects())
+                {
+                    foreach (Transform t in root.GetComponentsInChildren<Transform>(true).ToArray())
+                    {
+                        if (t == null) continue;
+
+                        if (t.name == "Lamp")
+                        {
+                            UnityEngine.Object.DestroyImmediate(t.gameObject);
+                            removed++;
+                            changed = true;
+                            continue;
+                        }
+
+                        if (!t.name.StartsWith("Vision")) continue;
+                        var sr = t.GetComponent<SpriteRenderer>();
+                        if (sr == null) continue;
+                        UnityEngine.Object.DestroyImmediate(sr);
+                        removed++;
+                        changed = true;
+                    }
+                }
+
+                if (changed)
+                {
+                    EditorSceneManager.SaveScene(scene);
+                }
+            }
+
+            AssetDatabase.Refresh();
+            Debug.Log($"[D225] 已从 {paths.Length} 个正式场景清理 {removed} 个占位色块/渲染器。");
+            return removed;
+        }
+
+        /// <summary>批处理入口（executeMethod 需要 void 签名）。</summary>
+        public static void RemovePlaceholderBlocksBatch()
+        {
+            RemovePlaceholderBlocksFromAllScenes();
         }
 
         /// <summary>批处理入口：检查 → 建层 → 生成三场景 → 写 Build Settings。</summary>
@@ -364,19 +454,14 @@ namespace D225.Level.EditorTools
 
         static GameObject CreateVision(D225LevelLayoutData.Entry e, Sprite white)
         {
+            // 视线遮挡只保留碰撞体与图层，不再盖可见色块。
             var go = new GameObject(e.Name);
-            var sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = white;
-            sr.color = VisionTint;
-            sr.sortingOrder = e.Sorting;
-
             var bc = go.AddComponent<BoxCollider2D>();
             bc.isTrigger = true;
             bc.size = new Vector2(e.W, e.H);
 
             var layer = LayerMask.NameToLayer(VisionLayerName);
             if (layer >= 0) go.layer = layer;
-            FitToSize(go, white, e.W, e.H);
             return go;
         }
 
@@ -413,18 +498,8 @@ namespace D225.Level.EditorTools
 
         static GameObject CreateMarker(D225LevelLayoutData.Entry e, Color tint, string prefix)
         {
-            // 空锚点（给成员6 存档系统收集）+ 仅编辑器可见的预览色块
-            var go = new GameObject(e.Name);
-            var vis = new GameObject($"{prefix}_{e.Name}");
-            vis.transform.SetParent(go.transform, false);
-            var sr = vis.AddComponent<SpriteRenderer>();
-            sr.sprite = LoadWhiteSquare();
-            sr.color = tint;
-            sr.sortingOrder = 88;
-            vis.transform.localScale = new Vector3(0.14f, 0.14f, 1f);
-            vis.transform.localPosition = Vector3.zero;
-            HideAtRuntime(vis);
-            return go;
+            // 只留空锚点（给成员6 存档系统收集）；不再生成 Gizmo_ 预览色块。
+            return new GameObject(e.Name);
         }
 
         static GameObject CreateHint(D225LevelLayoutData.Entry e)
@@ -487,18 +562,7 @@ namespace D225.Level.EditorTools
                 }
             }
 
-            // 门上不盖色块；在门框上方的空白墙面点一盏小指示灯（门禁状态灯），
-            // 位置固定在 y=1.35：走廊图门框顶 +0.81、宿舍图门框顶 +1.05，两处都在灯下方，不会压到门。
-            var lamp = new GameObject("Lamp");
-            lamp.transform.SetParent(go.transform, false);
-            lamp.transform.localPosition = new Vector3(0f, LampWorldY - e.Y, 0f);
-            var lsr = lamp.AddComponent<SpriteRenderer>();
-            lsr.sprite = white;
-            lsr.color = e.DoorLocked
-                ? new Color(0.58f, 0.24f, 0.22f, 0.85f)
-                : new Color(0.30f, 0.56f, 0.46f, 0.85f);
-            lsr.sortingOrder = e.Sorting;
-            lamp.transform.localScale = new Vector3(0.36f, 0.14f, 1f);
+            // 门上不盖色块，也不再额外生成状态灯。
             return go;
         }
 
@@ -520,14 +584,7 @@ namespace D225.Level.EditorTools
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
 
-            var vis = new GameObject("Gizmo_Spawn_" + e.Name);
-            vis.transform.SetParent(go.transform, false);
-            var sr = vis.AddComponent<SpriteRenderer>();
-            sr.sprite = LoadWhiteSquare();
-            sr.color = SpawnTint;
-            sr.sortingOrder = 88;
-            vis.transform.localScale = new Vector3(0.1f, 0.5f, 1f);
-            HideAtRuntime(vis);
+            // 出生点只保留空锚点 + SceneSpawnPoint，不再生成 Gizmo_ 预览色块。
             return go;
         }
 
@@ -790,17 +847,25 @@ namespace D225.Level.EditorTools
             {
                 var scene = SceneManager.GetSceneAt(i);
                 if (!scene.IsValid()) continue;
-                foreach (var root in scene.GetRootGameObjects())
-                {
-                    var hits = root.GetComponentsInChildren<Transform>(true)
-                        .Where(t => t.name.StartsWith("Gizmo_"))
-                        .Select(t => t.gameObject)
-                        .ToArray();
-                    foreach (var go in hits) { UnityEngine.Object.DestroyImmediate(go); n++; }
-                }
+                n += RemoveGizmosInScene(scene);
             }
             if (n > 0) AssetDatabase.SaveAssets();
             Debug.Log($"[D225] 已清理 {n} 个辅助色块。");
+            return n;
+        }
+
+        static int RemoveGizmosInScene(Scene scene)
+        {
+            int n = 0;
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                var hits = root.GetComponentsInChildren<Transform>(true)
+                    .Where(t => t.name.StartsWith("Gizmo_"))
+                    .Select(t => t.gameObject)
+                    .ToArray();
+                foreach (var go in hits) { UnityEngine.Object.DestroyImmediate(go); n++; }
+            }
+
             return n;
         }
     }

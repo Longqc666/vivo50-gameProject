@@ -6,8 +6,8 @@ using D225.Quest;
 namespace D225.Interact
 {
     /// <summary>
-    /// 楼外安全区/出口触发区（T11 后半）：出口未开启时进入只给提示、不通关；
-    /// 出口联动装置已启动后才置「撤离完成」并触发结算表现。
+    /// 楼外安全区/出口触发区（T11 后半）：大门没电时进入只给提示、不通关；
+    /// 恢复配电后大门自动解锁，走进去即置「撤离完成」并触发结算表现。
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Collider2D))]
@@ -24,7 +24,7 @@ namespace D225.Interact
 
         [TextArea(1, 3)]
         [SerializeField]
-        private string lockedMessage = "出口还锁着：先去门厅启动出口联动装置。";
+        private string lockedMessage = "大门没有电，打不开：先去恢复配电。";
 
         [TextArea(1, 3)]
         [SerializeField]
@@ -70,7 +70,7 @@ namespace D225.Interact
         }
 
         /// <summary>
-        /// 尝试结算：出口未开启返回 false 并给出原因；已结算过直接返回 true。
+        /// 尝试结算：大门没电返回 false 并给出原因；已结算过直接返回 true。
         /// 触发器与测试都走这里，避免两条判定路径。
         /// </summary>
         public bool TryEvacuate()
@@ -81,7 +81,7 @@ namespace D225.Interact
             }
 
             IQuestLog log = ResolveLog();
-            if (!log.HasFlag(PuzzleFlag.ExitUnlocked))
+            if (!log.HasFlag(PuzzleFlag.PowerRestored))
             {
                 Feedback?.Invoke(lockedMessage);
                 return false;

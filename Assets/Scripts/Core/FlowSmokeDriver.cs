@@ -187,22 +187,22 @@ namespace D225.Core
                 zone.Feedback += message => feedback = message;
                 float zoneX = zone.transform.position.x;
 
-                // 出口未开：走进去应只给提示，不结算
-                yield return WalkToX(zoneX, "走向出口安全区（出口未开）", allowStuck: true);
+                // 没恢复配电：走进去应只给提示，不结算
+                yield return WalkToX(zoneX, "走向出口安全区（还没恢复配电）", allowStuck: true);
                 yield return new WaitForSecondsRealtime(1f);
-                Check(!zone.HasEvacuated, "出口未开时不应写入 EvacuationComplete");
+                Check(!zone.HasEvacuated, "大门没电时不应写入 EvacuationComplete");
                 Check(manager.State == GameStateId.Explore,
-                      "出口未开时不应结算，实际 " + manager.State);
-                Check(!string.IsNullOrEmpty(feedback), "出口未开时应有提示文本");
+                      "大门没电时不应结算，实际 " + manager.State);
+                Check(!string.IsNullOrEmpty(feedback), "大门没电时应有提示文本");
 
-                // 开出口 → 先离开触发区再进入，才会再次 OnTriggerEnter2D
-                manager.Quest.SetFlag(PuzzleFlag.ExitUnlocked);
+                // 恢复配电 → 大门自动解锁；先离开触发区再进入，才会再次 OnTriggerEnter2D
+                manager.Quest.SetFlag(PuzzleFlag.PowerRestored);
                 yield return WalkToX(zoneX - 1.6f, "退出触发区", allowStuck: true);
                 yield return new WaitForSecondsRealtime(0.4f);
-                yield return WalkToX(zoneX, "再走进出口安全区（出口已开）", allowStuck: true);
+                yield return WalkToX(zoneX, "再走进出口安全区（配电已恢复）", allowStuck: true);
                 yield return WaitUntil(() => zone.HasEvacuated || manager.State == GameStateId.Ending,
                                       8f, "出口安全区结算");
-                Check(zone.HasEvacuated, "出口已开时走进安全区应写入 EvacuationComplete");
+                Check(zone.HasEvacuated, "配电恢复后走进安全区应写入 EvacuationComplete");
             }
 
             yield return WaitUntil(() => manager.State == GameStateId.Ending, 10f,
