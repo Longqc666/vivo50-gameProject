@@ -69,24 +69,30 @@ namespace D225.Core
 
         private void FreezeEnemies()
         {
-            // EnemyAI / EnemyCatch 在 Assembly-CSharp（Scripts/Enemy），D225.Core 不能直接引用，
-            // 这里按类型名关掉，避免为冒烟给敌人模块加反向依赖。
-            int frozen = 0;
+            // EnemyAI / EnemyCatch 与各类遭遇战组件在 Assembly-CSharp（Scripts/Enemy），
+            // D225.Core 不能直接引用，这里按类型名停用整只鬼怪，避免为冒烟给敌人模块加反向依赖。
+            var frozenObjects = new HashSet<GameObject>();
             foreach (MonoBehaviour behaviour in FindObjectsOfType<MonoBehaviour>(true))
             {
                 string typeName = behaviour.GetType().Name;
-                if (typeName != "EnemyAI" && typeName != "EnemyCatch")
+                if (typeName != "EnemyAI" &&
+                    typeName != "EnemyCatch" &&
+                    typeName != "EnemyPerception" &&
+                    typeName != "CeilingAmbushEncounter" &&
+                    typeName != "WallCrawlerEncounter")
                 {
                     continue;
                 }
 
-                behaviour.enabled = false;
-                frozen++;
+                if (frozenObjects.Add(behaviour.gameObject))
+                {
+                    behaviour.gameObject.SetActive(false);
+                }
             }
 
-            if (frozen > 0)
+            if (frozenObjects.Count > 0)
             {
-                Log("冒烟期间冻结鬼怪组件 " + frozen + " 个（真实抓捕见人工试玩）");
+                Log("冒烟期间冻结鬼怪对象 " + frozenObjects.Count + " 个（真实抓捕见人工试玩）");
             }
         }
 
