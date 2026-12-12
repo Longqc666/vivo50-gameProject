@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9f710864823a7f48b47cfaab3e69055, type: 3}
+  m_Name: D225_DormLaugherFrames
+  m_EditorClassIdentifier: 
+  characterName: 笑鬼
+  idle:
+    displayName: 
+    frames: []
+    fps: 8
+    loop: 0
+  walk:
+    displayName: 慢走
+    frames:
+    - {fileID: 21300000, guid: 96783d6b53d041e3a03e6407ee643aca, type: 3}
+    - {fileID: 21300000, guid: 9dd69debd88f46cf8b2ea178f59d169a, type: 3}
+    - {fileID: 21300000, guid: 3cc7a31026084a4083124ea1db13c567, type: 3}
+    - {fileID: 21300000, guid: 9dd69debd88f46cf8b2ea178f59d169a, type: 3}
+    fps: 5
+    loop: 1
+  run:
+    displayName: 
+    frames: []
+    fps: 8
+    loop: 0
+  chase:
+    displayName: 
+    frames: []
+    fps: 8
+    loop: 0
+  lunge:
+    displayName: 
+    frames: []
+    fps: 8
+    loop: 0
+  alert:
+    displayName: 委屈
+    frames:
+    - {fileID: 21300000, guid: f23e01e4fbbb45faa7af6bccf4065d53, type: 3}
+    fps: 6
+    loop: 0
+  special:
+    displayName: 捧腹笑
+    frames:
+    - {fileID: 21300000, guid: 30301e4564a649619818caa1b0bb7def, type: 3}
+    - {fileID: 21300000, guid: b680e6f541824e0aab7e1b01cf6f7cf3, type: 3}
+    fps: 4
+    loop: 1
