@@ -109,11 +109,15 @@ public sealed class EnemySceneLayout : MonoBehaviour
                     new[] { 14.85f, 26.1f }, inRoom: false);
                 break;
             case "Scene_C_Hall":
+                // 出口这只鬼换成舍管贴图：视觉按舍管画布比例缩放，碰撞盒保持原来的 (1.08, 1.18)。
                 encounter = Place(player, "Enemy_Hall", 12.75f, 1, 1, EnemyAI.Senses.SightAndHearing,
                     2f, 4.3f, 4.5f, new Vector2(5.1f, 17f), true, new[] { 5.75f, 16.4f },
-                    new Vector2(1.08f, 1.18f), new Color(0.89f, 0.78f, 0.83f));
+                    new Vector2(0.76f, 1.24f), new Color(0.86f, 0.98f, 1f),
+                    hitboxScale: new Vector2(1.08f, 1.18f));
                 encounter.ConfigureCorridorPatrol(2.2f, catchOnContact: true, sightRecognitionTime: 0.22f);
                 encounter.GetComponent<EnemyCatch>().SetContactTolerance(0.26f);
+                encounter.GetComponent<EnemyCatch>().SetJumpScare(EnemyJumpScare.FloorLeader);
+                MatchPlayerMaterial(encounter, player);
                 PlaceAmbusher(player);
                 break;
             case "Scene_Room_Utility":
@@ -187,12 +191,18 @@ public sealed class EnemySceneLayout : MonoBehaviour
         EnemyCatch leaderCatch = leader.GetComponent<EnemyCatch>();
         leaderCatch.SetContactTolerance(0.32f);
         leaderCatch.SetJumpScare(EnemyJumpScare.FloorLeader);
-
-        var playerArt = player.GetComponentInChildren<CharacterSpriteAnimator>(true);
-        var leaderArt = leader.GetComponentInChildren<CharacterSpriteAnimator>(true);
-        if (playerArt != null && leaderArt != null)
-            leaderArt.GetComponent<SpriteRenderer>().sharedMaterial = playerArt.GetComponent<SpriteRenderer>().sharedMaterial;
+        MatchPlayerMaterial(leader, player);
         return leader;
+    }
+
+    /// <summary>让鬼的渲染器用玩家同一个材质，房间灯光和手电才能照出同样的明暗。</summary>
+    private static void MatchPlayerMaterial(EnemyAI enemy, PlayerHiding player)
+    {
+        var playerArt = player.GetComponentInChildren<CharacterSpriteAnimator>(true);
+        var enemyArt = enemy.GetComponentInChildren<CharacterSpriteAnimator>(true);
+        if (playerArt != null && enemyArt != null)
+            enemyArt.GetComponent<SpriteRenderer>().sharedMaterial =
+                playerArt.GetComponent<SpriteRenderer>().sharedMaterial;
     }
 
     private void SetUpLeaderRoom(PlayerHiding player)

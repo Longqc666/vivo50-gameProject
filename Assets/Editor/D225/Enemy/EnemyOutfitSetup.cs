@@ -24,7 +24,7 @@ public static class EnemyOutfitSetup
     {
         { "Assets/Scenes/Scene_A_Dorm.unity", new string[0] },
         { "Assets/Scenes/Scene_B_Corridor.unity", new[] { EnemySceneLayout.LeaderGhostName } },
-        { "Assets/Scenes/Scene_C_Hall.unity", new string[0] },
+        { "Assets/Scenes/Scene_C_Hall.unity", new[] { "Enemy_Hall" } },
         // 222（蹲姿伏击）和 226（纯听觉）留给后面的伏击种 / 听声兽
         { "Assets/Scenes/Scene_Room_222.unity", new string[0] },
         { "Assets/Scenes/Scene_Room_226.unity", new string[0] },
