@@ -60,7 +60,6 @@ public sealed class EnemySceneLayout : MonoBehaviour
         {
             case "Scene_B_Corridor": return 2;
             case "Scene_C_Hall": return 2;
-            case "Scene_A_Dorm":
             case "Scene_Room_222":
             case "Scene_Room_226":
             case "Scene_Room_227":
@@ -93,11 +92,11 @@ public sealed class EnemySceneLayout : MonoBehaviour
         switch (gameObject.scene.name)
         {
             case "Scene_A_Dorm":
-                encounter = Place(player, "Enemy_Dorm", 7.6f, 0, -1, EnemyAI.Senses.Hearing,
-                    0.75f, 4.35f, 0f, new Vector2(1.05f, 8.65f), true, new[] { 7.1f, 8.35f },
-                    Vector2.one, Color.white, hitboxScale: HearingBeastHitbox);
-                ConfigureHearingBeast(encounter, player);
-                encounter.SetPlayerDetectionEnabled(false);
+                // 出生房只放宿舍笑鬼：会走动、停下笑，拍一下会低头委屈，不追人不抓人。
+                var dormGround = FindInScene<BoxCollider2D>(collider => collider.name == "Ground");
+                float floorY = dormGround != null ? dormGround.bounds.max.y : -2.24f;
+                AddEncounter<DormLaugher>("Dorm Laugher", new Vector2(4.9f, floorY))
+                    .Configure(player, CreateGeometry(player), rightEnd: 6.35f);
                 break;
             case "Scene_B_Corridor":
                 var front = Place(player, "Enemy_CorridorFront", 5.2f, 1, 1, EnemyAI.Senses.Sight,
@@ -332,7 +331,7 @@ public sealed class EnemySceneLayout : MonoBehaviour
 
     private IEnumerator Start()
     {
-        if (encounter == null || leaderLockbox != null) yield break;
+        if (leaderLockbox != null) yield break;
 
         // 等场景门和流程系统补回已有标记，再订阅本次现场的触发。
         yield return null;
@@ -343,8 +342,6 @@ public sealed class EnemySceneLayout : MonoBehaviour
             dormNote.Inspected += OnDormNoteRead;
             if (quest.HasFlag(PuzzleFlag.Room222AmbushStarted)) encounter.gameObject.SetActive(false);
         }
-        if (gameObject.scene.name == "Scene_A_Dorm" && quest.HasFlag(PuzzleFlag.FlashlightAcquired))
-            encounter.SetPlayerDetectionEnabled(true);
     }
 
     private void OnDestroy()
@@ -359,9 +356,6 @@ public sealed class EnemySceneLayout : MonoBehaviour
     {
         switch (gameObject.scene.name)
         {
-            case "Scene_A_Dorm" when flag == PuzzleFlag.FlashlightAcquired:
-                encounter.ActivateAndPursue();
-                break;
             case "Scene_C_Hall" when flag == PuzzleFlag.ExitUnlocked && encounter.State != EnemyAI.EnemyState.Chase:
                 encounter.InvestigateCue(15.4f);
                 break;
