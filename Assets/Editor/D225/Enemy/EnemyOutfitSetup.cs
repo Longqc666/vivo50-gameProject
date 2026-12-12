@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// 一键把「舍管」皮肤配到指定那几只鬼身上，其余鬼保持预制体默认的旧贴图。
+/// 一键把「楼长」皮肤配到指定那几只鬼身上，其余鬼保持预制体默认的旧贴图。
 ///
 /// 为什么要有这个工具：EnemySceneLayout 的 outfits 是按场景、按鬼名配置的，
 /// 六个场景手动一条条填容易漏、也容易把名字打错；这里把「哪个场景哪只鬼换皮肤」写成表，
@@ -19,7 +19,7 @@ public static class EnemyOutfitSetup
     private const string WardenFramesPath = "Assets/D225_ZombieWarden/D225_ZombieWardenFrames.asset";
     private const string WardenFacingPath = "Assets/D225_ZombieWarden/Resources/D225_WardenFacingFrames.asset";
 
-    /// <summary>哪个场景的哪只鬼换成舍管皮肤。没列出的鬼保持旧贴图。</summary>
+    /// <summary>哪个场景的哪只鬼换成楼长皮肤。没列出的鬼保持旧贴图。</summary>
     private static readonly Dictionary<string, string[]> WardenActorsByScene = new Dictionary<string, string[]>
     {
         { "Assets/Scenes/Scene_A_Dorm.unity", new string[0] },
@@ -31,14 +31,14 @@ public static class EnemyOutfitSetup
         { "Assets/Scenes/Scene_Room_Utility.unity", new[] { EnemySceneLayout.LeaderGhostName } },
     };
 
-    [MenuItem("D225/鬼怪/7. 一键配置舍管皮肤（按表）")]
+    [MenuItem("D225/鬼怪/7. 一键配置楼长皮肤（按表）")]
     public static void ApplyAll()
     {
         var frames = AssetDatabase.LoadAssetAtPath<CharacterFrameSet>(WardenFramesPath);
         var facing = AssetDatabase.LoadAssetAtPath<D225.Characters.WardenFacingFrames>(WardenFacingPath);
         if (frames == null || facing == null)
         {
-            Debug.LogError("[D225] 找不到舍管帧集或左向帧集：" + WardenFramesPath + " / " + WardenFacingPath);
+            Debug.LogError("[D225] 找不到楼长帧集或左向帧集：" + WardenFramesPath + " / " + WardenFacingPath);
             return;
         }
 
@@ -64,7 +64,7 @@ public static class EnemyOutfitSetup
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             changed++;
-            Debug.Log("[D225] 已配置 " + entry.Key + "：" + (actors.Length == 0 ? "保持旧贴图" : string.Join("、", actors) + " 用舍管皮肤"));
+            Debug.Log("[D225] 已配置 " + entry.Key + "：" + (actors.Length == 0 ? "保持旧贴图" : string.Join("、", actors) + " 用楼长皮肤"));
         }
 
         AssetDatabase.SaveAssets();
