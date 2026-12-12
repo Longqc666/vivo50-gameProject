@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9f710864823a7f48b47cfaab3e69055, type: 3}
+  m_Name: D225_FemaleDormWardenFrames
+  m_EditorClassIdentifier:
+  characterName: 女舍管
+  idle:
+    displayName: "低头待机"
+    frames:
+    - {fileID: 21300000, guid: 22f374dc43e557599af97dc41b33c464, type: 3}
+    fps: 1
+    loop: 1
+  walk:
+    displayName: "慢步巡逻"
+    frames:
+    - {fileID: 21300000, guid: 5326b35503475934b7d55ef496bc97b4, type: 3}
+    - {fileID: 21300000, guid: ad8b55d3d0565de4bdc3516918590a9f, type: 3}
+    - {fileID: 21300000, guid: 51a77189befc541e9924f5f1a054bb5f, type: 3}
+    - {fileID: 21300000, guid: e4aadf42a1c05eada56243871929366c, type: 3}
+    fps: 6
+    loop: 1
+  run:
+    displayName: ""
+    frames: []
+    fps: 8
+    loop: 0
+  chase:
+    displayName: "前倾追击"
+    frames:
+    - {fileID: 21300000, guid: 5429df214e6357f58f947c02a1da8473, type: 3}
+    - {fileID: 21300000, guid: bfccce268e125877887925ff9861556c, type: 3}
+    fps: 10
+    loop: 1
+  lunge:
+    displayName: "伸手扑抓"
+    frames:
+    - {fileID: 21300000, guid: 20eb3338818e53cca580c119c9e240a0, type: 3}
+    fps: 6
+    loop: 0
+  alert:
+    displayName: ""
+    frames: []
+    fps: 8
+    loop: 0
+  special:
+    displayName: ""
+    frames: []
+    fps: 8
+    loop: 0
