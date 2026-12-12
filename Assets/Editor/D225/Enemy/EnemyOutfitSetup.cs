@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// 一键把「楼长」皮肤配到指定那几只鬼身上，其余鬼保持预制体默认的旧贴图。
+/// 按表给楼长和女舍管绑定皮肤。
 ///
 /// 为什么要有这个工具：EnemySceneLayout 的 outfits 是按场景、按鬼名配置的，
 /// 六个场景手动一条条填容易漏、也容易把名字打错；这里把「哪个场景哪只鬼换皮肤」写成表，
@@ -18,6 +18,7 @@ public static class EnemyOutfitSetup
 {
     private const string WardenFramesPath = "Assets/D225_ZombieWarden/D225_ZombieWardenFrames.asset";
     private const string WardenFacingPath = "Assets/D225_ZombieWarden/Resources/D225_WardenFacingFrames.asset";
+    private const string FemaleDormWardenFramesPath = "Assets/D225_FemaleDormWarden/Resources/D225_FemaleDormWardenFrames.asset";
 
     /// <summary>哪个场景的哪只鬼换成楼长皮肤。没列出的鬼保持旧贴图。</summary>
     private static readonly Dictionary<string, string[]> WardenActorsByScene = new Dictionary<string, string[]>
@@ -29,6 +30,12 @@ public static class EnemyOutfitSetup
         { "Assets/Scenes/Scene_Room_222.unity", new string[0] },
         { "Assets/Scenes/Scene_Room_226.unity", new string[0] },
         { "Assets/Scenes/Scene_Room_Utility.unity", new[] { EnemySceneLayout.LeaderGhostName } },
+    };
+
+    /// <summary>女舍管的场景绑定使用右向帧的镜像。</summary>
+    private static readonly Dictionary<string, string[]> FemaleDormWardenActorsByScene = new Dictionary<string, string[]>
+    {
+        { "Assets/Scenes/Scene_C_Hall.unity", new[] { EnemySceneLayout.FemaleDormWardenName } },
     };
 
     [MenuItem("D225/鬼怪/7. 一键配置楼长皮肤（按表）")]
@@ -67,12 +74,55 @@ public static class EnemyOutfitSetup
             Debug.Log("[D225] 已配置 " + entry.Key + "：" + (actors.Length == 0 ? "保持旧贴图" : string.Join("、", actors) + " 用楼长皮肤"));
         }
 
+        var femaleDormWardenFrames = AssetDatabase.LoadAssetAtPath<CharacterFrameSet>(FemaleDormWardenFramesPath);
+        if (femaleDormWardenFrames == null)
+        {
+            Debug.LogError("[D225] 找不到女舍管帧集：" + FemaleDormWardenFramesPath);
+            return;
+        }
+
+        foreach (KeyValuePair<string, string[]> entry in FemaleDormWardenActorsByScene)
+        {
+            if (!System.IO.File.Exists(entry.Key))
+            {
+                Debug.LogWarning("[D225] 场景不存在，跳过：" + entry.Key);
+                continue;
+            }
+
+            Scene scene = EditorSceneManager.OpenScene(entry.Key, OpenSceneMode.Single);
+            EnemySceneLayout layout = FindLayout(scene);
+            if (layout == null)
+            {
+                Debug.LogWarning("[D225] 场景里没有 EnemySceneLayout，跳过：" + entry.Key);
+                continue;
+            }
+
+            ApplyOutfits(layout, entry.Value, femaleDormWardenFrames, null);
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            changed++;
+            Debug.Log("[D225] 已配置 " + entry.Key + "：" + string.Join("、", entry.Value) + " 用女舍管皮肤");
+        }
+
         AssetDatabase.SaveAssets();
         Debug.Log("[D225] 皮肤配置结束，处理了 " + changed + " 个场景。");
     }
 
     internal static void ApplyForNewLayout(string scenePath, EnemySceneLayout layout)
     {
+        if (FemaleDormWardenActorsByScene.TryGetValue(scenePath, out string[] femaleDormWardenActors) && femaleDormWardenActors.Length > 0)
+        {
+            var femaleDormWardenFrames = AssetDatabase.LoadAssetAtPath<CharacterFrameSet>(FemaleDormWardenFramesPath);
+            if (femaleDormWardenFrames != null)
+            {
+                ApplyOutfits(layout, femaleDormWardenActors, femaleDormWardenFrames, null);
+                return;
+            }
+
+            Debug.LogError("[D225] 找不到女舍管帧集：" + FemaleDormWardenFramesPath, layout);
+            return;
+        }
+
         if (!WardenActorsByScene.TryGetValue(scenePath, out string[] actors) || actors.Length == 0) return;
 
         var frames = AssetDatabase.LoadAssetAtPath<CharacterFrameSet>(WardenFramesPath);
