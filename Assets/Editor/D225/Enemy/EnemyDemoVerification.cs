@@ -98,7 +98,7 @@ public static class EnemyDemoVerification
 
     private static void VerifyLevelBindings()
     {
-        VerifyLevelLayout("Scene_A_Dorm", 1, 0.375f);
+        VerifyLevelLayout("Scene_A_Dorm", 0, 0.375f);
         VerifyLevelLayout("Scene_B_Corridor", 2, 3.2f, 21.4f);
         VerifyLevelLayout("Scene_C_Hall", 2, 7.25f);
         VerifyLevelLayout("Scene_Room_222", 1);
@@ -116,7 +116,9 @@ public static class EnemyDemoVerification
         var roots = scene.GetRootGameObjects();
         var layouts = roots.SelectMany(root => root.GetComponentsInChildren<EnemySceneLayout>(true)).ToArray();
         Check(EnemySceneLayout.ExpectedCount(sceneName) == expectedEnemies, sceneName + $" expects {expectedEnemies} encounter actors");
-        Check(layouts.Length == (expectedEnemies == 0 ? 0 : 1)
+        // 出生房不再生成鬼怪（只有宿舍笑鬼这类互动物），但「Enemy Encounters」布局对象本身仍要保留。
+        int expectedLayouts = expectedEnemies > 0 || sceneName == "Scene_A_Dorm" ? 1 : 0;
+        Check(layouts.Length == expectedLayouts
             && layouts.All(layout => layout.HasEnemyPrefab), sceneName + " has the expected encounter layout and prefab");
         Check(!roots.Any(root => root.GetComponentInChildren<EnemyAI>(true) != null),
             sceneName + " has no legacy ghost competing with encounter placement");

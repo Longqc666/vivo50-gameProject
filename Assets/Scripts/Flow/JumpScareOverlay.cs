@@ -35,7 +35,7 @@ namespace D225.Flow
         private const string ResourcePath = "UI/D225_UI_JumpScare";
 
         private const float FadeInSeconds = 0.06f;
-        private const float HoldSeconds = 0.42f;
+        private const float HoldSeconds = 0.8f;
         private const float FadeOutSeconds = 0.30f;
 
         /// <summary>叠在界面之上，但别高到遮蔽调试用的系统提示。</summary>
@@ -77,7 +77,7 @@ namespace D225.Flow
             }
 
             overlay.PlayInternal(frame);
-            Debug.Log("[D225] 突脸：开始播放（0.06s 切入 → 0.42s 停留 → 0.30s 淡出）。", overlay);
+            Debug.Log($"[D225] 突脸：开始播放（{FadeInSeconds:0.00}s 切入 → {HoldSeconds:0.00}s 停留 → {FadeOutSeconds:0.00}s 淡出）。", overlay);
             return true;
         }
 

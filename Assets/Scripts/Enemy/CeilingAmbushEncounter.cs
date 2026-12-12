@@ -13,9 +13,9 @@ public sealed class CeilingAmbushEncounter : MonoBehaviour
     private const float FallSeconds = 0.16f;
     private const float LandingWidth = 1.8f;
     private const float ActivationRadius = 2.0f;
-    private const float ChaseSeconds = 0.55f;
+    private const float ChaseSeconds = 1f;
     private const float ChaseSpeed = 2.6f;
-    private const float ChaseLimit = 2.1f;
+    private const float ChaseLimit = 2.4f;
     private const float ReturnSeconds = 0.42f;
     private const float CooldownSeconds = 2.8f;
     private const float PowerRoomWarningSeconds = 0.6f;
